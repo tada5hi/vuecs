@@ -312,6 +312,41 @@ describe('loadMore', () => {
         expect(source.meta.pagination.offset).toEqual(0);
     });
 
+    it('should not leak an in-flight page offset into a superseding refresh or filter load', async () => {
+        const gate = Promise.withResolvers<void>();
+        const seen : Meta[] = [];
+        const source = defineDataCollection<Row, Meta>({
+            load: async (meta) => {
+                seen.push(meta);
+
+                if (meta.pagination.offset > 0) {
+                    await gate.promise;
+                }
+
+                return { data: page(meta.pagination.offset + 1, 2), total: 4 };
+            },
+            initialMeta: { pagination: { limit: 2, offset: 0 } },
+            autoLoad: false,
+        });
+
+        await source.load();
+
+        const more = source.loadMore({ pagination: { limit: 2, offset: 2 } });
+        const refreshed = source.refresh();
+
+        expect(seen[2].pagination.offset).toEqual(0);
+
+        const more2 = source.loadMore({ pagination: { limit: 2, offset: 2 } });
+        const filtered = source.load((current) => ({ ...current, status: 'closed' }));
+
+        expect(seen.at(-1)).toEqual({ pagination: { limit: 2, offset: 0 }, status: 'closed' });
+
+        gate.resolve();
+        await Promise.all([more, refreshed, more2, filtered]);
+        expect(source.data.value.map((r) => r.id)).toEqual([1, 2]);
+        expect(source.meta).toEqual({ pagination: { limit: 2, offset: 0 }, status: 'closed' });
+    });
+
     it('should be superseded by a later load', async () => {
         const gate = Promise.withResolvers<void>();
         const source = defineDataCollection<Row, Meta>({

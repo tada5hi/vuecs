@@ -42,7 +42,15 @@ const source = defineDataCollection<User, UserListMeta>({
 </script>
 
 <template>
-    <VCList :state="source" />
+    <VCList :state="source">
+        <VCListBody>
+            <template #item="{ data: user }">
+                <VCListItem :data="user">{{ user.name }}</VCListItem>
+            </template>
+        </VCListBody>
+        <VCListEmpty />
+        <VCListLoading />
+    </VCList>
 </template>
 ```
 

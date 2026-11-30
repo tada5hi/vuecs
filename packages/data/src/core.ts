@@ -316,7 +316,13 @@ export function createLoadController<Meta extends object, Input, R>(
     ) : Promise<DataLoadOutcome> => {
         const draft = bag.resolve(pendingDraft ?? bag.snapshot(), next);
 
-        pendingDraft = draft;
+        // An append's draft is the page request, never the base for the
+        // next call: a `refresh()` / filter load superseding a pending
+        // `loadMore()` must start from the query, not from its page offset.
+        if (!append) {
+            pendingDraft = draft;
+        }
+
         inFlight += 1;
 
         const promise : Promise<DataLoadOutcome> = core.run(
