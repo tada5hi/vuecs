@@ -1,5 +1,6 @@
 export * from './alert-dialog';
 export * from './context-menu';
+export * from './drawer';
 export * from './dropdown-menu';
 export * from './hover-card';
 export * from './modal';

@@ -20,6 +20,7 @@ import type VCContextMenuSub from './components/context-menu/ContextMenuSub.vue'
 import type VCContextMenuSubContent from './components/context-menu/ContextMenuSubContent.vue';
 import type VCContextMenuSubTrigger from './components/context-menu/ContextMenuSubTrigger.vue';
 import type VCContextMenuTrigger from './components/context-menu/ContextMenuTrigger.vue';
+import type VCDrawer from './components/drawer/Drawer.vue';
 import type VCDropdownMenu from './components/dropdown-menu/DropdownMenu.vue';
 import type VCDropdownMenuArrow from './components/dropdown-menu/DropdownMenuArrow.vue';
 import type VCDropdownMenuCheckboxItem from './components/dropdown-menu/DropdownMenuCheckboxItem.vue';
@@ -125,6 +126,7 @@ declare module 'vue' {
         VCContextMenuSub: typeof VCContextMenuSub,
         VCContextMenuSubTrigger: typeof VCContextMenuSubTrigger,
         VCContextMenuSubContent: typeof VCContextMenuSubContent,
+        VCDrawer: typeof VCDrawer,
         VCToastProvider: typeof VCToastProvider,
         VCToaster: typeof VCToaster,
         VCToast: typeof VCToast,
