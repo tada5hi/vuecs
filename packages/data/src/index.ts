@@ -4,8 +4,8 @@ export * from './define-data-record';
 export type {
     DataBufferedMutationOptions,
     DataCollection,
-    DataCollectionInsertPosition,
     DataCollectionDefinition,
+    DataCollectionInsertPosition,
     DataCollectionLoadFn,
     DataCollectionLoadResult,
     DataCollectionSnapshot,

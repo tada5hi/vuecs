@@ -80,16 +80,6 @@ export const mergePatch = createMerger({
     },
 });
 
-function devWarn(message: string) {
-    // `globalThis.process` is the safe lookup in browser
-    // ESM builds where `process` isn't a global; raw
-    // `process.env.NODE_ENV` would throw ReferenceError.
-    if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
-        // eslint-disable-next-line no-console
-        console.warn(message);
-    }
-}
-
 export function createAsyncSourceCore() : AsyncSourceCore {
     const busyCount = ref(0);
     const busy = computed(() => busyCount.value > 0);
@@ -169,7 +159,13 @@ export function createAsyncSourceCore() : AsyncSourceCore {
             return;
         }
 
-        devWarn('[vuecs] autoLoad requires a component setup context; call load() manually.');
+        // `globalThis.process` is the safe lookup in browser
+        // ESM builds where `process` isn't a global; raw
+        // `process.env.NODE_ENV` would throw ReferenceError.
+        if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+            // eslint-disable-next-line no-console
+            console.warn('[vuecs] autoLoad requires a component setup context; call load() manually.');
+        }
     };
 
     return {
@@ -309,10 +305,10 @@ export function createLoadController<Meta extends object, Input, R>(
         }
     };
 
-    const load = (
-        next?: DataSourceMetaInput<Meta>,
-        input?: Input,
-        append = false,
+    const start = (
+        next: DataSourceMetaInput<Meta> | undefined,
+        input: Input | undefined,
+        append: boolean,
     ) : Promise<DataLoadOutcome> => {
         const draft = bag.resolve(pendingDraft ?? bag.snapshot(), next);
 
@@ -358,6 +354,11 @@ export function createLoadController<Meta extends object, Input, R>(
         return promise;
     };
 
+    const load = (next?: DataSourceMetaInput<Meta>, input?: Input) => start(next, input, false);
+
+    /** `load()` whose result is appended — it commits no meta (see `start`). */
+    const append = (next?: DataSourceMetaInput<Meta>, input?: Input) => start(next, input, true);
+
     const settle = (apply: () => boolean, opts?: DataMutationOptions) : DataMutationSettledStatus => {
         const status = apply() ? DataMutationStatus.APPLIED : DataMutationStatus.NOOP;
 
@@ -393,6 +394,7 @@ export function createLoadController<Meta extends object, Input, R>(
 
     return {
         load,
+        append,
         enqueueOrApply,
         /** The latest in-flight load, if any (superseded loads excluded). */
         active: () => active,

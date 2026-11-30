@@ -48,21 +48,6 @@ describe('insertPosition / capacity', () => {
         expect(source.total.value).toEqual(11);
     });
 
-    it('should honour a numeric position, clamped, without a capacity', async () => {
-        const source = define({ insertPosition: 1, capacity: undefined });
-
-        await source.load();
-
-        source.create({ id: 99, name: 'new' });
-        expect(source.data.value.map((r) => r.id)).toEqual([1, 99, 2, 3]);
-
-        const clamped = define({ insertPosition: 50, capacity: undefined });
-
-        await clamped.load();
-        clamped.create({ id: 99, name: 'new' });
-        expect(clamped.data.value.at(-1)?.id).toEqual(99);
-    });
-
     it('should count but not hold a row insertPosition places on another page', async () => {
         const source = define({
             // Newest-first: a new row belongs on page 1 only.

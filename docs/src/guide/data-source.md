@@ -527,7 +527,7 @@ By default `create()` appends the row and keeps it, whatever page or filter is o
 | Option | Effect |
 |---|---|
 | `accept(item, meta)` | Whether the row belongs to the current result set (e.g. matches the filters in `meta`). A `create()` it rejects is a `noop`. An `update()` that leaves a held row rejected **removes** it and decrements `total`. |
-| `insertPosition` | Where `create()` inserts: `'start'`, `'end'` (default), an index (clamped to the held rows), `null` for "belongs on another page" (not held, still counted in `total`), or `(item, meta) => …` to decide per row. |
+| `insertPosition` | Where `create()` inserts: `'start'`, `'end'` (default), `null` for "belongs on another page" (not held, still counted in `total`), or `(item, meta) => …` to decide per row. |
 | `capacity` | The most rows `create()` may leave held — typically the page size. A number, or `(meta) => number \| undefined`. On overflow **one tail row is dropped** — the cap never shrinks a list `loadMore()` grew past it. A row whose own position lies past the cap is not held at all, but still increments `total` (a `noop` when no server total is known). |
 
 ```ts

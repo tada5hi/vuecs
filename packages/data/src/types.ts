@@ -67,12 +67,11 @@ export type DataMutationOptions = {
 export type DataBufferedMutationOptions = Omit<DataMutationOptions, 'immediate'>;
 
 /**
- * Where `create()` inserts a row: `'start'`, `'end'`, an index (clamped to
- * the held rows), or `null` — the row belongs on another page (e.g. page 1
- * of a newest-first sort while page 3 is held): it is not held, but still
- * counts toward `total`.
+ * Where `create()` inserts a row: `'start'`, `'end'`, or `null` — the row
+ * belongs on another page (e.g. page 1 of a newest-first sort while page 3
+ * is held): it is not held, but still counts toward `total`.
  */
-export type DataCollectionInsertPosition = 'start' | 'end' | number | null;
+export type DataCollectionInsertPosition = 'start' | 'end' | null;
 
 export type DataCollectionLoadResult<T, Meta extends object> = {
     data: T[],
@@ -173,9 +172,11 @@ export type DataCollectionDefinition<T, Meta extends object, Input = unknown> = 
     insertPosition?: DataCollectionInsertPosition | ((item: T, meta: Meta) => DataCollectionInsertPosition),
     /**
      * The most rows `create()` may leave held — typically the page size
-     * (`(meta) => meta.pagination.limit`). When an insert overflows it, the
-     * tail row is dropped; a row whose own position lies past it is not
-     * held at all, but still counts toward `total`. `undefined` = no cap.
+     * (`(meta) => meta.pagination.limit`). When an insert overflows it, one
+     * tail row is dropped — never shrinking the list below what is held,
+     * since `loadMore()` may have grown it past the cap; a row appended past
+     * it is not held at all, but still counts toward `total`.
+     * `undefined` = no cap.
      * Only `create()` honours it; loads hold what the loader returns.
      */
     capacity?: number | ((meta: Meta) => number | undefined),
@@ -384,7 +385,7 @@ export type LoadControllerOptions<Meta extends object, Input, R> = {
     fetch: (meta: Meta, input: Input | undefined) => Promise<R>,
     /**
      * Commit a winning result (and the input that produced it) into the
-     * container's state. `append` is set for a `loadMore()`-style call.
+     * container's state. `append` is set for a controller `append()` call.
      */
     apply: (result: R, input: Input | undefined, append: boolean) => void,
 };

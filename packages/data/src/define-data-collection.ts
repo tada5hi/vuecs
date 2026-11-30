@@ -162,7 +162,7 @@ export function defineDataCollection<
         },
     });
 
-    const { load } = controller;
+    const { load, append } = controller;
 
     const adjustTotal = (delta: number) => {
         if (typeof totalRef.value === 'number') {
@@ -182,15 +182,7 @@ export function defineDataCollection<
             return undefined;
         }
 
-        if (resolved === 'start') {
-            return 0;
-        }
-
-        if (typeof resolved === 'number') {
-            return Math.min(Math.max(0, Math.trunc(resolved)), length);
-        }
-
-        return length;
+        return resolved === 'start' ? 0 : length;
     };
 
     const resolveCapacity = () : number | undefined => (
@@ -200,11 +192,12 @@ export function defineDataCollection<
     );
 
     // Insert at the resolved position, then honour `capacity`: an overflow
-    // drops ONE tail row, and a row whose own index lies past the cap — or
-    // that `insertPosition` placed on another page — is not held at all. The cap never shrinks the list below what is already held
-    // — `loadMore()` may have grown it past a page-size cap. Either way the
-    // row exists server-side, so `total` counts it; the call is `applied`
-    // when rows or `total` changed.
+    // drops ONE tail row, and a row appended past the cap — or placed on
+    // another page by `insertPosition: null` — is not held at all. The cap
+    // never shrinks the list below what is already held (`loadMore()` may
+    // have grown it past a page-size cap). Either way the row exists
+    // server-side, so `total` counts it; the call is `applied` when rows or
+    // `total` changed.
     const create = (item: T, opts?: DataBufferedMutationOptions) => controller.enqueueOrApply(() => {
         const current = raw();
         const incoming = ingest(item);
@@ -327,8 +320,7 @@ export function defineDataCollection<
         create,
         update,
         delete: del,
-        // Wrapped so the controller's internal `append` flag stays private.
-        load: (next?: DataSourceMetaInput<Meta>, input?: Input) => load(next, input),
+        load,
         refresh: (input?: Input) => load(undefined, input),
         loadMore: (next?: DataSourceMetaInput<Meta>, input?: Input) : Promise<DataLoadOutcome> => {
             const active = controller.active();
@@ -339,7 +331,7 @@ export function defineDataCollection<
                 return active.promise.then(() => ({ status: DataLoadStatus.SUPERSEDED }));
             }
 
-            return load(next, input, true);
+            return append(next, input);
         },
         mutate: core.mutate,
         dehydrate: () : DataCollectionSnapshot<T, Meta> => ({
