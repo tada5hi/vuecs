@@ -348,18 +348,50 @@
  * wrapper to provide Bulma's flex-centered layout. Re-implement the
  * fixed-position centering on the structural `vc-modal-content` class
  * directly, and pin the overlay full-screen.
+ *
+ * The backdrop colour has the same cause: Bulma declares
+ * `--bulma-modal-background-background-color` on `.modal`, so a bare
+ * `.modal-background` resolved it to nothing and rendered transparent
+ * (#1803). Read the variable first, so a real `.modal` wrapper or a
+ * consumer override (e.g. on `:root`) still wins, and fall back to
+ * Bulma's own value for it.
+ *
+ * Bulma's stacking (`--bulma-modal-z: 40`) lives on `.modal` as well, so
+ * every vuecs backdrop and panel (modal, alert dialog, drawer) gets the
+ * literal 40, above a `.navbar` (z 30). One shared level, not backdrop 40 /
+ * panel 41: within a level the browser paints in DOM order and each portal
+ * renders its overlay before its content, so a dialog opened from another
+ * one dims the first panel at any nesting depth. The z-index is
+ * scoped to the vuecs classes: on `.modal-background` itself it would
+ * cover the panel inside a native `.modal`. The alert dialog shares the
+ * modal's panel rules; without them it rendered in page flow, below the
+ * fold and behind the backdrop.
  * ──────────────────────────────────────────────────────────────────────── */
 
 .modal-background {
     position: fixed;
     inset: 0;
+    background-color: var(
+        --bulma-modal-background-background-color,
+        hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-scheme-invert-l), 0.86)
+    );
 }
 
-.vc-modal-content {
+.vc-modal-overlay,
+.vc-alert-dialog-overlay {
+    z-index: 40;
+}
+
+.vc-modal-content,
+.vc-alert-dialog-content {
+    z-index: 40;
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    /* The individual `translate` property, not `transform`: it composes
+       with the `vc-overlay-anim` keyframe's `transform`, which would
+       otherwise replace the centring while the panel animates in. */
+    translate: -50% -50%;
     margin: 0;
     /* Bulma's `.modal-content` ships no border-radius (it's intended
        to be used with `.modal-card`'s rounded chrome instead). Add
@@ -368,10 +400,26 @@
     border-radius: var(--vc-radius-lg);
 }
 
-.vc-modal-content.vc-modal-xs { max-width: 260px;  width: calc(100% - 1rem); }
-.vc-modal-content.modal-sm { max-width: 300px;  width: calc(100% - 1rem); }
-.vc-modal-content.modal-lg { max-width: 800px;  width: calc(100% - 1rem); }
+.vc-modal-content.vc-modal-xs,
+.vc-alert-dialog-content.vc-modal-xs { max-width: 260px;  width: calc(100% - 1rem); }
+.vc-modal-content.modal-sm,
+.vc-alert-dialog-content.modal-sm { max-width: 300px;  width: calc(100% - 1rem); }
+.vc-modal-content.modal-lg,
+.vc-alert-dialog-content.modal-lg { max-width: 800px;  width: calc(100% - 1rem); }
 .vc-modal-content.modal-xl { max-width: 1140px; width: calc(100% - 1rem); }
+
+/* Portalled floating content (popover, hover card, tooltip, menus) must
+   stack above the z-40 panels above, or one opened inside a modal paints
+   behind it. Reka's popper wrapper copies the content's z-index. */
+.vc-popover-content,
+.vc-hover-card-content,
+.vc-tooltip-content,
+.vc-dropdown-content,
+.vc-dropdown-sub-content,
+.vc-context-menu-content,
+.vc-context-menu-sub-content {
+    z-index: 50;
+}
 
 /* Tooltip same border-radius reasoning — Bulma's `[data-tooltip]` is a
    CSS pseudo-element on a data attribute, not a class-based panel, so
@@ -867,7 +915,8 @@
  * @vuecs/overlays Drawer: Bulma has no side sheet. Reka renders the overlay
  * and panel as standalone portal nodes, so dock the panel to its edge, give
  * it the adaptive scheme surface (dark mode follows `--bulma-scheme-main`)
- * and stack it above the pinned overlay.
+ * and stack overlay and panel at the modal's shared z-index (see the modal
+ * section: DOM order then keeps the panel above its overlay).
  * ──────────────────────────────────────────────────────────────────────── */
 
 .vc-drawer-overlay { z-index: 40; }
@@ -876,7 +925,7 @@
     position: fixed;
     top: 0;
     bottom: 0;
-    z-index: 41;
+    z-index: 40;
     width: min(20rem, 100vw);
     background-color: var(--bulma-scheme-main);
     color: var(--bulma-text);

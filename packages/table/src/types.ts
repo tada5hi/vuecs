@@ -366,6 +366,20 @@ export type TableHeadCellSlotProps<Row = unknown> = {
     setSort: (direction?: SortDirection) => void;
 };
 
+/**
+ * Props of the `#sort-indicator` slot on `<VCTableHeadCell>` (and passed
+ * through `<VCTable>` / `<VCTableLite>`). Only called for a column
+ * that is currently sorted.
+ */
+export type TableSortIndicatorSlotProps = {
+    /** Column key of the sorted header. */
+    key: string;
+    /** Current sort direction of the column. */
+    direction: SortDirection;
+    /** 1-based position of the column in the sort state (`1` = primary key). */
+    index: number;
+};
+
 export type TableExpansionSlotProps<Row = unknown> = {
     row: Row;
     index: number;
@@ -408,6 +422,13 @@ export type TableExpandTriggerDefaults = {
     collapseLabel: string;
     /** Iconify name for the auto-injected chevron icon. Usually wired by `@vuecs/icons-lucide`. */
     chevronIcon: string;
+};
+
+export type TableHeadCellDefaults = {
+    /** Glyph rendered in a sorted header when its direction is `'asc'`. */
+    arrowAsc: string;
+    /** Glyph rendered in a sorted header when its direction is `'desc'`. */
+    arrowDesc: string;
 };
 
 export type TableSortIndicatorsDefaults = {

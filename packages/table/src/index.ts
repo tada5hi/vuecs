@@ -34,6 +34,7 @@ export type {
     TableEmptyDefaults,
     TableLoadingDefaults,
     TableExpandTriggerDefaults,
+    TableHeadCellDefaults,
     TableSortIndicatorsDefaults,
 } from './types';
 

@@ -89,6 +89,7 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | `VCPagination` (`pagination`) | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel` |
 | `VCTableEmpty` (`tableEmpty`) | `content`, `filteredContent` |
 | `VCTableLoading` (`tableLoading`) | `content` |
+| `VCTableHeadCell` (`tableHeadCell`) | `arrowAsc`, `arrowDesc` (app-wide only, no matching props) |
 | `VCTableExpandTrigger` (`tableExpandTrigger`) | `expandLabel`, `collapseLabel`, `chevronIcon` |
 | `VCTableSortIndicators` (`tableSortIndicators`) | `label`, `emptyContent`, `addLabel`, `clearLabel`, `removeAriaLabel`, `toggleAscTitle`, `toggleDescTitle`, `arrowAsc`, `arrowDesc`, `removeGlyph` |
 

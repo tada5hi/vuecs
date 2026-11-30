@@ -332,6 +332,18 @@ ships an `::after` superscript badge; themes can override at
 `.vc-table-head-cell[data-sort-index]::after`. Position 1 keeps the
 up/down arrow span.
 
+**Sort indicator.** The arrow span's content comes from the
+`tableHeadCell` defaults (`arrowAsc` / `arrowDesc`), or from the
+`#sort-indicator` slot (`{ key, direction, index }`), which
+`composeTableInner` forwards from `<VCTable>` / `<VCTableLite>` to
+every auto-rendered head cell. The theme's `sortIcon` span stays
+the wrapper either way. Head cells expose `sortable` as its own
+theme variant, because `sorted: 'none'` cannot tell an unsorted
+sortable column from a plain one (#1799). The variant, the tab stop
+and the click handlers follow `supportsSortMutation`, so a sortable
+header inside `<VCTableLite>` keeps `aria-sort` but is not presented as
+clickable.
+
 ### `<VCTableSortIndicators>` chip row
 
 Modifier-key-free alternative to Shift-click for managing multi-

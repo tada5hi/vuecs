@@ -187,6 +187,9 @@ export type VCListItemComponent = <Item = Record<string, unknown>>(
  */
 const VCListItem = defineComponent({
     name: 'VCListItem',
+    // The render function merges `attrs` itself (both the element and
+    // the asChild path); fallthrough would apply them twice (#1802).
+    inheritAttrs: false,
     props: listItemProps,
     slots: Object as SlotsType<{
         default: ListItemSlotProps;
