@@ -1,5 +1,14 @@
 # Changelog
 
+## [7.7.1](https://github.com/tada5hi/vuecs/compare/theme-bootstrap-v7.7.0...theme-bootstrap-v7.7.1) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/pagination bumped from ^2.2.3 to ^2.3.0
+
 ## [7.7.0](https://github.com/tada5hi/vuecs/compare/theme-bootstrap-v7.6.0...theme-bootstrap-v7.7.0) (2026-11-23)
 
 

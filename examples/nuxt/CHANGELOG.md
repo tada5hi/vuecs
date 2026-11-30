@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.5.1](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.5.0...examples-nuxt-v6.5.1) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/nuxt bumped from ^1.2.3 to ^1.3.0
+    * @vuecs/pagination bumped from ^2.2.3 to ^2.3.0
+    * @vuecs/theme-tailwind bumped from ^6.7.0 to ^6.8.0
+
 ## [6.5.0](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.4.3...examples-nuxt-v6.5.0) (2026-11-23)
 
 
