@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, mergeProps } from 'vue';
 import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
 import {
     DialogClose,
@@ -55,10 +55,15 @@ const drawerBehavioralDefaults: DrawerDefaults = { closeLabel: 'Close' };
  */
 export default defineComponent({
     name: 'VCDrawer',
+    inheritAttrs: false,
     props: drawerProps,
     emits: { 'update:open': (value: boolean) => typeof value === 'boolean' },
     slots: Object as SlotsType<DrawerSlots>,
-    setup(props, { slots, emit }) {
+    setup(props, {
+        slots,
+        emit,
+        attrs,
+    }) {
         const theme = useComponentTheme('drawer', props, drawerThemeDefaults);
         const defaults = useComponentDefaults('drawer', props, drawerBehavioralDefaults);
 
@@ -72,12 +77,19 @@ export default defineComponent({
                 h(DialogOverlay, { class: classes.overlay || undefined }),
                 h(
                     DialogContent,
-                    {
-                        class: classes.content || undefined,
-                        'data-side': props.side,
-                        // Reka warns without a Description; an explicit undefined opts out.
-                        ...(description ? {} : { 'aria-describedby': undefined }),
-                    },
+                    // Reka's root drops attrs, so they land on the dialog here:
+                    // an `aria-label` names a drawer that has no title. Without a
+                    // title there is no element for `aria-labelledby` to point at.
+                    mergeProps(
+                        {
+                            class: classes.content || undefined,
+                            'data-side': props.side,
+                            // Reka warns without a Description; an explicit undefined opts out.
+                            ...(description ? {} : { 'aria-describedby': undefined }),
+                            ...(title ? {} : { 'aria-labelledby': undefined }),
+                        },
+                        attrs,
+                    ),
                     {
                         default: () => [
                             h('div', { class: classes.header || undefined }, [

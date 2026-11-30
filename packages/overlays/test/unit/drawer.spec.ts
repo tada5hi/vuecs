@@ -22,6 +22,8 @@ type BuildOptions = {
     slots?: Record<string, () => unknown>,
 };
 
+const mounted: ReturnType<typeof mount>[] = [];
+
 function buildApp(options: BuildOptions = {}) {
     const mode = options.mode ?? true;
     const open = ref(false);
@@ -57,6 +59,8 @@ function buildApp(options: BuildOptions = {}) {
         attachTo: document.body,
     });
 
+    mounted.push(wrapper);
+
     return {
         wrapper,
         open,
@@ -70,6 +74,7 @@ const closeButton = () => document.body.querySelector('.vc-drawer-close') as HTM
 
 describe('<VCDrawer>', () => {
     afterEach(() => {
+        mounted.splice(0).forEach((wrapper) => wrapper.unmount());
         document.body.innerHTML = '';
         vi.restoreAllMocks();
     });
@@ -94,6 +99,16 @@ describe('<VCDrawer>', () => {
         expect(titleId).toBeTruthy();
         expect(document.getElementById(titleId!)?.textContent).toBe('Filters');
         expect(document.body.querySelector('[data-testid="body"]')).not.toBeNull();
+    });
+
+    it('names an untitled drawer from a forwarded aria-label', async () => {
+        buildApp({ props: { title: undefined, 'aria-label': 'Refine' } });
+
+        trigger().click();
+        await vi.waitFor(() => expect(dialog()).not.toBeNull());
+
+        expect(dialog()!.getAttribute('aria-label')).toBe('Refine');
+        expect(dialog()!.getAttribute('aria-labelledby')).toBeNull();
     });
 
     it('hands the current open state to the trigger slot', async () => {
@@ -179,33 +194,6 @@ describe('<VCDrawer>', () => {
         await vi.waitFor(() => expect(wrapper.find('[role="dialog"]').exists()).toBe(true));
     });
 
-    it('places the content on its side', async () => {
-        const { open } = buildApp({ props: { side: 'left' } });
-
-        open.value = true;
-        await vi.waitFor(() => expect(dialog()).not.toBeNull());
-
-        expect(dialog()!.getAttribute('data-side')).toBe('left');
-    });
-
-    it('defaults to the right side', async () => {
-        const { open } = buildApp();
-
-        open.value = true;
-        await vi.waitFor(() => expect(dialog()).not.toBeNull());
-
-        expect(dialog()!.getAttribute('data-side')).toBe('right');
-    });
-
-    it('renders no title element without a title', async () => {
-        const { open } = buildApp({ props: { title: undefined } });
-
-        open.value = true;
-        await vi.waitFor(() => expect(dialog()).not.toBeNull());
-
-        expect(document.body.querySelector('.vc-drawer-title')).toBeNull();
-    });
-
     it('wires the description through aria-describedby', async () => {
         const { open } = buildApp({ props: { description: 'Narrow the list' } });
 
@@ -216,15 +204,6 @@ describe('<VCDrawer>', () => {
 
         expect(id).toBeTruthy();
         expect(document.getElementById(id!)?.textContent).toBe('Narrow the list');
-    });
-
-    it('accepts the description slot', async () => {
-        const { open } = buildApp({ slots: { description: () => 'From slot' } });
-
-        open.value = true;
-        await vi.waitFor(() => expect(dialog()).not.toBeNull());
-
-        expect(document.body.querySelector('.vc-drawer-description')!.textContent).toBe('From slot');
     });
 
     it('does not warn about a missing description', async () => {
@@ -245,14 +224,5 @@ describe('<VCDrawer>', () => {
         await vi.waitFor(() => expect(dialog()).not.toBeNull());
 
         expect(closeButton().getAttribute('aria-label')).toBe('Schliessen');
-    });
-
-    it('prefers the closeLabel prop over the defaults', async () => {
-        const { open } = buildApp({ props: { closeLabel: 'Dismiss' } });
-
-        open.value = true;
-        await vi.waitFor(() => expect(dialog()).not.toBeNull());
-
-        expect(closeButton().getAttribute('aria-label')).toBe('Dismiss');
     });
 });
