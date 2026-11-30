@@ -1,38 +1,12 @@
-import { installLocale } from '@vuecs/locale';
+import { installLocale, parseAcceptLanguage } from '@vuecs/locale';
 import type { LocaleSource } from '@vuecs/locale';
-import { useNavigatorLanguage } from '@vueuse/core';
 import { ref } from 'vue';
-import type { App, Ref } from 'vue';
+import type { App } from 'vue';
 // @ts-expect-error resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRequestHeaders, useRuntimeConfig } from '#imports';
 
 type NuxtAppLike = { vueApp: App };
-
-/**
- * Resolve the most-preferred tag from an `Accept-Language` header,
- * honoring `q=` weights (default `q=1`). `*` is ignored.
- */
-function parseAcceptLanguage(header?: string | null): string | undefined {
-    if (!header) {
-        return undefined;
-    }
-
-    const ranked = header
-        .split(',')
-        .map((part) => {
-            const [tag, ...params] = part.trim().split(';');
-            const qParam = params.find((p) => p.trimStart().startsWith('q='));
-            const q = qParam ? Number.parseFloat(qParam.trim().slice(2)) : 1;
-
-            return { tag: tag.trim(), q: Number.isNaN(q) ? 0 : q };
-        })
-        .filter((entry) => entry.tag.length > 0 && entry.tag !== '*')
-        // Stable sort preserves header order for equal weights.
-        .sort((a, b) => b.q - a.q);
-
-    return ranked.length > 0 ? ranked[0].tag : undefined;
-}
 
 /**
  * Universal plugin (server + client) that wires the SSR-safe locale.
@@ -41,7 +15,8 @@ function parseAcceptLanguage(header?: string | null): string | undefined {
  * identically on server and client, so first paint matches with no
  * hydration mismatch (the canonical backend-saved-preference flow). When
  * the source is `'auto'`, the server resolves it from the request's
- * `Accept-Language` header and the client from `navigator.language` — a
+ * `Accept-Language` preference list and the client from the navigator
+ * language(s) — a
  * residual one-frame mismatch is only possible in that no-preference case
  * (same class of caveat as color-mode's `'system'`).
  *
@@ -67,6 +42,9 @@ export default defineNuxtPlugin({
         const cookieName = localeConfig.cookieName || 'vc-locale';
         const initial = (localeConfig.value || 'auto') as LocaleSource;
         const fallback = localeConfig.fallback || 'en-US';
+        const supported = Array.isArray(localeConfig.supported) ?
+            (localeConfig.supported as string[]) :
+            [];
 
         // Locale cookie attributes — populated by the module from
         // `vuecs.localeCookie` (falling back to `vuecs.cookie`).
@@ -87,18 +65,19 @@ export default defineNuxtPlugin({
         // `ImportMeta` augmentation.
         const isServer = (import.meta as unknown as { server?: boolean }).server === true;
 
-        // `useNavigatorLanguage().language` is a `ShallowRef`; under Vue 3.5's
-        // `Ref<T, S>` it no longer collapses into the `Ref<string | undefined>`
-        // the option expects. A `ShallowRef` is a `Ref` at runtime, so the
-        // bridge cast is safe.
-        const navigatorLanguage: Ref<string | undefined> = isServer ?
+        // Server: the full q-ranked `Accept-Language` list (so a
+        // lower-ranked but supported language can win). Client: leave it
+        // to `bindLocale`'s default — `navigator.language`, or the full
+        // `navigator.languages` list when `supported` is set.
+        const navigatorLanguage = isServer ?
             ref(parseAcceptLanguage(useRequestHeaders(['accept-language'])['accept-language'])) :
-            useNavigatorLanguage().language as Ref<string | undefined>;
+            undefined;
 
         const handles = installLocale(nuxtApp.vueApp, {
             source: cookie,
             initial,
             fallback,
+            supported,
             navigatorLanguage,
         });
 

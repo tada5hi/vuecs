@@ -9,7 +9,7 @@ import type {
 const cookie: CookieOptions = {};
 const colorMode: ColorModeOptions = {};
 const colorPalette: ColorPaletteOptions = {};
-const locale: LocaleOptions = {};
+const locale: LocaleOptions = { supported: ['en', 'de'] };
 const options: ModuleOptions = {
     cookie,
     colorMode,

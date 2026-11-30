@@ -59,6 +59,7 @@ export default defineNuxtModule<ModuleOptions>({
             cookieName: 'vc-locale',
             value: 'auto',
             fallback: 'en-US',
+            supported: [],
             ...(typeof options.locale === 'object' && options.locale !== null ?
                 options.locale :
                 {}),
@@ -118,6 +119,8 @@ export default defineNuxtModule<ModuleOptions>({
                     cookieName: localeOptions.cookieName,
                     value: localeOptions.value,
                     fallback: localeOptions.fallback,
+                    // An explicit `supported: undefined` survives the defaults spread.
+                    supported: Array.isArray(localeOptions.supported) ? [...localeOptions.supported] : [],
                 },
                 cookie: cookieOptions,
                 paletteCookie: paletteCookieOptions,

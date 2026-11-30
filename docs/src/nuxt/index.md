@@ -69,7 +69,8 @@ export default defineNuxtConfig({
 | `locale` | `boolean \| object` | `true` | Enable the bundled cookie-backed locale composables + SSR plugin |
 | `locale.cookieName` | `string` | `'vc-locale'` | Cookie name used to persist the locale source |
 | `locale.value` | `string` | `'auto'` | Initial source; `'auto'` detects via `Accept-Language` (server) / `navigator` (client) |
-| `locale.fallback` | `string` | `'en-US'` | Concrete tag when `'auto'` and no browser language is available |
+| `locale.fallback` | `string` | `'en-US'` | Concrete tag when `'auto'` and no browser language is available (or nothing in `supported` matches) |
+| `locale.supported` | `string[]` | `[]` | Locales the app supports. When set, the resolved locale is always one of them: `'auto'` walks the full q-ranked `Accept-Language` list (server) / `navigator.languages` (client), matching exactly or by primary subtag (`de-AT` → `de`); saved values are matched the same way. See [Locale](/components/locale#restricting-to-supported-locales) |
 | `cookie` | `CookieOptions` | `{ maxAge: 1y, sameSite: 'lax', path: '/' }` | Cookie attributes for the **color-mode** cookie |
 | `paletteCookie` | `CookieOptions` | inherits `cookie` | Cookie attributes for the **palette** cookie (defaults to `cookie` per-key) |
 | `localeCookie` | `CookieOptions` | inherits `cookie` | Cookie attributes for the **locale** cookie (defaults to `cookie` per-key) |

@@ -23,7 +23,8 @@ export type BindLocaleOptions = {
     /**
      * Concrete fallback used when the source is `'auto'` but no browser
      * language is available (SSR without an `Accept-Language` header,
-     * unsupported navigator).
+     * unsupported navigator) — or, with {@link supported}, when nothing
+     * matches. It is itself matched against `supported`.
      * @default 'en-US' (re-uses `@vuecs/core`'s `DEFAULT_LOCALE`)
      */
     fallback?: string;
@@ -34,15 +35,35 @@ export type BindLocaleOptions = {
     syncLang?: boolean;
     /**
      * Reactive source for the "browser language" used to resolve the
-     * `'auto'` sentinel. Defaults to `@vueuse/core`'s
-     * `useNavigatorLanguage().language`.
+     * `'auto'` sentinel — a single tag or an ordered preference list
+     * (most-preferred first). Defaults to `@vueuse/core`'s
+     * `useNavigatorLanguage().language`; when {@link supported} is set,
+     * the default reads the full `navigator.languages` list instead
+     * (re-evaluated on `languagechange`).
      *
-     * SSR layers inject an `Accept-Language`-derived ref here so `'auto'`
-     * resolves on the server without a `navigator` — and so the
+     * Without `supported` only the first entry is used. SSR layers inject
+     * an `Accept-Language`-derived ref here (see `parseAcceptLanguage()`)
+     * so `'auto'` resolves on the server without a `navigator` — and so the
      * client-only `languagechange` listener is never registered during
      * server rendering. See `@vuecs/nuxt`'s locale plugin.
      */
-    navigatorLanguage?: Ref<string | undefined>;
+    navigatorLanguage?: Ref<string | readonly string[] | undefined>;
+    /**
+     * Locales the app supports. When set (non-empty), the resolved value
+     * is always one of these entries, spelled as declared here:
+     *
+     * - `'auto'` walks the browser preference list in order; for each tag
+     *   a case-insensitive exact match wins, else the first entry sharing
+     *   its primary language subtag (`de-AT` → `de`, `de` → `de-DE`).
+     * - An explicit source (`set()`, cookie, storage) is matched the same
+     *   way (`de-AT` → `de`).
+     * - With no match, {@link fallback} is matched against this list too;
+     *   if that fails as well, the first entry is used.
+     *
+     * Omitted or empty: no matching — the browser language / explicit tag
+     * is used verbatim.
+     */
+    supported?: readonly string[];
 };
 
 export type LocaleOptions = BindLocaleOptions & {
@@ -69,7 +90,10 @@ export type LocaleOptions = BindLocaleOptions & {
 export type UseLocaleReturn = {
     /** The writable source — a BCP-47 tag or `'auto'`. */
     source: Ref<LocaleSource>;
-    /** Resolved concrete BCP-47 tag: override → navigator → fallback. */
+    /**
+     * Resolved concrete BCP-47 tag: override → navigator → fallback
+     * (matched against `supported` when that option is set).
+     */
     resolved: ComputedRef<string>;
     /** Whether the source currently defers to the browser language. */
     isAuto: ComputedRef<boolean>;

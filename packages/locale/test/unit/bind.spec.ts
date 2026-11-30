@@ -17,9 +17,17 @@ function setNavigatorLanguage(value: string | undefined) {
     });
 }
 
+function setNavigatorLanguages(value: readonly string[]) {
+    Object.defineProperty(window.navigator, 'languages', {
+        value,
+        configurable: true,
+    });
+}
+
 describe('bindLocale', () => {
     beforeEach(() => {
         setNavigatorLanguage('fr-FR');
+        setNavigatorLanguages(['fr-FR']);
         document.documentElement.removeAttribute('lang');
     });
 
@@ -124,5 +132,143 @@ describe('bindLocale', () => {
         set('pt-BR');
         await nextTick();
         expect(document.documentElement.lang).toBe('pt-BR');
+    });
+
+    it('uses only the first entry of an injected preference list without supported', () => {
+        const source = ref<LocaleSource>('auto');
+        const nav = ref<readonly string[] | undefined>(['fr', 'de']);
+        const { resolved } = bindLocale(source, { navigatorLanguage: nav, syncLang: false });
+
+        expect(resolved.value).toBe('fr');
+
+        nav.value = [];
+        expect(resolved.value).toBe('en-US');
+    });
+
+    it('ignores an empty supported list (unchanged behavior)', () => {
+        setNavigatorLanguages(['it-IT', 'de-DE']);
+
+        const source = ref<LocaleSource>('auto');
+        const { resolved, set } = bindLocale(source, { supported: [], syncLang: false });
+
+        expect(resolved.value).toBe('fr-FR');
+
+        set('pt-BR');
+        expect(resolved.value).toBe('pt-BR');
+    });
+});
+
+describe('bindLocale with supported', () => {
+    beforeEach(() => {
+        setNavigatorLanguage('fr-FR');
+        setNavigatorLanguages(['fr-FR']);
+        document.documentElement.removeAttribute('lang');
+    });
+
+    afterEach(() => {
+        document.documentElement.removeAttribute('lang');
+    });
+
+    it('walks the injected preference list for "auto"', () => {
+        const source = ref<LocaleSource>('auto');
+        const nav = ref<readonly string[] | undefined>(['fr', 'de-AT', 'en']);
+        const { resolved, isAuto } = bindLocale(source, {
+            navigatorLanguage: nav,
+            supported: ['en', 'de'],
+            syncLang: false,
+        });
+
+        expect(resolved.value).toBe('de');
+        expect(isAuto.value).toBe(true);
+
+        nav.value = ['EN-gb'];
+        expect(resolved.value).toBe('en');
+    });
+
+    it('accepts a single-tag injected ref', () => {
+        const source = ref<LocaleSource>('auto');
+        const nav = ref<string | undefined>('de');
+        const { resolved } = bindLocale(source, {
+            navigatorLanguage: nav,
+            supported: ['en-US', 'de-DE'],
+            syncLang: false,
+        });
+
+        expect(resolved.value).toBe('de-DE');
+    });
+
+    it('reads navigator.languages by default', () => {
+        setNavigatorLanguages(['fr-FR', 'de-CH', 'en']);
+
+        const source = ref<LocaleSource>('auto');
+        const { resolved } = bindLocale(source, { supported: ['en', 'de'], syncLang: false });
+
+        expect(resolved.value).toBe('de');
+    });
+
+    it('falls back to navigator.language when navigator.languages is empty', () => {
+        setNavigatorLanguage('de-AT');
+        setNavigatorLanguages([]);
+
+        const source = ref<LocaleSource>('auto');
+        const { resolved } = bindLocale(source, { supported: ['en', 'de'], syncLang: false });
+
+        expect(resolved.value).toBe('de');
+    });
+
+    it('matches an explicit source against supported', () => {
+        const source = ref<LocaleSource>('de-AT');
+        const {
+            resolved, 
+            set, 
+            isAuto, 
+        } = bindLocale(source, {
+            supported: ['en', 'de'],
+            syncLang: false,
+        });
+
+        expect(resolved.value).toBe('de');
+        expect(isAuto.value).toBe(false);
+
+        set('EN');
+        expect(resolved.value).toBe('en');
+        expect(source.value).toBe('EN');
+    });
+
+    it('uses the matched fallback when nothing matches', () => {
+        const source = ref<LocaleSource>('auto');
+        const nav = ref<readonly string[] | undefined>(['fr', 'it']);
+        const { resolved, set } = bindLocale(source, {
+            navigatorLanguage: nav,
+            supported: ['de', 'en'],
+            fallback: 'en-US',
+            syncLang: false,
+        });
+
+        expect(resolved.value).toBe('en');
+
+        set('ja-JP');
+        expect(resolved.value).toBe('en');
+    });
+
+    it('uses the first supported entry when the fallback does not match either', () => {
+        const source = ref<LocaleSource>('auto');
+        const nav = ref<readonly string[] | undefined>(undefined);
+        const { resolved } = bindLocale(source, {
+            navigatorLanguage: nav,
+            supported: ['de', 'nl'],
+            syncLang: false,
+        });
+
+        expect(resolved.value).toBe('de');
+    });
+
+    it('syncs <html lang> with the matched value', async () => {
+        const source = ref<LocaleSource>('de-AT');
+
+        bindLocale(source, { supported: ['en', 'de'] });
+
+        await nextTick();
+        expect(document.documentElement.lang).toBe('de');
     });
 });
