@@ -6,6 +6,7 @@ import {
     VCFilterField,
     VCFilterLayout,
     VCFilterPanel,
+    VCFilterSearch,
     VCFilterSelect,
 } from './components';
 
@@ -26,6 +27,7 @@ export function install(app: App, options: Options = {}): void {
     app.component('VCFilterField', VCFilterField as Component);
     app.component('VCFilterLayout', VCFilterLayout as Component);
     app.component('VCFilterPanel', VCFilterPanel as Component);
+    app.component('VCFilterSearch', VCFilterSearch as Component);
     app.component('VCFilterSelect', VCFilterSelect as Component);
 }
 

@@ -3,6 +3,7 @@ import type {
     VCFilterField,
     VCFilterLayout,
     VCFilterPanel,
+    VCFilterSearch,
     VCFilterSelect,
 } from './components';
 
@@ -13,6 +14,7 @@ declare module 'vue' {
         VCFilterField: typeof VCFilterField;
         VCFilterLayout: typeof VCFilterLayout;
         VCFilterPanel: typeof VCFilterPanel;
+        VCFilterSearch: typeof VCFilterSearch;
         VCFilterSelect: typeof VCFilterSelect;
     }
 }
