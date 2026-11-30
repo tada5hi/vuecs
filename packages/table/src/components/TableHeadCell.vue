@@ -19,7 +19,7 @@ import type {
     SortDirection,
     TableHeadCellDefaults,
     TableHeadCellThemeClasses,
-    TableSortIconSlotProps,
+    TableSortIndicatorSlotProps,
 } from '../types';
 import type {} from '../defaults';
 
@@ -129,7 +129,7 @@ export default defineComponent({
          * Replaces the sort-direction glyph inside the theme's
          * `sortIcon` span. Only called while the column is sorted.
          */
-        'sort-icon'(props: TableSortIconSlotProps): unknown;
+        'sort-indicator'(props: TableSortIndicatorSlotProps): unknown;
     }>,
     setup(props, { attrs, slots }) {
         const ctx = useTable();
@@ -333,14 +333,14 @@ export default defineComponent({
             ctx?.setSort(props.columnKey, { append: event.shiftKey });
         }
 
-        function renderSortIcon() {
+        function renderSortIndicator() {
             const direction = sortDirection.value;
 
             if (!props.sortable || !direction || !props.columnKey) {
                 return null;
             }
 
-            const slot = slots['sort-icon'];
+            const slot = slots['sort-indicator'];
             let content: unknown;
 
             if (slot) {
@@ -407,7 +407,7 @@ export default defineComponent({
                     onSelectorClick,
                     defaultSlot: slots.default,
                 }),
-                renderSortIcon(),
+                renderSortIndicator(),
             ]) as never,
         );
     },

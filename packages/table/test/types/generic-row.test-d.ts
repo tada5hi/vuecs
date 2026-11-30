@@ -9,7 +9,7 @@ import type {
     TableProps,
     TablePropsGeneric,
     TableSlots,
-    TableSortIconSlotProps,
+    TableSortIndicatorSlotProps,
     TableSortState,
     VCTableComponent,
     VCTableLiteComponent,
@@ -68,8 +68,8 @@ test('VCTable threads Row into slot props', () => {
     expectTypeOf<Parameters<NonNullable<TableUserSlots['default']>>[0]['data']>().toEqualTypeOf<User[]>();
     // `#expansion` → { row: Row } (VCTable-only)
     expectTypeOf<Parameters<NonNullable<TableUserSlots['expansion']>>[0]['row']>().toEqualTypeOf<User>();
-    // `#sort-icon` → { key, direction, index } (#1800)
-    expectTypeOf<Parameters<NonNullable<TableUserSlots['sort-icon']>>[0]>().toEqualTypeOf<TableSortIconSlotProps>();
+    // `#sort-indicator` → { key, direction, index } (#1800)
+    expectTypeOf<Parameters<NonNullable<TableUserSlots['sort-indicator']>>[0]>().toEqualTypeOf<TableSortIndicatorSlotProps>();
 });
 
 test('VCTable threads Row into props + event handlers', () => {
@@ -91,7 +91,7 @@ test('VCTableLite threads Row into its (smaller) slot surface', () => {
     expectTypeOf(liteOfUser).not.toBeAny();
     expectTypeOf<Parameters<LiteUserSlots[`cell-${string}`]>[0]['row']>().toEqualTypeOf<User>();
     expectTypeOf<Parameters<NonNullable<LiteUserSlots['default']>>[0]['data']>().toEqualTypeOf<User[]>();
-    expectTypeOf<Parameters<NonNullable<LiteUserSlots['sort-icon']>>[0]>().toEqualTypeOf<TableSortIconSlotProps>();
+    expectTypeOf<Parameters<NonNullable<LiteUserSlots['sort-indicator']>>[0]>().toEqualTypeOf<TableSortIndicatorSlotProps>();
     expectTypeOf<NonNullable<LiteUserProps['data']>>().toEqualTypeOf<User[]>();
 });
 

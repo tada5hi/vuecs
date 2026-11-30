@@ -367,11 +367,11 @@ export type TableHeadCellSlotProps<Row = unknown> = {
 };
 
 /**
- * Props of the `#sort-icon` slot on `<VCTableHeadCell>` (and passed
+ * Props of the `#sort-indicator` slot on `<VCTableHeadCell>` (and passed
  * through `<VCTable>` / `<VCTableLite>`). Only called for a column
  * that is currently sorted.
  */
-export type TableSortIconSlotProps = {
+export type TableSortIndicatorSlotProps = {
     /** Column key of the sorted header. */
     key: string;
     /** Current sort direction of the column. */

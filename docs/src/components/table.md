@@ -613,7 +613,7 @@ app.use(vuecs, {
 });
 ```
 
-For an icon, or to make ascending point down, use the `#sort-icon`
+For an icon, or to make ascending point down, use the `#sort-indicator`
 slot. `<VCTable>` and `<VCTableLite>` pass it to every auto-rendered
 head cell; a manual `<VCTableHeadCell>` takes it directly. It is only
 called while the column is sorted, and receives
@@ -621,7 +621,7 @@ called while the column is sorted, and receives
 
 ```vue
 <VCTable v-model:sort="sort" :columns :data>
-    <template #sort-icon="{ direction }">
+    <template #sort-indicator="{ direction }">
         <VCIcon :name="direction === 'asc' ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
     </template>
 </VCTable>

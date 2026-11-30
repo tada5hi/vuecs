@@ -334,7 +334,7 @@ up/down arrow span.
 
 **Sort indicator.** The arrow span's content comes from the
 `tableHeadCell` defaults (`arrowAsc` / `arrowDesc`), or from the
-`#sort-icon` slot (`{ key, direction, index }`), which
+`#sort-indicator` slot (`{ key, direction, index }`), which
 `composeTableInner` forwards from `<VCTable>` / `<VCTableLite>` to
 every auto-rendered head cell. The theme's `sortIcon` span stays
 the wrapper either way. Head cells expose `sortable` as its own

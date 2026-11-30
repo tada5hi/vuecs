@@ -29,7 +29,7 @@ import type {
     TableColumnRaw,
     TableHeadCellSlotProps,
     TableSlotProps,
-    TableSortIconSlotProps,
+    TableSortIndicatorSlotProps,
     TableThemeClasses,
 } from '../types';
 import { composeTableInner } from '../utils/auto-render';
@@ -114,7 +114,7 @@ export interface TableLiteSlots<Row> {
     colgroup?: () => unknown;
     [cellSlot: `cell-${string}`]: (props: TableCellSlotProps<Row>) => unknown;
     [headerSlot: `header-${string}`]: (props: TableHeadCellSlotProps<Row>) => unknown;
-    'sort-icon'?: (props: TableSortIconSlotProps) => unknown;
+    'sort-indicator'?: (props: TableSortIndicatorSlotProps) => unknown;
 }
 
 export type TableLitePropsGeneric<Row> =    & Omit<TableLiteProps, 'data' | 'columns'> &
@@ -164,7 +164,7 @@ const VCTableLite = defineComponent({
          * Replaces the sort-direction glyph in every auto-rendered
          * sorted header cell. (#1800)
          */
-        'sort-icon'(props: TableSortIconSlotProps): unknown;
+        'sort-indicator'(props: TableSortIndicatorSlotProps): unknown;
     }>,
     setup(props, { attrs, slots }) {
         const themeProps = useThemeProps(

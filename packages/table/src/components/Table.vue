@@ -40,7 +40,7 @@ import type {
     TableExpansionSlotProps,
     TableHeadCellSlotProps,
     TableSlotProps,
-    TableSortIconSlotProps,
+    TableSortIndicatorSlotProps,
     TableSortState,
     TableThemeClasses,
 } from '../types';
@@ -246,7 +246,7 @@ export interface TableSlots<Row> {
     colgroup?: () => unknown;
     [cellSlot: `cell-${string}`]: (props: TableCellSlotProps<Row>) => unknown;
     [headerSlot: `header-${string}`]: (props: TableHeadCellSlotProps<Row>) => unknown;
-    'sort-icon'?: (props: TableSortIconSlotProps) => unknown;
+    'sort-indicator'?: (props: TableSortIndicatorSlotProps) => unknown;
     expansion?: (props: TableExpansionSlotProps<Row>) => unknown;
 }
 
@@ -310,7 +310,7 @@ const VCTable = defineComponent({
          * Replaces the sort-direction glyph in every auto-rendered
          * sorted header cell. (#1800)
          */
-        'sort-icon'(props: TableSortIconSlotProps): unknown;
+        'sort-indicator'(props: TableSortIndicatorSlotProps): unknown;
         /**
          * Per-row expansion panel content (plan 038). Bridged through
          * the auto-render path to each row's own `#expansion` slot;

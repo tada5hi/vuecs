@@ -8,7 +8,7 @@ import {
 import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
 import vuecsTable, { VCTable } from '../../src';
-import type { TableSortIconSlotProps, TableSortState } from '../../src';
+import type { TableSortIndicatorSlotProps, TableSortState } from '../../src';
 
 type User = { id: number; name: string };
 
@@ -22,7 +22,7 @@ const columns = [
 function mountTable(
     sort: TableSortState,
     options: {
-        slots?: Record<string, (props: TableSortIconSlotProps) => unknown>;
+        slots?: Record<string, (props: TableSortIndicatorSlotProps) => unknown>;
         pluginOptions?: Record<string, unknown>;
     } = {},
 ) {
@@ -92,11 +92,11 @@ describe('<VCTableHeadCell> sort indicator (#1800)', () => {
         expect(icons.map((i) => i.text())).toEqual(['▲', '▼']);
     });
 
-    it('replaces the glyph through the #sort-icon slot on <VCTable>', () => {
-        const calls: TableSortIconSlotProps[] = [];
+    it('replaces the glyph through the #sort-indicator slot on <VCTable>', () => {
+        const calls: TableSortIndicatorSlotProps[] = [];
         const wrapper = mountTable([{ key: 'name', direction: 'desc' }, { key: 'id', direction: 'asc' }], {
             slots: {
-                'sort-icon': (props) => {
+                'sort-indicator': (props) => {
                     calls.push(props);
 
                     return h('i', { class: `icon-${props.direction}` });
@@ -125,7 +125,7 @@ describe('<VCTableHeadCell> sort indicator (#1800)', () => {
     });
 
     it('renders no indicator for unsorted columns, even with the slot', () => {
-        const wrapper = mountTable([], { slots: { 'sort-icon': () => h('i') } });
+        const wrapper = mountTable([], { slots: { 'sort-indicator': () => h('i') } });
 
         expect(wrapper.find('.vc-table-head-cell-sort-icon').exists()).toBe(false);
     });
