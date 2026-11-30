@@ -166,7 +166,8 @@ export function defineDataRecord<
         loading: core.loading,
         meta: bag.meta,
         error: core.error,
-        load,
+        // Wrapped so the controller's internal `append` flag stays private.
+        load: (next, input) => load(next, input),
         refresh: (input?: Input) => load(undefined, input),
         ensure,
         set,

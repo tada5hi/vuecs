@@ -80,6 +80,16 @@ export const mergePatch = createMerger({
     },
 });
 
+function devWarn(message: string) {
+    // `globalThis.process` is the safe lookup in browser
+    // ESM builds where `process` isn't a global; raw
+    // `process.env.NODE_ENV` would throw ReferenceError.
+    if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.warn(message);
+    }
+}
+
 export function createAsyncSourceCore() : AsyncSourceCore {
     const busyCount = ref(0);
     const busy = computed(() => busyCount.value > 0);
@@ -159,13 +169,7 @@ export function createAsyncSourceCore() : AsyncSourceCore {
             return;
         }
 
-        // `globalThis.process` is the safe lookup in browser
-        // ESM builds where `process` isn't a global; raw
-        // `process.env.NODE_ENV` would throw ReferenceError.
-        if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
-            // eslint-disable-next-line no-console
-            console.warn('[vuecs] autoLoad requires a component setup context; call load() manually.');
-        }
+        devWarn('[vuecs] autoLoad requires a component setup context; call load() manually.');
     };
 
     return {
@@ -305,7 +309,11 @@ export function createLoadController<Meta extends object, Input, R>(
         }
     };
 
-    const load = (next?: DataSourceMetaInput<Meta>, input?: Input) : Promise<DataLoadOutcome> => {
+    const load = (
+        next?: DataSourceMetaInput<Meta>,
+        input?: Input,
+        append = false,
+    ) : Promise<DataLoadOutcome> => {
         const draft = bag.resolve(pendingDraft ?? bag.snapshot(), next);
 
         pendingDraft = draft;
@@ -314,8 +322,15 @@ export function createLoadController<Meta extends object, Input, R>(
         const promise : Promise<DataLoadOutcome> = core.run(
             () => options.fetch({ ...draft }, input),
             (result) => {
-                bag.replace(draft);
-                options.apply(result, input);
+                // An appended page describes the rows it added, not the
+                // query — `meta` keeps the query, so a later `load()` /
+                // `refresh()` restarts from it and meta-reading hooks
+                // (`createPosition`, `capacity`, `accept`) keep seeing it.
+                if (!append) {
+                    bag.replace(draft);
+                }
+
+                options.apply(result, input, append);
             },
         ).then((outcome) => {
             inFlight -= 1;
