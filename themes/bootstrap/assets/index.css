@@ -712,3 +712,16 @@
 }
 .vc-drawer-content[data-side="right"] { right: 0; }
 .vc-drawer-content[data-side="left"] { left: 0; }
+
+/* Portalled popups opened from inside a drawer. They mount on <body>, so they
+ * stack against the drawer (1055), not within it. `.dropdown-menu` sits at
+ * 1000 and the forms rule at 50, both under the drawer: the select popup of a
+ * filter panel opened behind it. Lift the three `.dropdown-menu` based popups
+ * to the popover layer (1070). `.popover` (1070) and `.tooltip` (1080) already
+ * clear the drawer. The non-portalled `.vc-form-select-search-content` stays
+ * inside the drawer and needs nothing. */
+.dropdown-menu.vc-form-select-content,
+.dropdown-menu.vc-dropdown-content,
+.dropdown-menu.vc-context-menu-content {
+    z-index: 1070;
+}
