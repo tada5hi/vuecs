@@ -7,9 +7,10 @@ import {
     it,
     vi,
 } from 'vitest';
+import { h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { VCFormSelect } from '@vuecs/forms';
-import vuecsFilters, { FILTER_SEARCH_DEBOUNCE, VCFilterSearch } from '../../src';
+import vuecsFilters, { FILTER_SEARCH_DEBOUNCE, VCFilterPanel, VCFilterSearch } from '../../src';
 
 const fields = [{ value: 'name', label: 'Name' }, { value: 'email', label: 'Email' }];
 
@@ -113,5 +114,20 @@ describe('<VCFilterSearch>', () => {
         vi.advanceTimersByTime(FILTER_SEARCH_DEBOUNCE);
 
         expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('drops a draft when the enclosing panel resets, even if the value is already empty', async () => {
+        const wrapper = mount(
+            () => h(VCFilterPanel, { active: true }, { default: () => h(VCFilterSearch) }),
+            { global: { plugins: [[vuecsFilters, {}]] } },
+        );
+        const search = wrapper.getComponent(VCFilterSearch);
+
+        await wrapper.get('input').setValue('alice');
+        await wrapper.get('[data-action=reset]').trigger('click');
+        vi.advanceTimersByTime(FILTER_SEARCH_DEBOUNCE * 2);
+
+        expect(search.emitted('update:modelValue')).toBeUndefined();
+        expect((wrapper.get('input').element as HTMLInputElement).value).toBe('');
     });
 });

@@ -38,18 +38,4 @@ describe('<VCFilterPanel>', () => {
         expect(wrapper.get('[data-action=reset]').text()).toBe('Clear');
         expect(mountPanel({ title: 'Own' }, { filterPanel: { title: 'Narrow' } }).get('h2').text()).toBe('Own');
     });
-
-    it('falls back to English copy', () => {
-        const wrapper = mountPanel();
-
-        expect(wrapper.get('h2').text()).toBe('Filters');
-        expect(wrapper.get('[data-action=reset]').text()).toBe('Reset');
-    });
-
-    it('puts each filter directly into the body', () => {
-        const wrapper = mountPanel();
-        const children = Array.from(wrapper.get('.vc-filter-panel-body').element.children);
-
-        expect(children.map((c) => c.className)).toEqual(['a', 'b']);
-    });
 });

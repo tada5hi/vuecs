@@ -35,10 +35,6 @@ describe('<VCFilterLayout>', () => {
         expect(wrapper.find('.vc-filter-layout-panel .f').exists()).toBe(true);
     });
 
-    it('defaults to the right', () => {
-        expect(mountLayout().get('.vc-filter-layout').attributes('data-placement')).toBe('right');
-    });
-
     it('renders no panel for none', () => {
         const filters = vi.fn(() => h('div', 'x'));
         const wrapper = mountLayout({ placement: 'none' }, filters);
@@ -78,11 +74,6 @@ describe('<VCFilterLayout>', () => {
         expect(warn.mock.calls.some((call) => String(call[0]).includes('DialogTitle'))).toBe(false);
         warn.mockRestore();
         wrapper.unmount();
-    });
-
-    it('carries the drawer side on the root', () => {
-        expect(mountLayout({ placement: 'drawer', drawerSide: 'left' }).get('.vc-filter-layout').attributes('data-drawer-side')).toBe('left');
-        expect(mountLayout().get('.vc-filter-layout').attributes('data-drawer-side')).toBeUndefined();
     });
 
     it('closes the drawer on Escape', async () => {

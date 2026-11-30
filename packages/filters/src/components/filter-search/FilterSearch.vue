@@ -2,6 +2,7 @@
 import {
     defineComponent,
     h,
+    inject,
     onBeforeUnmount,
     ref,
     watch,
@@ -11,6 +12,7 @@ import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/c
 import type { FormOption } from '@vuecs/forms';
 import { VCFormInput } from '@vuecs/forms';
 import { FILTER_SEARCH_DEBOUNCE } from '../../constants';
+import { FILTER_PANEL_RESET_KEY } from '../../injection';
 import { VCFilterSelect } from '../filter-select';
 import { filterSearchThemeDefaults } from './theme';
 import type { FilterSearchDefaults, FilterSearchThemeClasses } from './types';
@@ -102,7 +104,18 @@ export default defineComponent({
             }, props.debounce);
         };
 
-        onBeforeUnmount(() => clearTimeout(timer));
+        // A reset that leaves the committed value as it was never reaches the
+        // watcher, so the enclosing panel tells the draft itself.
+        const unregister = inject(FILTER_PANEL_RESET_KEY, undefined)?.(() => {
+            clearTimeout(timer);
+            emitted.length = 0;
+            text.value = props.modelValue;
+        });
+
+        onBeforeUnmount(() => {
+            clearTimeout(timer);
+            unregister?.();
+        });
 
         return () => {
             const classes = theme.value;

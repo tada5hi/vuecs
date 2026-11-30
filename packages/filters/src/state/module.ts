@@ -1,6 +1,11 @@
 import { computed } from 'vue';
 import type { FilterState, FilterStateOptions, FilterStore } from '../types';
 
+/** A key the record does not own reads as unset, even when `Object.prototype` has it. */
+const readOwn = (record: Record<string, string>, key: string): string => (
+    Object.hasOwn(record, key) ? record[key] ?? '' : ''
+);
+
 /**
  * The filter state of one page over a store: the declared keys as values,
  * writes through the store, reset and an `active` flag.
@@ -13,10 +18,10 @@ export function useFilterState<K extends string>(
     const extra = options.extra ?? [];
 
     const values = computed(() => {
-        const output = {} as Record<K, string>;
+        const output = Object.create(null) as Record<K, string>;
 
         for (const key of keys) {
-            output[key] = store.values.value[key] ?? '';
+            output[key] = readOwn(store.values.value, key);
         }
 
         return output;
@@ -35,7 +40,7 @@ export function useFilterState<K extends string>(
     };
 
     const active = computed(() => [...keys, ...extra]
-        .some((key) => (store.values.value[key] ?? '') !== ''));
+        .some((key) => readOwn(store.values.value, key) !== ''));
 
     return {
         values,

@@ -1,8 +1,9 @@
 <script lang="ts">
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, provide } from 'vue';
 import type { ExtractPublicPropTypes, SlotsType } from 'vue';
 import { VCButton } from '@vuecs/button';
 import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/core';
+import { FILTER_PANEL_RESET_KEY } from '../../injection';
 import { filterPanelThemeDefaults } from './theme';
 import type { FilterPanelDefaults, FilterPanelSlots, FilterPanelThemeClasses } from './types';
 
@@ -35,6 +36,24 @@ export default defineComponent({
         const theme = useComponentTheme('filterPanel', props, filterPanelThemeDefaults);
         const defaults = useComponentDefaults('filterPanel', props, filterPanelBehavioralDefaults);
 
+        const listeners = new Set<() => void>();
+
+        provide(FILTER_PANEL_RESET_KEY, (listener) => {
+            listeners.add(listener);
+
+            return () => {
+                listeners.delete(listener);
+            };
+        });
+
+        const reset = () => {
+            for (const listener of [...listeners]) {
+                listener();
+            }
+
+            emit('reset');
+        };
+
         return () => {
             const classes = theme.value;
             const title = props.title ?? defaults.value.title;
@@ -51,7 +70,7 @@ export default defineComponent({
                             color: 'primary',
                             disabled: !props.active,
                             'data-action': 'reset',
-                            onClick: () => emit('reset'),
+                            onClick: reset,
                         },
                         { default: () => props.resetLabel ?? defaults.value.resetLabel },
                     ),

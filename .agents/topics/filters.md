@@ -10,7 +10,7 @@ A value that is not a non-empty string (an array, `''`) is not read from the que
 
 ## Echo-safe search
 
-`VCFilterSearch` debounces the typed term and tracks the terms it emitted whose echo has not come back. A consumer that navigates per term can echo `alice` after the visitor typed `alice b`; an echo of an emitted term never overwrites the draft, and any other value (reset, back navigation, a link) replaces it. A clear while an earlier term is in flight is compared with the newest term in flight, not the committed value, so it still sends. Do not simplify this to `watch(modelValue) => text = value`: it drops characters while typing. Known edge: a reset during the debounce window, while the value is already `''`, does not clear the draft (no value change reaches the watcher).
+`VCFilterSearch` debounces the typed term and tracks the terms it emitted whose echo has not come back. A consumer that navigates per term can echo `alice` after the visitor typed `alice b`; an echo of an emitted term never overwrites the draft, and any other value (reset, back navigation, a link) replaces it. A clear while an earlier term is in flight is compared with the newest term in flight, not the committed value, so it still sends. Do not simplify this to `watch(modelValue) => text = value`: it drops characters while typing. A reset that leaves the committed value unchanged never reaches that watcher, so `VCFilterPanel` provides a reset registration (`src/injection.ts`) that `VCFilterSearch` injects to cancel the timer and drop the draft. Without a panel the draft is left alone.
 
 ## The any sentinel
 

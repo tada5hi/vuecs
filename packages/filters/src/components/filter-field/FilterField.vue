@@ -37,7 +37,7 @@ export default defineComponent({
                 },
                 [
                     h('span', { id: labelId, class: classes.label || undefined }, props.label),
-                    slots.default?.(),
+                    slots.default?.({ labelId }),
                 ],
             );
         };

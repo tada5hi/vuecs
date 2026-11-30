@@ -6,7 +6,7 @@ import vuecsFilters, { VCFilterField } from '../../src';
 
 const mountField = (label: string) => mount(VCFilterField, {
     props: { label },
-    slots: { default: () => h('input') },
+    slots: { default: ({ labelId }: { labelId: string }) => h('input', { 'aria-labelledby': labelId }) },
     global: { plugins: [[vuecsFilters, {}]] },
 });
 
@@ -18,7 +18,7 @@ describe('<VCFilterField>', () => {
 
         expect(label.text()).toBe('Status');
         expect(group.attributes('aria-labelledby')).toBe(label.attributes('id'));
-        expect(wrapper.find('input').exists()).toBe(true);
+        expect(wrapper.get('input').attributes('aria-labelledby')).toBe(label.attributes('id'));
     });
 
     it('gives each field its own label id', () => {

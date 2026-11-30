@@ -4,7 +4,7 @@ import type { ExtractPublicPropTypes, PropType } from 'vue';
 import { useComponentDefaults } from '@vuecs/core';
 import type { FormOption } from '@vuecs/forms';
 import { VCFormSelect } from '@vuecs/forms';
-import { FILTER_ANY_VALUE } from '../../constants';
+import { resolveAnyValue } from '../../helpers';
 import type { FilterSelectDefaults } from './types';
 
 const filterSelectProps = {
@@ -36,17 +36,24 @@ export default defineComponent({
     setup(props, { emit }) {
         const defaults = useComponentDefaults('filterSelect', props, filterSelectBehavioralDefaults);
 
-        return () => h(VCFormSelect, {
-            modelValue: props.modelValue || (props.withAny ? FILTER_ANY_VALUE : ''),
-            options: props.withAny ?
-                [{ value: FILTER_ANY_VALUE, label: props.anyLabel ?? defaults.value.anyLabel }, ...props.options] :
-                props.options,
-            'aria-label': props.label,
-            'onUpdate:modelValue': (next: unknown) => emit(
-                'update:modelValue',
-                next === FILTER_ANY_VALUE ? '' : String(next),
-            ),
-        });
+        return () => {
+            // Values are stringified like the model, so a numeric or boolean
+            // option still matches the string the store echoes back.
+            const options = props.options.map((option) => ({ ...option, value: String(option.value) }));
+            const anyValue = resolveAnyValue(options.map((option) => option.value));
+
+            return h(VCFormSelect, {
+                modelValue: props.modelValue || (props.withAny ? anyValue : ''),
+                options: props.withAny ?
+                    [{ value: anyValue, label: props.anyLabel ?? defaults.value.anyLabel }, ...options] :
+                    options,
+                'aria-label': props.label,
+                'onUpdate:modelValue': (next: unknown) => emit(
+                    'update:modelValue',
+                    props.withAny && next === anyValue ? '' : String(next),
+                ),
+            });
+        };
     },
 });
 </script>

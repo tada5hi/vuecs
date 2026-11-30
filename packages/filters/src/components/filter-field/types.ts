@@ -8,8 +8,8 @@ export type FilterFieldThemeClasses = {
 };
 
 export type FilterFieldSlots = {
-    /** The control. */
-    default?: Record<string, never>;
+    /** The control; `labelId` is the label's id, for the control's `aria-labelledby`. */
+    default?: { labelId: string };
 };
 
 declare module '@vuecs/core' {

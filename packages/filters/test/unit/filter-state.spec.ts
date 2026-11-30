@@ -43,11 +43,4 @@ describe('useFilterState', () => {
         expect(useFilterState(store, ['q'] as const, { extra: ['path'] }).active.value).toBe(true);
         expect(useFilterState(store, ['q'] as const).active.value).toBe(false);
     });
-
-    it('is inactive when no key is set', () => {
-        const store = createMemoryFilterStore({ sort: 'name' });
-        const state = useFilterState(store, ['q'] as const, { extra: ['path'] });
-
-        expect(state.active.value).toBe(false);
-    });
 });

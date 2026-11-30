@@ -70,7 +70,7 @@ function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
  */
 export function createRouteFilterStore(router: Router): FilterStore {
     const values = computed<Record<string, string>>(() => {
-        const record: Record<string, string> = {};
+        const record: Record<string, string> = Object.create(null);
 
         for (const [key, value] of Object.entries(router.currentRoute.value.query)) {
             if (typeof value === 'string' && value !== '') {

@@ -6,7 +6,8 @@ import type { FilterStore, FilterStorePatch } from '../types';
  * only when a patch changes a key.
  */
 export function createMemoryFilterStore(initial: Record<string, string> = {}): FilterStore {
-    const record: Record<string, string> = {};
+    // No prototype: a `__proto__` key is an ordinary own property.
+    const record: Record<string, string> = Object.create(null);
 
     for (const [key, value] of Object.entries(initial)) {
         if (value !== '') {
@@ -17,12 +18,12 @@ export function createMemoryFilterStore(initial: Record<string, string> = {}): F
     const values = shallowRef<Record<string, string>>(record);
 
     const set = (patch: FilterStorePatch): void => {
-        const next = { ...values.value };
+        const next: Record<string, string> = Object.assign(Object.create(null), values.value);
         let changed = false;
 
         for (const [key, value] of Object.entries(patch)) {
             if (value === '' || value === null || value === undefined) {
-                if (key in next) {
+                if (Object.hasOwn(next, key)) {
                     delete next[key];
                     changed = true;
                 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { VCFormSelect } from '@vuecs/forms';
 import vuecsFilters, { FILTER_ANY_VALUE, VCFilterSelect } from '../../src';
@@ -49,5 +50,24 @@ describe('<VCFilterSelect>', () => {
         expect(anyLabelOf(wrapper)).toBe('Whatever');
         expect(anyLabelOf(mountSelect())).toBe('Any');
         expect(anyLabelOf(mountSelect({}, { filterSelect: { anyLabel: 'Alle' } }))).toBe('Alle');
+    });
+
+    it('keeps the label of a numeric or boolean option after the string echo', async () => {
+        const wrapper = mountSelect({
+            options: [{ value: 1, label: 'One' }, { value: true, label: 'Yes' }],
+            modelValue: '',
+        });
+        const select = wrapper.getComponent(VCFormSelect);
+
+        select.vm.$emit('update:modelValue', '1');
+        expect(wrapper.emitted('update:modelValue')).toEqual([['1']]);
+
+        await wrapper.setProps({ modelValue: '1' });
+        await nextTick();
+        expect(wrapper.get('[role="combobox"]').text()).toContain('One');
+
+        await wrapper.setProps({ modelValue: 'true' });
+        await nextTick();
+        expect(wrapper.get('[role="combobox"]').text()).toContain('Yes');
     });
 });
