@@ -30,6 +30,13 @@ updates:
               update-types:
                   - "version-update:semver-minor"
                   - "version-update:semver-major"
+          # TypeScript 7 is the native (Go) compiler. typescript-eslint
+          # declares `typescript: >=4.8.4 <6.1.0`, so npm rejects the
+          # install (ERESOLVE), and vue-tsc needs the TypeScript JS API
+          # that 7 does not ship yet. Re-allow once both support it.
+          -   dependency-name: "typescript"
+              update-types:
+                  - "version-update:semver-major"
       groups:
           majorProd:
               applies-to: version-updates
