@@ -13,20 +13,20 @@ export function useTableSort(store: TableSortStore, options: TableSortOptions): 
     const key = options.key ?? 'sort';
     const limit = (value: TableSortState): TableSortState => (options.multiple ? value : value.slice(0, 1));
 
+    const fallback = limit(options.fallback);
+
     const state = computed<TableSortState>({
         get: () => {
             const parsed = limit(parseTableSort(store.values.value[key] ?? '', options.allowed));
 
-            return parsed.length > 0 ? parsed : options.fallback;
+            return parsed.length > 0 ? parsed : fallback;
         },
         set: (value) => {
             const serialized = serializeTableSort(limit(value));
 
-            store.set({ [key]: serialized === serializeTableSort(options.fallback) ? '' : serialized });
+            store.set({ [key]: serialized === serializeTableSort(fallback) ? '' : serialized });
         },
     });
 
-    const entries = computed(() => state.value.map(({ key: name, direction }) => ({ key: name, direction })));
-
-    return { state, entries };
+    return { state };
 }

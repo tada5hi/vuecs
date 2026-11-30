@@ -37,7 +37,6 @@ describe('useTableSort', () => {
         const sort = useTableSort(store, { allowed, fallback });
 
         expect(sort.state.value).toEqual(fallback);
-        expect(sort.entries.value).toEqual([{ key: 'createdAt', direction: 'desc' }]);
     });
 
     it('should read one key unless multiple', () => {
@@ -46,10 +45,10 @@ describe('useTableSort', () => {
         expect(useTableSort(store, { allowed, fallback }).state.value)
             .toEqual([{ key: 'name', direction: 'asc' }]);
         expect(useTableSort(store, {
-            allowed, 
-            fallback, 
-            multiple: true, 
-        }).entries.value).toEqual([
+            allowed,
+            fallback,
+            multiple: true,
+        }).state.value).toEqual([
             { key: 'name', direction: 'asc' },
             { key: 'updatedAt', direction: 'desc' },
         ]);
@@ -58,15 +57,15 @@ describe('useTableSort', () => {
     it('should write the serialized order', () => {
         const { store, calls } = createStore();
         const sort = useTableSort(store, {
-            allowed, 
-            fallback, 
-            multiple: true, 
+            allowed,
+            fallback,
+            multiple: true,
         });
 
         sort.state.value = [{ key: 'name', direction: 'asc' }, { key: 'updatedAt', direction: 'desc' }];
 
         expect(calls).toEqual([{ sort: 'name,-updatedAt' }]);
-        expect(sort.entries.value).toHaveLength(2);
+        expect(sort.state.value).toHaveLength(2);
     });
 
     it('should cut a write to one key unless multiple', () => {
@@ -87,12 +86,24 @@ describe('useTableSort', () => {
         expect(calls).toEqual([{ sort: '' }]);
     });
 
+    it('limits a multi-key fallback when not multiple', () => {
+        const { store, calls } = createStore();
+        const long = [{ key: 'name', direction: 'asc' as const }, { key: 'updatedAt', direction: 'desc' as const }];
+        const sort = useTableSort(store, { allowed, fallback: long });
+
+        expect(sort.state.value).toEqual([{ key: 'name', direction: 'asc' }]);
+
+        sort.state.value = long;
+
+        expect(calls).toEqual([{ sort: '' }]);
+    });
+
     it('honours a custom key', () => {
         const { store, calls } = createStore({ order: '-name' });
         const sort = useTableSort(store, {
-            key: 'order', 
-            allowed, 
-            fallback, 
+            key: 'order',
+            allowed,
+            fallback,
         });
 
         expect(sort.state.value).toEqual([{ key: 'name', direction: 'desc' }]);

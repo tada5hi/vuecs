@@ -241,8 +241,6 @@ export type TableSortOptions = {
 export type TableSort = {
     /** The table's `v-model:sort`. */
     state: WritableComputedRef<TableSortState>;
-    /** The same order as a neutral list of key and direction. */
-    entries: ComputedRef<Array<{ key: string; direction: 'asc' | 'desc' }>>;
 };
 
 export type SortMachine = {
