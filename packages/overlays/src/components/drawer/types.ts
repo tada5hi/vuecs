@@ -12,6 +12,8 @@ export type DrawerThemeClasses = {
     header: string;
     /** Title element. */
     title: string;
+    /** Description element. */
+    description: string;
     /** Close button in the header. */
     close: string;
     /** Scrollable body region (default slot). */
@@ -26,8 +28,8 @@ export type DrawerDefaults = {
 };
 
 export type DrawerTriggerSlotProps = {
-    /** Open the drawer. */
-    open: () => void;
+    /** Current open state, for aria and visual cues. */
+    open: boolean;
 };
 
 export type DrawerSlots = {
@@ -37,6 +39,8 @@ export type DrawerSlots = {
     trigger?: DrawerTriggerSlotProps;
     /** Title content, replaces the `title` prop. */
     title?: Record<string, never>;
+    /** Description content, replaces the `description` prop. */
+    description?: Record<string, never>;
     /** Footer content. The footer region is omitted without it. */
     footer?: Record<string, never>;
 };

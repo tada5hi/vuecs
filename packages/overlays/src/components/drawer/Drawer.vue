@@ -1,14 +1,10 @@
 <script lang="ts">
-import {
-    defineComponent,
-    h,
-    ref,
-    watch,
-} from 'vue';
+import { defineComponent, h } from 'vue';
 import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
 import {
     DialogClose,
     DialogContent,
+    DialogDescription,
     DialogOverlay,
     DialogPortal,
     DialogRoot,
@@ -31,14 +27,20 @@ import type {
 const drawerProps = {
     /** Controlled open state. Bind via `v-model:open`. */
     open: { type: Boolean as PropType<boolean | undefined>, default: undefined },
+    /** Initial open state for uncontrolled usage. */
+    defaultOpen: { type: Boolean, default: false },
     /** Edge the drawer docks to. Exposed as `data-side` on the content. */
     side: { type: String as PropType<DrawerSide>, default: 'right' },
     /** Heading text. Replaced by the `#title` slot. */
     title: { type: String, default: undefined },
+    /** Supporting text under the title. Replaced by the `#description` slot. */
+    description: { type: String, default: undefined },
     /** Accessible label of the close button. Falls back to the `drawer` defaults (`Close`). */
     closeLabel: { type: String, default: undefined },
     /** Modal mode: disables interaction with outside elements while open. */
     modal: { type: Boolean, default: true },
+    /** Skip the portal and render in place (testing / custom mounting). */
+    inline: { type: Boolean, default: false },
     ...themableProps<DrawerThemeClasses>(),
 };
 
@@ -60,72 +62,63 @@ export default defineComponent({
         const theme = useComponentTheme('drawer', props, drawerThemeDefaults);
         const defaults = useComponentDefaults('drawer', props, drawerBehavioralDefaults);
 
-        const isOpen = ref(props.open ?? false);
-
-        watch(() => props.open, (value) => {
-            if (typeof value === 'boolean') {
-                isOpen.value = value;
-            }
-        });
-
-        const setOpen = (value: boolean) => {
-            // The trigger's own toggle and the slot's `open()` can both fire for one click.
-            if (value === isOpen.value) {
-                return;
-            }
-
-            isOpen.value = value;
-            emit('update:open', value);
-        };
-
         return () => {
             const classes = theme.value;
             const title = slots.title?.() ?? props.title;
+            const description = slots.description?.() ?? props.description;
             const footer = slots.footer?.();
+
+            const renderContent = () => [
+                h(DialogOverlay, { class: classes.overlay || undefined }),
+                h(
+                    DialogContent,
+                    {
+                        class: classes.content || undefined,
+                        'data-side': props.side,
+                        // Reka warns without a Description; an explicit undefined opts out.
+                        ...(description ? {} : { 'aria-describedby': undefined }),
+                    },
+                    {
+                        default: () => [
+                            h('div', { class: classes.header || undefined }, [
+                                title ?
+                                    h(DialogTitle, { class: classes.title || undefined }, { default: () => title }) :
+                                    null,
+                                h(
+                                    DialogClose,
+                                    {
+                                        class: classes.close || undefined,
+                                        'aria-label': defaults.value.closeLabel,
+                                    },
+                                    { default: () => '×' },
+                                ),
+                            ]),
+                            description ?
+                                h(DialogDescription, { class: classes.description || undefined }, { default: () => description }) :
+                                null,
+                            h('div', { class: classes.body || undefined }, slots.default?.()),
+                            footer ?
+                                h('div', { class: classes.footer || undefined }, footer) :
+                                null,
+                        ],
+                    },
+                ),
+            ];
 
             return h(
                 DialogRoot,
                 {
-                    open: isOpen.value,
+                    open: props.open,
+                    defaultOpen: props.defaultOpen,
                     modal: props.modal,
-                    'onUpdate:open': setOpen,
+                    'onUpdate:open': (value: boolean) => emit('update:open', value),
                 },
                 {
-                    default: () => [
+                    default: ({ open }: { open: boolean }) => [
                         slots.trigger ?
-                            h(DialogTrigger, { asChild: true }, { default: () => slots.trigger?.({ open: () => setOpen(true) }) }) :
+                            h(DialogTrigger, { asChild: true }, { default: () => slots.trigger?.({ open }) }) :
                             null,
-                        h(DialogPortal, null, {
-                            default: () => [
-                                h(DialogOverlay, { class: classes.overlay || undefined }),
-                                h(
-                                    DialogContent,
-                                    {
-                                        class: classes.content || undefined,
-                                        'data-side': props.side,
-                                    },
-                                    {
-                                        default: () => [
-                                            h('div', { class: classes.header || undefined }, [
-                                                h(DialogTitle, { class: classes.title || undefined }, { default: () => title }),
-                                                h(
-                                                    DialogClose,
-                                                    {
-                                                        class: classes.close || undefined,
-                                                        'aria-label': defaults.value.closeLabel,
-                                                    },
-                                                    { default: () => '×' },
-                                                ),
-                                            ]),
-                                            h('div', { class: classes.body || undefined }, slots.default?.()),
-                                            footer ?
-                                                h('div', { class: classes.footer || undefined }, footer) :
-                                                null,
-                                        ],
-                                    },
-                                ),
-                            ],
-                        }),
+                        props.inline ? renderContent() : h(DialogPortal, null, { default: renderContent }),
                     ],
                 },
             );

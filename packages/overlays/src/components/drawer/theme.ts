@@ -7,6 +7,7 @@ export const drawerThemeDefaults: ComponentThemeDefinition<DrawerThemeClasses> =
         content: 'vc-drawer-content',
         header: 'vc-drawer-header',
         title: 'vc-drawer-title',
+        description: 'vc-drawer-description',
         close: 'vc-drawer-close',
         body: 'vc-drawer-body',
         footer: 'vc-drawer-footer',
