@@ -1,0 +1,164 @@
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { createRouteFilterStore } from '../../src/router';
+
+async function createTestRouter(guard?: () => Promise<void>) {
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', component: { template: '<div />' } }],
+    });
+
+    if (guard) {
+        router.beforeEach(guard);
+    }
+
+    await router.push('/');
+
+    return router;
+}
+
+function flushMicrotasks() {
+    return new Promise((resolve) => {
+        setTimeout(resolve, 0);
+    });
+}
+
+describe('createRouteFilterStore', () => {
+    it('should merge writes made in one tick into one navigation', async () => {
+        const router = await createTestRouter();
+        const replace = vi.spyOn(router, 'replace');
+        const store = createRouteFilterStore(router);
+
+        store.set({ q: 'john' });
+        store.set({ sort: '-createdAt' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({ q: 'john', sort: '-createdAt' });
+        expect(replace).toHaveBeenCalledTimes(1);
+    });
+
+    it('should keep a key written while an earlier navigation is still pending', async () => {
+        const gate = Promise.withResolvers<void>();
+        const release = () => gate.resolve();
+        let hold = false;
+        const router = await createTestRouter(() => (hold ? gate.promise : Promise.resolve()));
+        const store = createRouteFilterStore(router);
+
+        hold = true;
+        store.set({ sort: 'name' });
+        await flushMicrotasks();
+
+        // the first navigation waits in its guard; the route still has no `sort`
+        expect(router.currentRoute.value.query).toEqual({});
+
+        hold = false;
+        store.set({ path: 'sales' });
+        await flushMicrotasks();
+        release();
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({ sort: 'name', path: 'sales' });
+    });
+
+    it('should not carry a pending write into another page', async () => {
+        const gate = Promise.withResolvers<void>();
+        let hold = false;
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: [
+                { path: '/a', component: { template: '<div />' } },
+                { path: '/b', component: { template: '<div />' } },
+            ],
+        });
+
+        router.beforeEach(() => (hold ? gate.promise : undefined));
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+
+        hold = true;
+        store.set({ sort: 'name' });
+        await flushMicrotasks();
+
+        hold = false;
+        await router.push('/b');
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+        gate.resolve();
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.path).toEqual('/b');
+        expect(router.currentRoute.value.query).toEqual({ q: 'john' });
+    });
+
+    it('should remove a key written empty', async () => {
+        const router = await createTestRouter();
+        const store = createRouteFilterStore(router);
+
+        store.set({ q: 'john', in: 'name' });
+        await flushMicrotasks();
+        store.set({ q: '', in: null });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({});
+    });
+
+    it('should share one batch between two stores on one router', async () => {
+        const router = await createTestRouter();
+        const replace = vi.spyOn(router, 'replace');
+
+        createRouteFilterStore(router).set({ a: '1' });
+        createRouteFilterStore(router).set({ b: '2' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({ a: '1', b: '2' });
+        expect(replace).toHaveBeenCalledTimes(1);
+    });
+
+    it('should read string query values only', async () => {
+        const router = await createTestRouter();
+
+        await router.replace('/?a=x&b=1&b=2&c=');
+
+        expect(createRouteFilterStore(router).values.value).toEqual({ a: 'x' });
+    });
+
+    it('should keep the hash of the current route', async () => {
+        const router = await createTestRouter();
+        const store = createRouteFilterStore(router);
+
+        await router.push('/#section');
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({ q: 'john' });
+        expect(router.currentRoute.value.hash).toBe('#section');
+    });
+
+    it('should not leave an unhandled rejection when a guard throws', async () => {
+        let fail = false;
+        const router = await createTestRouter(async () => {
+            if (fail) {
+                throw new Error('guard failed');
+            }
+        });
+        const store = createRouteFilterStore(router);
+        const unhandled = vi.fn();
+
+        router.onError(() => {});
+        process.on('unhandledRejection', unhandled);
+
+        fail = true;
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+        await flushMicrotasks();
+        process.off('unhandledRejection', unhandled);
+
+        expect(unhandled).not.toHaveBeenCalled();
+    });
+});

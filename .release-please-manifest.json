@@ -5,6 +5,7 @@
     "packages/data": "1.0.0-alpha.2",
     "packages/design": "1.2.2",
     "packages/elements": "1.7.0",
+    "packages/filters": "0.0.0",
     "packages/forms": "5.5.0",
     "packages/gravatar": "2.1.4",
     "packages/icon": "1.1.3",

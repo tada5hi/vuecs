@@ -131,6 +131,12 @@ export default defineConfig({
                     ],
                 },
                 {
+                    text: '@vuecs/filters',
+                    items: [
+                        { text: 'Filters', link: '/components/filters' },
+                    ],
+                },
+                {
                     text: '@vuecs/forms',
                     items: [
                         { text: 'FormInput', link: '/components/form-input' },
@@ -196,6 +202,7 @@ export default defineConfig({
                         { text: 'Toast', link: '/components/toast' },
                         { text: 'DropdownMenu', link: '/components/dropdown-menu' },
                         { text: 'ContextMenu', link: '/components/context-menu' },
+                        { text: 'Drawer', link: '/components/drawer' },
                         { text: 'Presence', link: '/components/presence' },
                     ],
                 },

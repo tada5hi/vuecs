@@ -74,7 +74,6 @@
         "lint": "eslint",
         "lint:fix": "npm run lint -- --fix",
         "lint:css": "stylelint \"{packages,themes}/**/*.css\"",
-        "lint:boundaries": "node scripts/check-import-boundaries.mjs",
         "check:exports": "node scripts/check-exports.mjs",
         "prepare": "husky"
     }

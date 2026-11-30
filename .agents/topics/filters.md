@@ -1,0 +1,27 @@
+# Filters
+
+`@vuecs/filters` keeps filter values in a store and renders the panel that edits them. A store is a structural `{ values: Ref<Record<string, string>>, set(patch) }`; `@vuecs/table`'s `useTableSort` accepts the same shape, so one store can carry both the filters and the sort without either package depending on the other.
+
+## Single writer per route
+
+`createRouteFilterStore(router)` is the only writer of the query it manages. Writes made in one tick are merged into one `router.replace`, and a write made while a navigation is pending builds on the query still on its way, not on the current route. Two independent `router.replace({ query: { ...route.query, k } })` calls each spread the query they read, so the second drops the first one's key. The pending state is per router (a `WeakMap`), so a filter store and a table-sort store created over one router share it. A pending write is only built on for the same path: a write for a page the visitor has left must not leak its keys into the page they are on. Rejected: a store that replaces the query on every `set`, which loses keys under concurrent writes.
+
+A value that is not a non-empty string (an array, `''`) is not read from the query.
+
+## Echo-safe search
+
+`VCFilterSearch` debounces the typed term and tracks the terms it emitted whose echo has not come back. A consumer that navigates per term can echo `alice` after the visitor typed `alice b`; an echo of an emitted term never overwrites the draft, and any other value (reset, back navigation, a link) replaces it. A clear while an earlier term is in flight is compared with the newest term in flight, not the committed value, so it still sends. Do not simplify this to `watch(modelValue) => text = value`: it drops characters while typing. A reset that leaves the committed value unchanged never reaches that watcher, so `VCFilterPanel` provides a reset registration (`src/injection.ts`) that `VCFilterSearch` injects to cancel the timer and drop the draft. Without a panel the draft is left alone.
+
+## The any sentinel
+
+`VCFormSelect` refuses an option valued `''`. `VCFilterSelect` and `VCFilterChoice` therefore carry "any" as `FILTER_ANY_VALUE` (`'__any'`) inside the control and as `''` outside it, so a consumer never sees the sentinel and a store never holds it. A real option must not use that value.
+
+## vue-router boundary
+
+`vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath. The main entry never references `vue-router`, so an app without a router never resolves it.
+
+## Drawer placement
+
+`placement="drawer"` renders the `filters` slot inside `VCDrawer` from `@vuecs/overlays`, with a `VCButton` toggle as its trigger; `overlays`, `button` and `forms` are peers of the package for that reason. `none` renders no filters. `right` and `left` place the panel beside the content, and the layout stacks below `64rem`.
+
+`useFilterState`'s `extra` keys are cleared by `reset()` and count towards `active` but are never read into `values`: they belong to another writer (the table sort), and mirroring them would make this state a second writer of the same key.

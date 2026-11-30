@@ -1,0 +1,88 @@
+import { computed } from 'vue';
+import type { LocationQueryRaw, Router } from 'vue-router';
+import type { FilterStore, FilterStorePatch } from '../types';
+
+/** The writes waiting for the next navigation, one batch per router. */
+const pendingPatches = new WeakMap<Router, FilterStorePatch>();
+
+/**
+ * The query of the navigation this module requested and is still waiting
+ * on, with the path it was requested for.
+ */
+const requestedQueries = new WeakMap<Router, { path: string, query: LocationQueryRaw }>();
+
+function flush(router: Router): void {
+    const patch = pendingPatches.get(router) ?? {};
+
+    pendingPatches.delete(router);
+
+    // Build on the query still on its way, not on the current route: the
+    // route only changes once a navigation passed its guards, and a write
+    // made in between would otherwise drop the earlier write's keys. Only
+    // for the same path: a pending write for a page the visitor has left
+    // since must not leak its keys into the page they are on.
+    const current = router.currentRoute.value;
+    const requested = requestedQueries.get(router);
+    const query: LocationQueryRaw = { ...(requested && requested.path === current.path ? requested.query : current.query) };
+
+    for (const [key, value] of Object.entries(patch)) {
+        if (value) {
+            query[key] = value;
+        } else {
+            delete query[key];
+        }
+    }
+
+    const entry = { path: current.path, query };
+
+    requestedQueries.set(router, entry);
+
+    const cleanup = () => {
+        if (requestedQueries.get(router) === entry) {
+            requestedQueries.delete(router);
+        }
+    };
+
+    router.replace({ query, hash: current.hash }).then(cleanup, cleanup);
+}
+
+/**
+ * Every writer of a page's query goes through here, so writes made in one
+ * tick become one navigation and a write made while a navigation is
+ * pending builds on it: two independent `router.replace` calls each spread
+ * the query they read, and the second drops the first one's key.
+ */
+function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
+    let pending = pendingPatches.get(router);
+
+    if (!pending) {
+        pending = {};
+        pendingPatches.set(router, pending);
+        queueMicrotask(() => flush(router));
+    }
+
+    Object.assign(pending, patch);
+}
+
+/**
+ * A filter store held in the route query. Stores created for one router
+ * share one write batch.
+ */
+export function createRouteFilterStore(router: Router): FilterStore {
+    const values = computed<Record<string, string>>(() => {
+        const record: Record<string, string> = Object.create(null);
+
+        for (const [key, value] of Object.entries(router.currentRoute.value.query)) {
+            if (typeof value === 'string' && value !== '') {
+                record[key] = value;
+            }
+        }
+
+        return record;
+    });
+
+    return {
+        values,
+        set: (patch) => writeRouteQuery(router, patch),
+    };
+}

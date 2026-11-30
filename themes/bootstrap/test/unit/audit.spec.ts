@@ -46,6 +46,12 @@ import {
     formTextareaThemeDefaults,
     validationGroupThemeDefaults,
 } from '@vuecs/forms';
+import {
+    filterFieldThemeDefaults,
+    filterLayoutThemeDefaults,
+    filterPanelThemeDefaults,
+    filterSearchThemeDefaults,
+} from '@vuecs/filters';
 import { gravatarThemeDefaults } from '@vuecs/gravatar';
 import {
     listBodyThemeDefaults,
@@ -64,6 +70,7 @@ import {
 import {
     alertDialogThemeDefaults,
     contextMenuThemeDefaults,
+    drawerThemeDefaults,
     dropdownMenuThemeDefaults,
     hoverCardThemeDefaults,
     modalThemeDefaults,
@@ -109,7 +116,7 @@ import bootstrapTheme from '../../src';
  * slice 7b catalog expansion).
  *
  * The expected catalog now covers every component package that ships
- * a `*ThemeDefaults` export — 43 components total.
+ * a `*ThemeDefaults` export — 48 components total.
  *
  * `missingElements` + `missingSlots` are suppressed via `skip`: many
  * themes legitimately don't override every component (countdown /
@@ -161,6 +168,11 @@ const expectedCatalog = {
     formSwitch: formSwitchThemeDefaults,
     formTags: formTagsThemeDefaults,
     formTextarea: formTextareaThemeDefaults,
+    drawer: drawerThemeDefaults,
+    filterField: filterFieldThemeDefaults,
+    filterLayout: filterLayoutThemeDefaults,
+    filterPanel: filterPanelThemeDefaults,
+    filterSearch: filterSearchThemeDefaults,
     gravatar: gravatarThemeDefaults,
     hoverCard: hoverCardThemeDefaults,
     list: listThemeDefaults,

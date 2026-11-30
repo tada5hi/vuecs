@@ -33,6 +33,7 @@
         "@vuecs/button": "*",
         "@vuecs/countdown": "*",
         "@vuecs/elements": "*",
+        "@vuecs/filters": "*",
         "@vuecs/forms": "*",
         "@vuecs/gravatar": "*",
         "@vuecs/link": "*",

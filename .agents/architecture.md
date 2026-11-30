@@ -42,5 +42,6 @@ Read these on demand before changing the corresponding behavior. Topic files are
 - [Breadcrumb compound](topics/breadcrumb.md)
 - [Placeholder skeletons (@vuecs/placeholder, issue #1476)](topics/placeholder.md)
 - [Table compound](topics/table.md)
+- [Filters](topics/filters.md)
 - [Tree](topics/tree.md)
 - [Visual regression CI](topics/visual-regression.md)

@@ -15,6 +15,7 @@ export default defineNuxtConfig({
         // design-system is resolved via the workspace symlink so that
         // subpath exports (`@vuecs/design/index.css`) work.
         '@vuecs/elements': path.join(__dirname, '..', '..', 'packages', 'elements', 'src'),
+        '@vuecs/filters': path.join(__dirname, '..', '..', 'packages', 'filters', 'src'),
         '@vuecs/forms': path.join(__dirname, '..', '..', 'packages', 'forms', 'src'),
         '@vuecs/gravatar': path.join(__dirname, '..', '..', 'packages', 'gravatar', 'src'),
         '@vuecs/icon': path.join(__dirname, '..', '..', 'packages', 'icon', 'src'),

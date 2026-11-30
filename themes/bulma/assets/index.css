@@ -862,3 +862,40 @@
     width: 16rem;
     max-width: 100%;
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * @vuecs/overlays Drawer: Bulma has no side sheet. Reka renders the overlay
+ * and panel as standalone portal nodes, so dock the panel to its edge, give
+ * it the adaptive scheme surface (dark mode follows `--bulma-scheme-main`)
+ * and stack it above the pinned overlay.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.vc-drawer-overlay { z-index: 40; }
+
+.vc-drawer-content {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 41;
+    width: min(20rem, 100vw);
+    background-color: var(--bulma-scheme-main);
+    color: var(--bulma-text);
+    box-shadow: var(--bulma-shadow, 0 0.5em 1em -0.125em rgba(10, 10, 10, 0.1));
+}
+.vc-drawer-content[data-side="right"] { right: 0; }
+.vc-drawer-content[data-side="left"] { left: 0; }
+
+.vc-drawer-body {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * @vuecs/filters panel: Bulma's `.box` has a shadow but no border; the
+ * other themes frame the panel with a 1px border. Add it from the Bulma
+ * border token so dark mode follows.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.vc-filter-panel {
+    border: 1px solid var(--bulma-border, var(--vc-color-border));
+}
