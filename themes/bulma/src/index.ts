@@ -960,6 +960,27 @@ export default function bulmaTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            filterPanel: {
+                classes: {
+                    root: 'box p-0',
+                    title: 'is-size-7 has-text-weight-semibold is-uppercase has-text-grey',
+                },
+            },
+            filterField: { classes: { label: 'is-size-7 has-text-weight-medium has-text-grey' } },
+            // Side sheet. Side, width, surface and stacking live in the
+            // bridge CSS (`.vc-drawer-*`): Bulma has no side-sheet component.
+            drawer: {
+                classes: {
+                    overlay: 'modal-background vc-overlay-fade-anim',
+                    content: 'is-flex is-flex-direction-column is-gap-3 p-4 vc-overlay-fade-anim',
+                    header: 'is-flex is-align-items-center is-justify-content-space-between is-gap-2',
+                    title: 'is-size-5 has-text-weight-semibold',
+                    description: 'is-size-7 has-text-grey',
+                    close: 'delete',
+                    body: 'is-flex-grow-1',
+                    footer: 'is-flex is-align-items-center is-justify-content-flex-end is-gap-2',
+                },
+            },
             alertDialog: {
                 classes: {
                     overlay: 'modal-background vc-overlay-fade-anim',

@@ -699,3 +699,16 @@
         flex-basis: 16rem;
     }
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * @vuecs/overlays Drawer: Bootstrap ships no side sheet outside of its JS
+ * `.offcanvas`, and theme strings cannot key on `data-side`. Dock the
+ * panel to its edge, size it and lift it above `.modal-backdrop` (1050).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.vc-drawer-content {
+    z-index: 1055;
+    width: min(20rem, 100vw);
+}
+.vc-drawer-content[data-side="right"] { right: 0; }
+.vc-drawer-content[data-side="left"] { left: 0; }

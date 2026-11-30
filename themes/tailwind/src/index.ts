@@ -1047,6 +1047,26 @@ export default function tailwindTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            filterPanel: {
+                classes: {
+                    root: 'rounded-md border border-border bg-bg',
+                    header: 'bg-bg-muted/30',
+                    title: 'text-xs font-semibold uppercase tracking-wide text-fg-muted',
+                },
+            },
+            filterField: { classes: { label: 'text-xs font-medium text-fg-muted' } },
+            drawer: {
+                classes: {
+                    overlay: 'fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+                    content: 'fixed inset-y-0 z-50 flex h-full w-[min(20rem,100vw)] flex-col gap-4 border-border bg-bg p-4 text-fg shadow-lg outline-none focus:outline-none data-[side=right]:right-0 data-[side=right]:border-l data-[side=left]:left-0 data-[side=left]:border-r data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+                    header: 'flex items-center justify-between gap-2',
+                    title: 'text-lg font-semibold text-fg',
+                    description: 'text-sm text-fg-muted',
+                    close: 'cursor-pointer inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-muted hover:bg-bg-muted hover:text-fg focus:outline-none focus:ring-2 focus:ring-ring',
+                    body: 'min-h-0 flex-1 overflow-y-auto text-sm text-fg',
+                    footer: 'flex flex-row items-center justify-end gap-2',
+                },
+            },
             alertDialog: {
                 classes: {
                     overlay: 'fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',

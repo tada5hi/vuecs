@@ -919,6 +919,28 @@ export default function bootstrapTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            filterPanel: {
+                classes: {
+                    root: 'border rounded bg-body',
+                    header: 'bg-body-tertiary',
+                    title: 'small fw-semibold text-uppercase text-body-secondary',
+                },
+            },
+            filterField: { classes: { label: 'small fw-medium text-body-secondary' } },
+            // Side sheet. Side, width and stacking live in the bridge CSS
+            // (`.vc-drawer-content`): theme strings cannot key on `data-side`.
+            drawer: {
+                classes: {
+                    overlay: 'modal-backdrop fade show vc-overlay-fade-anim',
+                    content: 'position-fixed top-0 bottom-0 d-flex flex-column gap-3 p-3 bg-body text-body border shadow vc-overlay-fade-anim',
+                    header: 'd-flex align-items-center justify-content-between gap-2',
+                    title: 'h5 mb-0',
+                    description: 'text-body-secondary small',
+                    close: 'btn-close',
+                    body: 'flex-grow-1 overflow-y-auto',
+                    footer: 'd-flex align-items-center justify-content-end gap-2',
+                },
+            },
             alertDialog: {
                 classes: {
                     overlay: 'modal-backdrop fade show vc-overlay-fade-anim',
