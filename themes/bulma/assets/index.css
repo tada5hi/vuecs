@@ -889,3 +889,13 @@
     min-height: 0;
     overflow-y: auto;
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * @vuecs/filters panel: Bulma's `.box` has a shadow but no border; the
+ * other themes frame the panel with a 1px border. Add it from the Bulma
+ * border token so dark mode follows.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.vc-filter-panel {
+    border: 1px solid var(--bulma-border, var(--vc-color-border));
+}

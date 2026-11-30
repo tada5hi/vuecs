@@ -962,7 +962,7 @@ export default function bulmaTheme(): Theme {
             },
             filterPanel: {
                 classes: {
-                    root: 'box p-0',
+                    root: 'box p-0 mb-0 is-shadowless',
                     title: 'is-size-7 has-text-weight-semibold is-uppercase has-text-grey',
                 },
             },

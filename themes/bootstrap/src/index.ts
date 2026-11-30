@@ -936,7 +936,7 @@ export default function bootstrapTheme(): Theme {
                     header: 'd-flex align-items-center justify-content-between gap-2',
                     title: 'h5 mb-0',
                     description: 'text-body-secondary small',
-                    close: 'btn-close',
+                    close: 'btn btn-sm',
                     body: 'flex-grow-1 overflow-y-auto',
                     footer: 'd-flex align-items-center justify-content-end gap-2',
                 },
