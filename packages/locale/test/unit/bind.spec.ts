@@ -206,6 +206,22 @@ describe('bindLocale with supported', () => {
         expect(resolved.value).toBe('de');
     });
 
+    it('re-reads navigator.languages on languagechange when only secondary languages move', async () => {
+        setNavigatorLanguage('fr');
+        setNavigatorLanguages(['fr', 'de', 'en']);
+
+        const source = ref<LocaleSource>('auto');
+        const { resolved } = bindLocale(source, { supported: ['de', 'en'], syncLang: false });
+
+        expect(resolved.value).toBe('de');
+
+        setNavigatorLanguages(['fr', 'en', 'de']);
+        window.dispatchEvent(new Event('languagechange'));
+        await nextTick();
+
+        expect(resolved.value).toBe('en');
+    });
+
     it('falls back to navigator.language when navigator.languages is empty', () => {
         setNavigatorLanguage('de-AT');
         setNavigatorLanguages([]);

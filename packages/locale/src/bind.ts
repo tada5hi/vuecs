@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE } from '@vuecs/core';
-import { useNavigatorLanguage } from '@vueuse/core';
-import { computed, watch } from 'vue';
+import { useEventListener, useNavigatorLanguage } from '@vueuse/core';
+import { computed, shallowRef, watch } from 'vue';
 import type { ComputedRef, Ref } from 'vue';
 import { AUTO_LOCALE } from './constants';
 import { matchLocale } from './match';
@@ -14,31 +14,39 @@ function toList(value: string | readonly string[] | undefined): readonly string[
     return typeof value === 'string' ? [value] : value;
 }
 
+function readNavigatorLanguages(): readonly string[] {
+    if (typeof navigator === 'undefined' || !Array.isArray(navigator.languages)) {
+        return [];
+    }
+
+    return [...navigator.languages];
+}
+
 /**
  * Default browser preference list. Without `supported` only the primary
  * `navigator.language` matters (unchanged behavior); with it, the full
  * ordered `navigator.languages` list is read so a lower-ranked but
- * supported language can win. Tracking `useNavigatorLanguage().language`
- * re-evaluates the list on `languagechange`; `navigator` is only touched
- * when it exists (SSR-safe).
+ * supported language can win. `navigator.languages` is not reactive, so
+ * the list is re-snapshotted on every `languagechange` (also when only
+ * secondary languages are reordered). The listener is a no-op without a
+ * window (SSR) and is removed with the surrounding effect scope.
  */
 function useNavigatorLanguages(full: boolean): ComputedRef<readonly string[]> {
     const { language } = useNavigatorLanguage();
 
-    return computed<readonly string[]>(() => {
-        const primary = language.value;
+    if (!full) {
+        return computed<readonly string[]>(() => toList(language.value));
+    }
 
-        if (
-            full &&
-            typeof navigator !== 'undefined' &&
-            Array.isArray(navigator.languages) &&
-            navigator.languages.length > 0
-        ) {
-            return navigator.languages;
-        }
+    const list = shallowRef<readonly string[]>(readNavigatorLanguages());
 
-        return toList(primary);
+    useEventListener('languagechange', () => {
+        list.value = readNavigatorLanguages();
     });
+
+    return computed<readonly string[]>(() => (
+        list.value.length > 0 ? list.value : toList(language.value)
+    ));
 }
 
 /**

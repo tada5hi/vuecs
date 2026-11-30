@@ -27,6 +27,11 @@ describe('parseAcceptLanguage', () => {
         expect(parseAcceptLanguage('de;q=0.0')).toEqual([]);
     });
 
+    it('matches the q parameter name case-insensitively', () => {
+        expect(parseAcceptLanguage('de;Q=0, en;q=0.8')).toEqual(['en']);
+        expect(parseAcceptLanguage('fr;Q=0.2, de')).toEqual(['de', 'fr']);
+    });
+
     it('ignores parameters other than q', () => {
         expect(parseAcceptLanguage('fr;x=1;q=0.2, de')).toEqual(['de', 'fr']);
     });

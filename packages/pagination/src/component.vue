@@ -89,7 +89,8 @@ const paginationProps = {
     lastLabel: { type: String, default: undefined },
     /**
      * Builds each page button's accessible name (`aria-label`), e.g.
-     * `(page) => \`Seite ${page}\``. `undefined` falls through to the DefaultsManager.
+     * `(page) => \`Seite ${page}\``. `undefined` falls through to the DefaultsManager;
+     * `null` keeps Reka's English `Page N`.
      */
     pageLabel: { type: Function as PropType<(page: number) => string>, default: undefined },
 };
@@ -207,6 +208,12 @@ export default defineComponent({
             label ? { 'aria-label': label } : {}
         );
 
+        // A non-function `pageLabel` (e.g. an explicit `null`, which the
+        // defaults resolver keeps) leaves Reka's English `Page N` in place.
+        const pageAriaLabel = (page: number): string | undefined => (
+            typeof defaults.value.pageLabel === 'function' ? defaults.value.pageLabel(page) : undefined
+        );
+
         const onPageUpdate = (newPage: number) => {
             if (props.busy || newPage === currentPage.value) {
                 return;
@@ -232,6 +239,7 @@ export default defineComponent({
             pageItemClass,
             ellipsisClass,
             ariaLabelAttrs,
+            pageAriaLabel,
             onPageUpdate,
             renderAs,
             renderItemAs,
@@ -343,7 +351,7 @@ export default defineComponent({
                         v-if="item.type === 'page'"
                         :value="item.value"
                         :class="pageItemClass(item.value === rekaPage)"
-                        :aria-label="defaults.pageLabel(item.value)"
+                        v-bind="ariaLabelAttrs(pageAriaLabel(item.value))"
                     >
                         {{ item.value }}
                     </PaginationListItem>

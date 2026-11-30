@@ -444,6 +444,12 @@ describe('VCPagination', () => {
             expect(findPageButton(wrapper, 3)!.attributes('aria-label')).toBe('Seite 3');
         });
 
+        it('a null pageLabel keeps Reka\'s page label instead of throwing', () => {
+            const wrapper = mountWith({ pageLabel: null });
+
+            expect(wrapper.find('button[aria-label="Page 2"]').exists()).toBe(true);
+        });
+
         it('pageLabel prop wins over the global default', () => {
             const wrapper = mountWith(
                 { pageLabel: (page: number) => `Pagina ${page}` },
