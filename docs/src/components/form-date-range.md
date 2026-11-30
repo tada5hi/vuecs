@@ -35,7 +35,8 @@ const range = ref<DateRangeValue>({});
 @import "tailwindcss";
 @import "@vuecs/design";
 
-/* Structural layout (fields side by side, preset row). */
+/* Structural layout (fields side by side, preset row). Optional with
+   @vuecs/theme-tailwind, which ships the same layout as utility classes. */
 @import "@vuecs/forms";
 
 @custom-variant dark (&:where(.dark, .dark *));

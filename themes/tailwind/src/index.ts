@@ -149,6 +149,12 @@ export default function tailwindTheme(): Theme {
             formCheckboxGroup: { classes: { root: 'flex flex-col gap-2 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center' } },
             formDateRange: {
                 classes: {
+                    // Layout mirrors @vuecs/forms' structural form-date-range.css
+                    // so a Tailwind-only consumer (no forms/style.css) gets it.
+                    root: 'flex flex-col gap-2',
+                    fields: 'flex flex-wrap gap-3',
+                    field: 'flex min-w-0 flex-[1_1_10rem] flex-col gap-1',
+                    presets: 'flex flex-wrap gap-1.5',
                     label: 'text-sm font-medium text-fg',
                     // Small ghost buttons; the active preset fills primary.
                     // `!` wins over the ghost hover fill without relying on
