@@ -18,7 +18,7 @@ A value that is not a non-empty string (an array, `''`) is not read from the que
 
 ## vue-router boundary
 
-`vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath, and lint rule (e) in `scripts/check-import-boundaries.mjs` fails any other file under `packages/filters/src` that does. The main entry never references `vue-router`, so an app without a router never resolves it.
+`vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath. The main entry never references `vue-router`, so an app without a router never resolves it.
 
 ## Drawer placement
 
