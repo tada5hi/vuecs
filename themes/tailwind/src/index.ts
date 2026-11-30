@@ -149,6 +149,12 @@ export default function tailwindTheme(): Theme {
             formCheckboxGroup: { classes: { root: 'flex flex-col gap-2 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center' } },
             formDateRange: {
                 classes: {
+                    // Layout mirrors @vuecs/forms' structural form-date-range.css
+                    // so a Tailwind-only consumer (no forms/style.css) gets it.
+                    root: 'flex flex-col gap-2',
+                    fields: 'flex flex-wrap gap-3',
+                    field: 'flex min-w-0 flex-[1_1_10rem] flex-col gap-1',
+                    presets: 'flex flex-wrap gap-1.5',
                     label: 'text-sm font-medium text-fg',
                     // Small ghost buttons; the active preset fills primary.
                     // `!` wins over the ghost hover fill without relying on
@@ -233,7 +239,9 @@ export default function tailwindTheme(): Theme {
                     label: 'text-sm text-fg cursor-pointer select-none',
                     group: 'inline-flex items-center gap-2',
                     // Segmented group: the radio button is the segment face.
-                    segment: 'inline-flex items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                    // Disabled: matches the radio root / button disabled cue; the
+                    // hover reset keeps a disabled segment from reading as live.
+                    segment: 'inline-flex cursor-pointer items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:text-fg-muted',
                     // `!` because segment + segmentActive are joined, not twMerged (text-fg-muted).
                     segmentActive: 'bg-bg shadow-sm text-fg!',
                 },
@@ -951,7 +959,8 @@ export default function tailwindTheme(): Theme {
                     root: 'rounded-lg border border-dashed border-border p-8 text-center',
                     icon: 'text-3xl text-fg-muted',
                     title: 'text-base font-semibold text-fg',
-                    description: 'max-w-prose text-sm text-fg-muted',
+                    // `mx-auto` centers the narrowed block under the icon/title.
+                    description: 'mx-auto max-w-prose text-sm text-fg-muted',
                     action: 'inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1',
                 },
                 variants: {

@@ -129,11 +129,28 @@ export interface LocaleOptions {
     /**
      * Concrete fallback used when the source is `'auto'` but no browser
      * language can be determined (no `Accept-Language` header on the
-     * server, unsupported navigator on the client).
+     * server, unsupported navigator on the client) — or, with
+     * `supported`, when nothing matches. Matched against `supported` too;
+     * if it doesn't match, the first supported entry is used.
      *
      * @default 'en-US'
      */
     fallback?: string;
+
+    /**
+     * Locales the app supports (e.g. `['en', 'de']`). When set, the
+     * resolved locale is always one of these entries, spelled as declared:
+     * `'auto'` walks the whole preference list (server: the q-ranked
+     * `Accept-Language` header; client: `navigator.languages`) and picks
+     * the first preference that matches — case-insensitive exact match,
+     * else the primary language subtag (`de-AT` → `de`). A saved cookie /
+     * `set()` value is matched the same way. No match → `fallback`.
+     *
+     * Omitted or empty: the browser language / saved tag is used verbatim.
+     *
+     * @default []
+     */
+    supported?: string[];
 }
 
 

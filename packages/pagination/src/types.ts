@@ -25,6 +25,7 @@ export type PaginationDefaults = {
     prevLabel: string;
     nextLabel: string;
     lastLabel: string;
+    pageLabel: (page: number) => string;
 };
 
 declare module '@vuecs/core' {

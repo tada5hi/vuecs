@@ -29,8 +29,12 @@ to `useNavigatorLanguage()`, falling back to a concrete tag (`en-US`).
   constants.ts   <- AUTO_LOCALE ('auto'), DEFAULT_STORAGE_KEY ('vc-locale'),
                     LOCALE_MANAGER_SYMBOL (Symbol.for('VCLocaleManager'))
   types.ts       <- LocaleSource, BindLocaleOptions, LocaleOptions, UseLocaleReturn
+  match.ts       <- matchLocale(preferred, supported): pure matcher (see below)
+  accept-language.ts <- parseAcceptLanguage(header): full q-ranked tag list
+                    (stable for equal q, `*` / empty dropped, bad q → 0)
   bind.ts        <- bindLocale(source, opts) building block (parallels bindColorMode):
-                    resolved = override → navigator language → fallback;
+                    resolved = override → navigator language(s) → fallback,
+                    matched against `supported` when set;
                     isAuto; set()/reset(); syncs <html lang>
   install.ts     <- installLocale(app, opts): builds the source ref (useStorage when
                     persist), binds it, bridges resolved into Config via
@@ -45,6 +49,28 @@ backend-saved user preference). `reset()` returns the source to
 `options.initial` (default `'auto'`), handing resolution back to the
 browser language — the canonical "reset the backend configuration to the
 default locale" path.
+
+**Supported locales (#1793).** `BindLocaleOptions.supported?: readonly string[]`
+(also on `LocaleOptions` and the Nuxt `locale` module option). Absent or
+empty ⇒ no matching: the explicit tag is used verbatim, `'auto'` uses the
+first browser preference, then `fallback`. Set ⇒ `resolved` is **always an
+entry of `supported`, spelled as declared**:
+
+- `'auto'` runs the whole browser preference list through `matchLocale`;
+  an explicit source runs as a one-element list.
+- `matchLocale` walks preferences in order; per preference a
+  case-insensitive exact match wins, else the first supported entry with
+  the same primary subtag (`de-AT` → `de`, `de` → `de-DE`). First matching
+  preference wins.
+- No match ⇒ `matchLocale([fallback], supported) ?? supported[0]`.
+
+`navigatorLanguage` is `Ref<string | readonly string[] | undefined>` — a
+single tag or an ordered preference list (one option, not two). The
+default source is `useNavigatorLanguage().language`; with `supported` it
+becomes a computed that tracks that ref (so it re-evaluates on
+`languagechange`) and reads `navigator.languages` when `navigator`
+exists, falling back to the single tag. `isAuto`, `set`, `reset` operate
+on the raw source; `<html lang>` syncs the matched value.
 
 **Config bridge.** `installLocale` writes the resolved `ComputedRef` into
 core's `ConfigManager` (`installConfigManager` merges, so install order
@@ -77,10 +103,15 @@ read `useLocale()` directly).
   transport. A concrete saved locale reads identically on server and
   client (no hydration mismatch — the canonical backend-saved-preference
   flow). `localeCookie` attributes fall back to `cookie`.
-- **`'auto'` resolution:** the plugin injects `bindLocale`'s
-  `navigatorLanguage` per environment — server reads the request's
-  `Accept-Language` (`useRequestHeaders` → first tag), client uses
-  `useNavigatorLanguage().language`. The residual one-frame mismatch is
+- **`'auto'` resolution:** on the server the plugin injects `bindLocale`'s
+  `navigatorLanguage` as the full q-ranked `Accept-Language` list
+  (`useRequestHeaders` → `parseAcceptLanguage` from `@vuecs/locale`), so
+  with `supported` a lower-ranked supported language can win
+  (`fr, de;q=0.9` + `['en','de']` → `de`); without `supported` only the
+  first tag is used. On the client it passes nothing — `bindLocale`'s
+  default (`navigator.language`, or `navigator.languages` with
+  `supported`) applies. `supported` travels via
+  `runtimeConfig.public.vuecs.locale.supported`. The residual one-frame mismatch is
   only possible in the no-preference (`'auto'`) case — same caveat class
   as color-mode's `'system'`.
 - **Bridge + head:** calls `installLocale(nuxtApp.vueApp, { source, navigatorLanguage, … })`
@@ -103,6 +134,9 @@ vuecs resolves the locale **value**; the i18n library owns the
   install `@vuecs/locale`. `useLocale()` mirrors it.
 - **`@vuecs/locale` owns locale** (browser detect + reset): push
   `resolved` into the i18n library's reactive locale ref —
-  `watch(resolved, l => { injectLocale().value = l })`. NB for ilingo:
+  `watch(resolved, l => { injectLocale().value = l })`. Set `supported` to
+  the locales the translations cover so `resolved` never names an
+  untranslated language — `@ilingo/vuecs`'s `syncLocale(app)` then needs
+  no custom `match`. NB for ilingo:
   drive `@ilingo/vue`'s ref, NOT the core `ilingo.setLocale()` (the Vue
   adapter tracks the ref, not the core field).

@@ -31,6 +31,39 @@ app.use(locale, {
 });
 ```
 
+## Restricting to supported locales
+
+By default `'auto'` resolves to whatever the browser reports — an app that
+ships only `en` and `de` gets `fr` for a French browser. Declare the
+locales you ship with `supported`, and the resolved value is **always one
+of them**, spelled as declared:
+
+```ts
+app.use(locale, {
+    supported: ['en', 'de'],
+    fallback: 'en',
+});
+```
+
+- **`'auto'`** walks the browser's full preference list in order
+  (`navigator.languages`; on the server the q-ranked `Accept-Language`
+  header). For each preferred tag, a case-insensitive exact match wins,
+  else the first supported entry with the same primary language subtag
+  (`de-AT` → `de`; supported `de-DE` also matches a preferred `de`). The
+  first preference that matches wins — a browser preferring
+  `fr, de;q=0.9` resolves to `de`.
+- **An explicit source** (`set()`, a saved cookie / storage value) is
+  matched the same way: `set('de-AT')` resolves to `de`.
+- **No match** → `fallback`, itself matched against `supported`; if the
+  fallback doesn't match either, the first supported entry is used.
+
+Without `supported` (or with an empty list) nothing is matched — the
+browser language / explicit tag is used verbatim.
+
+The matcher is exported as a pure function, `matchLocale(preferred,
+supported)`, together with `parseAcceptLanguage(header)` (returns the
+q-ranked tag list) for custom SSR integrations.
+
 ::: tip SSR / Nuxt
 The `app.use(locale)` plugin persists to `localStorage`, which is
 client-only — fine for SPAs. **For SSR, use [`@vuecs/nuxt`](/nuxt/),
@@ -99,14 +132,19 @@ machinery on top of that bare wiring.
 enabled by default. The cookie is the SSR transport, so a concrete saved
 locale renders identically on server and client (no hydration mismatch).
 When the source is `'auto'`, the server resolves it from the request's
-`Accept-Language` header and the client from `navigator.language`.
+`Accept-Language` header and the client from `navigator.language` (or the
+full `navigator.languages` list when `supported` is set).
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
     modules: ['@vuecs/nuxt'],
     vuecs: {
-        locale: { value: 'auto', fallback: 'en-US' }, // or `false` to opt out
+        locale: {
+            value: 'auto',
+            fallback: 'en',
+            supported: ['en', 'de'], // optional — see "Restricting to supported locales"
+        }, // or `false` to opt out
     },
 });
 ```
@@ -163,12 +201,20 @@ watch(resolved, (l) => { ilingoLocale.value = l; }, { immediate: true });
 > the core `ilingo.setLocale()` — the Vue adapter tracks the ref, so
 > assigning it is what re-renders translations.
 
+Declare [`supported`](#restricting-to-supported-locales) with the locales
+your translations cover, so `resolved` never names a language the i18n
+library can't render. With it set, `@ilingo/vuecs`'s `syncLocale(app)`
+needs no custom `match` — the value it receives is already one of your
+supported locales.
+
 ## Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `initial` | `string \| 'auto'` | `'auto'` | Initial source; also the target `reset()` returns to |
-| `fallback` | `string` | `'en-US'` | Concrete tag used when `'auto'` and no navigator language |
+| `fallback` | `string` | `'en-US'` | Concrete tag used when `'auto'` and no navigator language (or, with `supported`, nothing matches); matched against `supported` too |
+| `supported` | `readonly string[]` | — | Locales the app supports; the resolved value is always one of them (see [above](#restricting-to-supported-locales)) |
+| `navigatorLanguage` | `Ref<string \| readonly string[] \| undefined>` | `navigator.language` (`navigator.languages` with `supported`) | Browser-language source for `'auto'` — a tag or an ordered preference list; inject one for SSR |
 | `persist` | `boolean` | `true` | Persist the source to localStorage |
 | `storageKey` | `string` | `'vc-locale'` | localStorage key when `persist` is on |
 | `syncLang` | `boolean` | `true` | Mirror the resolved locale onto `<html lang>` |

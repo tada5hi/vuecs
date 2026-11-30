@@ -6,6 +6,8 @@ import {
 } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { installDefaultsManager, installThemeManager } from '@vuecs/core';
+import type { App } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { VCPagination } from '../../src';
 
 const themePlugin = {
@@ -138,10 +140,10 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').exists()).toBe(false);
-        expect(wrapper.find('button[aria-label="Previous Page"]').exists()).toBe(false);
-        expect(wrapper.find('button[aria-label="Next Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Last Page"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="First"]').exists()).toBe(false);
+        expect(wrapper.find('button[aria-label="Previous"]').exists()).toBe(false);
+        expect(wrapper.find('button[aria-label="Next"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Last"]').exists()).toBe(true);
     });
 
     it('should hide Next/Last when hideDisabled and on the last page', () => {
@@ -155,10 +157,10 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Previous Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Next Page"]').exists()).toBe(false);
-        expect(wrapper.find('button[aria-label="Last Page"]').exists()).toBe(false);
+        expect(wrapper.find('button[aria-label="First"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Previous"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Next"]').exists()).toBe(false);
+        expect(wrapper.find('button[aria-label="Last"]').exists()).toBe(false);
     });
 
     it('should render all edge controls when hideDisabled and on a middle page', () => {
@@ -172,10 +174,10 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Previous Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Next Page"]').exists()).toBe(true);
-        expect(wrapper.find('button[aria-label="Last Page"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="First"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Previous"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Next"]').exists()).toBe(true);
+        expect(wrapper.find('button[aria-label="Last"]').exists()).toBe(true);
     });
 
     it('should render edge controls disabled (not hidden) when hideDisabled is false on page 1', () => {
@@ -188,8 +190,8 @@ describe('VCPagination', () => {
             },
             global: { plugins: [themePlugin] },
         });
-        const first = wrapper.find('button[aria-label="First Page"]');
-        const prev = wrapper.find('button[aria-label="Previous Page"]');
+        const first = wrapper.find('button[aria-label="First"]');
+        const prev = wrapper.find('button[aria-label="Previous"]');
 
         expect(first.exists()).toBe(true);
         expect(prev.exists()).toBe(true);
@@ -225,16 +227,16 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').text()).toBe('First');
-        expect(wrapper.find('button[aria-label="Previous Page"]').text()).toBe('Previous');
-        expect(wrapper.find('button[aria-label="Next Page"]').text()).toBe('Next');
-        expect(wrapper.find('button[aria-label="Last Page"]').text()).toBe('Last');
+        expect(wrapper.find('button[aria-label="First"]').text()).toBe('First');
+        expect(wrapper.find('button[aria-label="Previous"]').text()).toBe('Previous');
+        expect(wrapper.find('button[aria-label="Next"]').text()).toBe('Next');
+        expect(wrapper.find('button[aria-label="Last"]').text()).toBe('Last');
     });
 
     it('renders icon-only (no label) by default when an icon resolves', () => {
         // Icon configured per-instance — text label suppressed because
-        // `withText` defaults to `false`. Reka's `aria-label="… Page"`
-        // carries the accessible name regardless.
+        // `withText` defaults to `false`. The resolved label is bound as
+        // `aria-label`, so the button keeps its accessible name.
         const wrapper = mount(VCPagination, {
             props: {
                 total: 50,
@@ -248,10 +250,10 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').text()).toBe('');
-        expect(wrapper.find('button[aria-label="Previous Page"]').text()).toBe('');
-        expect(wrapper.find('button[aria-label="Next Page"]').text()).toBe('');
-        expect(wrapper.find('button[aria-label="Last Page"]').text()).toBe('');
+        expect(wrapper.find('button[aria-label="First"]').text()).toBe('');
+        expect(wrapper.find('button[aria-label="Previous"]').text()).toBe('');
+        expect(wrapper.find('button[aria-label="Next"]').text()).toBe('');
+        expect(wrapper.find('button[aria-label="Last"]').text()).toBe('');
     });
 
     it('withText: true forces label text alongside the icon', () => {
@@ -269,10 +271,10 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="First Page"]').text()).toBe('First');
-        expect(wrapper.find('button[aria-label="Previous Page"]').text()).toBe('Previous');
-        expect(wrapper.find('button[aria-label="Next Page"]').text()).toBe('Next');
-        expect(wrapper.find('button[aria-label="Last Page"]').text()).toBe('Last');
+        expect(wrapper.find('button[aria-label="First"]').text()).toBe('First');
+        expect(wrapper.find('button[aria-label="Previous"]').text()).toBe('Previous');
+        expect(wrapper.find('button[aria-label="Next"]').text()).toBe('Next');
+        expect(wrapper.find('button[aria-label="Last"]').text()).toBe('Last');
     });
 
     it('per-instance label props override the defaults', () => {
@@ -287,8 +289,8 @@ describe('VCPagination', () => {
             global: { plugins: [themePlugin] },
         });
 
-        expect(wrapper.find('button[aria-label="Previous Page"]').text()).toBe('Zurück');
-        expect(wrapper.find('button[aria-label="Next Page"]').text()).toBe('Weiter');
+        expect(wrapper.find('button[aria-label="Zurück"]').text()).toBe('Zurück');
+        expect(wrapper.find('button[aria-label="Weiter"]').text()).toBe('Weiter');
     });
 
     it('empty-string label + no icon suppresses vuecs label content (Reka fallback also suppressed)', () => {
@@ -320,7 +322,7 @@ describe('VCPagination', () => {
         // native slot fallback (which renders when the slot returns
         // only comment vnodes / empty array) kicks in and the icon /
         // label / placeholder branch renders instead. Reka's
-        // `aria-label="Previous Page"` keeps the button accessible.
+        // `aria-label="Previous"` keeps the button accessible.
         const wrapper = mount(VCPagination, {
             props: {
                 total: 50,
@@ -331,7 +333,7 @@ describe('VCPagination', () => {
             slots: { prev: '' },
             global: { plugins: [themePlugin] },
         });
-        const prev = wrapper.find('button[aria-label="Previous Page"]');
+        const prev = wrapper.find('button[aria-label="Previous"]');
 
         expect(prev.text()).not.toMatch(/Prev page/i);
     });
@@ -347,11 +349,114 @@ describe('VCPagination', () => {
             slots: { prev: '<span class="custom-prev">go back</span>' },
             global: { plugins: [themePlugin] },
         });
-        const prev = wrapper.find('button[aria-label="Previous Page"]');
+        const prev = wrapper.find('button[aria-label="Previous"]');
 
         expect(prev.find('.custom-prev').exists()).toBe(true);
         expect(prev.text()).toBe('go back');
         // Icon prop ignored when full slot present
         expect(prev.text()).not.toContain('Previous');
+    });
+
+    describe('accessible names (#1794)', () => {
+        const mountWith = (
+            props: Record<string, unknown>,
+            defaults?: Record<string, unknown>,
+        ) => mount(VCPagination, {
+            props: {
+                total: 50,
+                limit: 10,
+                offset: 20,
+                ...props,
+            },
+            global: {
+                plugins: [{
+                    install: (app: App) => {
+                        installThemeManager(app);
+                        installDefaultsManager(app, defaults ? { defaults: { pagination: defaults } } : {});
+                    },
+                }],
+            },
+        });
+
+        const edgeLabels = (wrapper: ReturnType<typeof mount>) => wrapper
+            .findAll('button:not([data-type="page"])')
+            .map((b) => b.attributes('aria-label'));
+
+        it('binds the resolved edge labels as aria-label, overriding Reka', () => {
+            const wrapper = mountWith({ firstIcon: 'lucide:chevrons-left' });
+
+            expect(edgeLabels(wrapper)).toEqual(['First', 'Previous', 'Next', 'Last']);
+        });
+
+        it('edge aria-label follows the label props', () => {
+            const wrapper = mountWith({
+                firstLabel: 'Erste',
+                prevLabel: 'Zurück',
+                nextLabel: 'Weiter',
+                lastLabel: 'Letzte',
+                firstIcon: 'lucide:chevrons-left',
+            });
+
+            expect(edgeLabels(wrapper)).toEqual(['Erste', 'Zurück', 'Weiter', 'Letzte']);
+        });
+
+        it('edge aria-label follows global defaults (incl. reactive sources)', async () => {
+            const next = ref('Weiter');
+            const wrapper = mountWith({}, {
+                firstLabel: 'Erste',
+                prevLabel: computed(() => 'Zurück'),
+                nextLabel: next,
+                lastLabel: 'Letzte',
+            });
+
+            expect(edgeLabels(wrapper)).toEqual(['Erste', 'Zurück', 'Weiter', 'Letzte']);
+
+            next.value = 'Nächste';
+            await nextTick();
+
+            expect(wrapper.find('button[aria-label="Nächste"]').exists()).toBe(true);
+        });
+
+        it('falls back to Reka\'s aria-label when a label resolves to \'\'', () => {
+            const wrapper = mountWith({ firstLabel: '', lastLabel: '' });
+
+            expect(edgeLabels(wrapper)).toEqual(['First Page', 'Previous', 'Next', 'Last Page']);
+        });
+
+        it('names page buttons "Page N" by default', () => {
+            const wrapper = mountWith({});
+            const labels = wrapper.findAll('button[data-type="page"]')
+                .map((b) => [b.text().trim(), b.attributes('aria-label')]);
+
+            expect(labels.length).toBeGreaterThan(0);
+            labels.forEach(([text, label]) => expect(label).toBe(`Page ${text}`));
+        });
+
+        it('pageLabel prop names page buttons', () => {
+            const wrapper = mountWith({ pageLabel: (page: number) => `Seite ${page}` });
+
+            expect(findPageButton(wrapper, 3)!.attributes('aria-label')).toBe('Seite 3');
+        });
+
+        it('pageLabel global default names page buttons', () => {
+            const wrapper = mountWith({}, { pageLabel: (page: number) => `Seite ${page}` });
+
+            expect(findPageButton(wrapper, 3)!.attributes('aria-label')).toBe('Seite 3');
+        });
+
+        it('a null pageLabel keeps Reka\'s page label instead of throwing', () => {
+            const wrapper = mountWith({ pageLabel: null });
+
+            expect(wrapper.find('button[aria-label="Page 2"]').exists()).toBe(true);
+        });
+
+        it('pageLabel prop wins over the global default', () => {
+            const wrapper = mountWith(
+                { pageLabel: (page: number) => `Pagina ${page}` },
+                { pageLabel: (page: number) => `Seite ${page}` },
+            );
+
+            expect(findPageButton(wrapper, 3)!.attributes('aria-label')).toBe('Pagina 3');
+        });
     });
 });

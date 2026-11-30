@@ -145,7 +145,7 @@ The following components resolve the listed behavioral props via
 | `VCFormCheckbox` | `labelContent` |
 | `VCFormSwitch` | `labelContent` |
 | `VCListEmpty` | `content` |
-| `VCPagination` | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel` |
+| `VCPagination` | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel` |
 
 For these props the Vue `prop.default` is `undefined`; the effective default now
 lives in the component's `behavioralDefaults` constant, which is passed to the

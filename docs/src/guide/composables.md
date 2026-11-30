@@ -194,7 +194,7 @@ reset();      // → 'auto' → browser language → fallback
 | Field | Type | Description |
 |-------|------|-------------|
 | `source` | `Ref<string \| 'auto'>` | The writable source — a BCP-47 tag or the `'auto'` sentinel |
-| `resolved` | `ComputedRef<string>` | Resolved concrete tag: override → navigator → fallback |
+| `resolved` | `ComputedRef<string>` | Resolved concrete tag: override → navigator → fallback (always an entry of `supported` when that option is set) |
 | `isAuto` | `ComputedRef<boolean>` | Whether the source currently defers to the browser |
 | `set(locale)` | `(string) => void` | Apply an explicit override |
 | `reset()` | `() => void` | Reset to the configured `initial` (usually `'auto'`) |

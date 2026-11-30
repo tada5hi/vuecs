@@ -55,10 +55,13 @@ const paginationProps = {
      * - no icon → falls back to the resolved label so the button
      *   isn't empty.
      *
-     * Set `withText: true` to render text alongside the icon. Reka's
-     * `aria-label="First Page"` etc. keeps the buttons accessible
-     * either way. No effect on a button when a named slot (`#first`,
-     * `#prev`, `#next`, `#last`) replaces its content.
+     * Set `withText: true` to render text alongside the icon. The
+     * resolved label is also bound as each button's `aria-label`, so
+     * icon-only buttons keep a (localizable) accessible name either
+     * way; a label resolved to `''` falls back to Reka's English
+     * `aria-label` ("First Page" etc.). No effect on a button when a
+     * named slot (`#first`, `#prev`, `#next`, `#last`) replaces its
+     * content.
      */
     withText: { type: Boolean, default: false },
     /**
@@ -84,6 +87,12 @@ const paginationProps = {
     nextLabel: { type: String, default: undefined },
     /** Text label for the Last button. `undefined` falls through to the DefaultsManager; `''` suppresses. */
     lastLabel: { type: String, default: undefined },
+    /**
+     * Builds each page button's accessible name (`aria-label`), e.g.
+     * `(page) => \`Seite ${page}\``. `undefined` falls through to the DefaultsManager;
+     * `null` keeps Reka's English `Page N`.
+     */
+    pageLabel: { type: Function as PropType<(page: number) => string>, default: undefined },
 };
 
 export type PaginationProps = ExtractPublicPropTypes<typeof paginationProps>;
@@ -97,6 +106,7 @@ const behavioralDefaults: PaginationDefaults = {
     prevLabel: 'Previous',
     nextLabel: 'Next',
     lastLabel: 'Last',
+    pageLabel: (page: number) => `Page ${page}`,
 };
 
 export const paginationThemeDefaults: ComponentThemeDefinition<PaginationThemeClasses> = {
@@ -190,6 +200,20 @@ export default defineComponent({
             return parts.length ? parts.join(' ') : undefined;
         });
 
+        // Edge-button accessible name. The key must be OMITTED (not set
+        // to `undefined`) when the label resolves to `''`: fall-through
+        // attrs are merged over Reka's own `aria-label="First Page"`, and
+        // an explicit `undefined` would strip it instead of falling back.
+        const ariaLabelAttrs = (label: string | undefined): Record<string, string> => (
+            label ? { 'aria-label': label } : {}
+        );
+
+        // A non-function `pageLabel` (e.g. an explicit `null`, which the
+        // defaults resolver keeps) leaves Reka's English `Page N` in place.
+        const pageAriaLabel = (page: number): string | undefined => (
+            typeof defaults.value.pageLabel === 'function' ? defaults.value.pageLabel(page) : undefined
+        );
+
         const onPageUpdate = (newPage: number) => {
             if (props.busy || newPage === currentPage.value) {
                 return;
@@ -214,6 +238,8 @@ export default defineComponent({
             showEndControls,
             pageItemClass,
             ellipsisClass,
+            ariaLabelAttrs,
+            pageAriaLabel,
             onPageUpdate,
             renderAs,
             renderItemAs,
@@ -240,7 +266,10 @@ export default defineComponent({
                 v-if="showStartControls"
                 :class="theme.item || undefined"
             >
-                <PaginationFirst :class="theme.link || undefined">
+                <PaginationFirst
+                    :class="theme.link || undefined"
+                    v-bind="ariaLabelAttrs(defaults.firstLabel)"
+                >
                     <!-- Native slot fallback: Vue treats an empty
                          consumer `#first` slot as no-content (only
                          comment vnodes / empty array) and renders the
@@ -260,7 +289,8 @@ export default defineComponent({
                              both icon and label are suppressed, so Reka's
                              `<slot>First page</slot>` fallback doesn't
                              leak into the DOM. Reka's
-                             `aria-label="First Page"` keeps the button
+                             `aria-label="First Page"` (used when the
+                             label resolves to `''`) keeps the button
                              accessible. -->
                         <span
                             v-if="!defaults.firstIcon && !defaults.firstLabel"
@@ -274,7 +304,10 @@ export default defineComponent({
                 v-if="showStartControls"
                 :class="theme.item || undefined"
             >
-                <PaginationPrev :class="theme.link || undefined">
+                <PaginationPrev
+                    :class="theme.link || undefined"
+                    v-bind="ariaLabelAttrs(defaults.prevLabel)"
+                >
                     <slot name="prev">
                         <VCIcon
                             v-if="defaults.prevIcon"
@@ -318,6 +351,7 @@ export default defineComponent({
                         v-if="item.type === 'page'"
                         :value="item.value"
                         :class="pageItemClass(item.value === rekaPage)"
+                        v-bind="ariaLabelAttrs(pageAriaLabel(item.value))"
                     >
                         {{ item.value }}
                     </PaginationListItem>
@@ -336,7 +370,10 @@ export default defineComponent({
                 v-if="showEndControls"
                 :class="theme.item || undefined"
             >
-                <PaginationNext :class="theme.link || undefined">
+                <PaginationNext
+                    :class="theme.link || undefined"
+                    v-bind="ariaLabelAttrs(defaults.nextLabel)"
+                >
                     <slot name="next">
                         <VCIcon
                             v-if="defaults.nextIcon"
@@ -355,7 +392,10 @@ export default defineComponent({
                 v-if="showEndControls"
                 :class="theme.item || undefined"
             >
-                <PaginationLast :class="theme.link || undefined">
+                <PaginationLast
+                    :class="theme.link || undefined"
+                    v-bind="ariaLabelAttrs(defaults.lastLabel)"
+                >
                     <slot name="last">
                         <VCIcon
                             v-if="defaults.lastIcon"
