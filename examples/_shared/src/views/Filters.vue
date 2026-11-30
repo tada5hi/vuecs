@@ -11,7 +11,12 @@ import {
 } from '@vuecs/filters';
 import type { FilterStore } from '@vuecs/filters';
 import { createRouteFilterStore } from '@vuecs/filters/router';
-import { computed, getCurrentInstance, ref } from 'vue';
+import {
+    computed,
+    getCurrentInstance,
+    ref,
+    watch,
+} from 'vue';
 
 type User = {
     id: number;
@@ -28,6 +33,10 @@ const props = withDefaults(defineProps<{
 }>(), { placement: 'right' });
 
 const placement = ref<Placement>(props.placement);
+
+watch(() => props.placement, (next) => {
+    placement.value = next;
+});
 
 const ROWS: [string, string, boolean][] = [
     ['Alice Johnson', 'admin', true],
@@ -58,12 +67,25 @@ const routeStore = router ? createRouteFilterStore(router) : undefined;
 const keepInURL = ref(false);
 
 // One store for the page: reads and writes follow the checkbox.
+const FILTER_KEYS = ['q', 'in', 'active', 'role'];
+
+// Switching the store carries the filters over; unrelated query keys are left alone.
+watch(keepInURL, (enabled) => {
+    if (!routeStore) {
+        return;
+    }
+
+    const [from, to] = enabled ? [memoryStore, routeStore] : [routeStore, memoryStore];
+
+    to.set(Object.fromEntries(FILTER_KEYS.map((key) => [key, from.values.value[key] ?? ''])));
+});
+
 const store: FilterStore = {
     values: computed(() => (keepInURL.value && routeStore ? routeStore : memoryStore).values.value),
     set: (patch) => (keepInURL.value && routeStore ? routeStore : memoryStore).set(patch),
 };
 
-const filters = useFilterState(store, ['q', 'in', 'active', 'role']);
+const filters = useFilterState(store, FILTER_KEYS);
 
 const roleOptions = [
     { value: 'admin', label: 'Admin' },
@@ -111,8 +133,14 @@ const visible = computed(() => {
 <template>
     <div class="filters-view">
         <div class="filters-view__options">
-            <label v-if="routeStore" class="filters-view__url">
-                <input v-model="keepInURL" type="checkbox" />
+            <label
+                v-if="routeStore"
+                class="filters-view__url"
+            >
+                <input
+                    v-model="keepInURL"
+                    type="checkbox"
+                >
                 Keep in URL
             </label>
             <label class="filters-view__url">
@@ -128,7 +156,10 @@ const visible = computed(() => {
 
         <VCFilterLayout :placement="placement">
             <ul class="filters-view__list">
-                <li v-for="user in visible" :key="user.id">
+                <li
+                    v-for="user in visible"
+                    :key="user.id"
+                >
                     <strong>{{ user.name }}</strong>
                     <span>{{ user.email }}</span>
                     <small>{{ user.role }}, {{ user.active ? 'active' : 'inactive' }}</small>
@@ -139,7 +170,10 @@ const visible = computed(() => {
             </ul>
 
             <template #filters>
-                <VCFilterPanel :active="filters.active.value" @reset="filters.reset()">
+                <VCFilterPanel
+                    :active="filters.active.value"
+                    @reset="filters.reset()"
+                >
                     <VCFilterField label="Search">
                         <VCFilterSearch
                             :model-value="filters.values.value.q"

@@ -29,10 +29,21 @@ import { computed } from 'vue';
 
 const filters = useFilterState(createMemoryFilterStore(), ['q', 'in', 'active', 'role']);
 const users = [
-    { id: 1, name: 'Alice Johnson', email: 'alice@example.com' },
-    { id: 2, name: 'Bob Smith', email: 'bob@example.com' },
+    { id: 1, name: 'Alice Johnson', email: 'alice@example.com', role: 'admin', active: true },
+    { id: 2, name: 'Bob Smith', email: 'bob@example.com', role: 'viewer', active: false },
 ];
-const visibleUsers = computed(() => users.filter((user) => user.name.toLowerCase().includes(filters.values.value.q.toLowerCase())));
+const visibleUsers = computed(() => {
+    const { q, in: field, active, role } = filters.values.value;
+    const term = q.toLowerCase();
+
+    return users.filter((user) => {
+        const haystack = field === 'name' || field === 'email' ? user[field] : `${user.name} ${user.email}`;
+
+        return haystack.toLowerCase().includes(term) &&
+            (!active || user.active === (active === 'yes')) &&
+            (!role || user.role === role);
+    });
+});
 </script>
 
 <template>
@@ -162,7 +173,7 @@ With `drawer`, `v-model:open` controls the drawer (unbound, it manages itself), 
 | `active` | `boolean` | `false` | The reset button is disabled while `false`. |
 | `titleAs` | `string` | `'h2'` | Element the title renders as. |
 
-The panel emits `reset`. `<VCFilterField>` takes a required `label` and renders its default slot.
+The panel emits `reset`. `<VCFilterField>` takes a required `label` and renders its default slot. The slot receives `labelId`, the id of the label, so a control without a label of its own can name itself with `aria-labelledby`.
 
 ## Controls
 
