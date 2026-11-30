@@ -29,6 +29,12 @@ vuecs ships its components across separate packages — install only what you us
 | [Tag](/components/tag) | Removable, value-bound chip + `<VCTags>` list helper |
 | [VisuallyHidden](/components/visually-hidden) | Screen-reader-only content (Reka primitive) |
 
+## @vuecs/filters
+
+| Component | Notes |
+|-----------|-------|
+| [Filters](/components/filters) | Filter layout, panel, field, search, select and segmented choice, plus `useFilterState` over a memory or route-query store |
+
 ## @vuecs/forms
 
 | Component | Notes |
@@ -96,6 +102,7 @@ vuecs ships its components across separate packages — install only what you us
 | [Toast](/components/toast) | Transient notifications via shared `useToast()` queue; auto-dismiss, swipe-to-close, action button |
 | [DropdownMenu](/components/dropdown-menu) | Click-triggered action menu with arrow/typeahead navigation |
 | [ContextMenu](/components/context-menu) | Right-click menu (same shape as DropdownMenu, cursor-anchored) |
+| [Drawer](/components/drawer) | Side sheet docked to the right or left edge (`VCDrawer`), built on the dialog primitives |
 | [Presence](/components/presence) | Low-level exit-animation wrapper (`<VCPresence>`) for custom non-Reka panels |
 
 ## @vuecs/pagination

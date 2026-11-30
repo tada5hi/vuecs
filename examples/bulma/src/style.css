@@ -10,6 +10,7 @@
    dropdown padding / min-width / z-index, switch thumb position, etc.). */
 @import "@vuecs/button";
 @import "@vuecs/elements";
+@import "@vuecs/filters";
 @import "@vuecs/forms";
 @import "@vuecs/gravatar";
 @import "@vuecs/navigation";

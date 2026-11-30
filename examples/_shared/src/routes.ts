@@ -85,6 +85,12 @@ export const sharedRoutes: SharedRoute[] = [
         view: () => import('./views/EmptyState.vue').then((m) => m.default),
     },
     {
+        path: '/filters',
+        name: 'filters',
+        label: 'Filters',
+        view: () => import('./views/Filters.vue').then((m) => m.default),
+    },
+    {
         path: '/form-checkbox',
         name: 'form-checkbox',
         label: 'Form Checkbox',
