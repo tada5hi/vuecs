@@ -14,6 +14,9 @@
  *   (c) No theme package (`themes/*`) declares `vue` or an `@vuecs/*` package
  *       under `dependencies` (peer/dev only — themes are pure data).
  *   (d) `@vuecs/core` keeps `dependencies` empty (Vue is a peer dep).
+ *   (e) Nothing under `packages/filters/src` outside `src/router/` references
+ *       `vue-router`: it is an optional peer, reachable only through the
+ *       `@vuecs/filters/router` subpath.
  *
  * Source-level (not built-dist) checks on purpose: tsdown bundles each
  * package to a single file, which collapses the per-file purity signal.
@@ -96,6 +99,19 @@ const coreDeps = Object.keys(readJson('packages/core/package.json').dependencies
 
 if (coreDeps.length > 0) {
     report('d', `@vuecs/core declares runtime dependencies: ${coreDeps.join(', ')} (Vue must stay a peer dep)`);
+}
+
+// (e) filters/src outside src/router must not reference vue-router
+for (const file of walk('packages/filters/src', ['.ts', '.vue'])) {
+    if (file.includes('/src/router/')) {
+        continue;
+    }
+
+    readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+        if (/from\s+['"]vue-router['"]/.test(line)) {
+            report('e', `${file}:${i + 1} references vue-router outside src/router`);
+        }
+    });
 }
 
 if (violations.length > 0) {
