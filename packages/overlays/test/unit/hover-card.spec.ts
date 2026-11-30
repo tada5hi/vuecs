@@ -11,7 +11,7 @@ import {
     nextTick,
     ref,
 } from 'vue';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import vuecsOverlays, {
     VCHoverCard,
     VCHoverCardContent,
@@ -60,8 +60,8 @@ describe('<VCHoverCard>', () => {
         buildApp(open);
         await nextTick();
         open.value = true;
-        await nextTick();
-        await nextTick();
+        // Reka >= 2.12 loads overlay content through defineAsyncComponent.
+        await flushPromises();
         expect(document.body.querySelector('[data-testid="content"]')).not.toBeNull();
     });
 });
