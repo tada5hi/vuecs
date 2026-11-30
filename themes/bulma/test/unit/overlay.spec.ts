@@ -58,10 +58,22 @@ describe('overlay backdrop', () => {
     it('stacks portalled floating content above the z-41 panels', () => {
         // Reka's popper wrapper copies the content's z-index; with `auto`
         // a menu or popover opened inside a modal painted behind it.
-        const match = bridge.match(/\.vc-popover-content,\s*\.vc-hover-card-content,\s*\.vc-tooltip-content,\s*\.vc-dropdown-content,\s*\.vc-context-menu-content\s*\{([^}]*)\}/);
+        // Submenus portal on their own, so they need the level too.
+        const match = bridge.match(/((?:\.vc-[a-z-]+-content,\s*)*\.vc-[a-z-]+-content)\s*\{\s*z-index:\s*50;\s*\}/);
 
         expect(match).not.toBeNull();
-        expect(match![1]).toMatch(/z-index:\s*50/);
+
+        const selectors = match![1].split(/,\s*/);
+
+        expect(selectors.sort()).toEqual([
+            '.vc-context-menu-content',
+            '.vc-context-menu-sub-content',
+            '.vc-dropdown-content',
+            '.vc-dropdown-sub-content',
+            '.vc-hover-card-content',
+            '.vc-popover-content',
+            '.vc-tooltip-content',
+        ]);
     });
 
     it('gives a standalone `.modal-background` a colour, with Bulma\'s own variable first', () => {

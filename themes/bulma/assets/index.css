@@ -413,7 +413,9 @@
 .vc-hover-card-content,
 .vc-tooltip-content,
 .vc-dropdown-content,
-.vc-context-menu-content {
+.vc-dropdown-sub-content,
+.vc-context-menu-content,
+.vc-context-menu-sub-content {
     z-index: 50;
 }
 
