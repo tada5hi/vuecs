@@ -356,9 +356,10 @@
  * consumer override (e.g. on `:root`) still wins, and fall back to
  * Bulma's own value for it.
  *
- * Bulma's stacking (`--bulma-modal-z`) lives on `.modal` as well, so the
- * vuecs backdrops get it directly and the panels sit one above, like the
- * drawer below. That keeps both over a `.navbar` (z 30). The z-index is
+ * Bulma's stacking (`--bulma-modal-z: 40`) lives on `.modal` as well, so
+ * the vuecs backdrops get 40 and the panels 41, the same literals as the
+ * drawer below; reading the variable would let an override lift the
+ * backdrop over the fixed panel. That keeps both over a `.navbar` (z 30). The z-index is
  * scoped to the vuecs classes: on `.modal-background` itself it would
  * cover the panel inside a native `.modal`. The alert dialog shares the
  * modal's panel rules; without them it rendered in page flow, below the
@@ -376,7 +377,7 @@
 
 .vc-modal-overlay,
 .vc-alert-dialog-overlay {
-    z-index: var(--bulma-modal-z, 40);
+    z-index: 40;
 }
 
 .vc-modal-content,

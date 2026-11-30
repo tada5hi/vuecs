@@ -32,7 +32,9 @@ describe('overlay backdrop', () => {
         const match = bridge.match(/\.vc-modal-overlay,\s*\.vc-alert-dialog-overlay\s*\{([^}]*)\}/);
 
         expect(match).not.toBeNull();
-        expect(match![1]).toMatch(/z-index:\s*var\(--bulma-modal-z,\s*40\)/);
+        // A literal, like the drawer: reading `--bulma-modal-z` would let a
+        // consumer override lift the backdrop above the fixed z-41 panel.
+        expect(match![1]).toMatch(/z-index:\s*40;/);
         // Not on `.modal-background` itself: inside a native `.modal` that
         // would paint the backdrop over Bulma's own `.modal-content`.
         expect(modalBackgroundRule()).not.toMatch(/z-index/);
