@@ -116,6 +116,19 @@ An empty slot (a `v-if` that renders nothing) falls back to the built-in glyph r
 
 The group also enables roving focus (arrow keys to move between children) by default.
 
+## Select all (parent checkbox)
+
+Pass the group every value a "select all" box should control as `allValues`, and mark one child `parent`. The parent shows the combined state — checked when every value is selected, the indeterminate dash when only some are — and checks or unchecks them all. Disabled children keep their value; the parent submits no value of its own.
+
+```vue
+<VCFormCheckboxGroup v-model="selected" :all-values="['read', 'write', 'delete']">
+    <VCFormCheckbox parent label-content="All permissions" />
+    <VCFormCheckbox value="read" label-content="Read" />
+    <VCFormCheckbox value="write" label-content="Write" />
+    <VCFormCheckbox value="delete" label-content="Delete" />
+</VCFormCheckboxGroup>
+```
+
 ## Behavioral defaults
 
 | Key | Default | Description |
@@ -128,6 +141,7 @@ The group also enables roving focus (arrow keys to move between children) by def
 |------|------|---------|-------------|
 | `modelValue` | `boolean \| 'indeterminate' \| null` | `undefined` | Checked state. Pass `'indeterminate'` for tri-state. |
 | `value` | `unknown` | `'on'` | Value pushed onto the parent `<VCFormCheckboxGroup>`'s array v-model |
+| `parent` | `boolean` | `false` | Inside a `<VCFormCheckboxGroup>`: act as the "select all" box for the group's `allValues` — checked when all are selected, indeterminate when some are. Submits no value of its own. |
 | `disabled` | `boolean` | `false` | Disables interaction; reflected as `data-disabled` |
 | `required` | `boolean` | `false` | Native form-required attribute |
 | `name` | `string` | `undefined` | Form-submission name |
@@ -142,6 +156,7 @@ The group also enables roving focus (arrow keys to move between children) by def
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `modelValue` | `unknown[]` | `undefined` | Selected values |
+| `allValues` | `unknown[]` | `undefined` | Every value a `parent` checkbox in the group controls |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Layout + arrow-key direction |
 | `loop` | `boolean` | `true` | Wrap arrow-key focus from last to first child |
 | `rovingFocus` | `boolean` | `true` | Enable arrow-key roving focus across children |

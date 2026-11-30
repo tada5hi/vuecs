@@ -296,6 +296,8 @@ App-level configuration. Wrap once near the app root. Wraps `ToastProvider`.
 | `label` | `string` | `'Notification'` | Label announced by screen readers when a toast renders. |
 | `swipeDirection` | `'up' \| 'down' \| 'left' \| 'right'` | `'right'` | Direction the user swipes to dismiss. |
 | `swipeThreshold` | `number` | `50` | Pixels swiped before dismissal is registered. |
+| `disableHoverPause` | `boolean` | `false` | Keep toasts counting down while the pointer is over the viewport. Keyboard focus inside it still pauses them. |
+| `disableWindowBlurPause` | `boolean` | `false` | Keep toasts counting down while the window is not focused. |
 
 ### `<VCToaster>`
 

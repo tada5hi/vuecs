@@ -14,6 +14,7 @@ import {
     h,
     mergeProps,
 } from 'vue';
+import { TranslationsProvider } from '../../translations';
 
 export type FormPinThemeClasses = {
     root: string;
@@ -77,38 +78,40 @@ export default defineComponent({
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formPin', useFormInputThemeProps(props), formPinThemeDefaults);
 
-        return () => h(
-            PinInputRoot,
-            mergeProps(attrs, {
-                name: props.name,
-                id: props.id,
-                modelValue: props.modelValue,
-                type: props.type,
-                placeholder: props.placeholder,
-                mask: props.mask,
-                otp: props.otp,
-                disabled: props.disabled,
-                required: props.required,
-                'onUpdate:modelValue': (value: FormPinModelValue) => emit('update:modelValue', value),
-                onComplete: (value: FormPinModelValue) => emit('complete', value),
-                class: theme.value.root || undefined,
-            }),
-            {
-                default: () => {
-                    const cells = [];
+        return () => h(TranslationsProvider, null, {
+            default: () => h(
+                PinInputRoot,
+                mergeProps(attrs, {
+                    name: props.name,
+                    id: props.id,
+                    modelValue: props.modelValue,
+                    type: props.type,
+                    placeholder: props.placeholder,
+                    mask: props.mask,
+                    otp: props.otp,
+                    disabled: props.disabled,
+                    required: props.required,
+                    'onUpdate:modelValue': (value: FormPinModelValue) => emit('update:modelValue', value),
+                    onComplete: (value: FormPinModelValue) => emit('complete', value),
+                    class: theme.value.root || undefined,
+                }),
+                {
+                    default: () => {
+                        const cells = [];
 
-                    for (let i = 0; i < props.length; i += 1) {
-                        cells.push(h(PinInputInput, {
-                            key: i,
-                            index: i,
-                            class: theme.value.input || undefined,
-                        }));
-                    }
+                        for (let i = 0; i < props.length; i += 1) {
+                            cells.push(h(PinInputInput, {
+                                key: i,
+                                index: i,
+                                class: theme.value.input || undefined,
+                            }));
+                        }
 
-                    return cells;
+                        return cells;
+                    },
                 },
-            },
-        );
+            ),
+        });
     },
 });
 </script>

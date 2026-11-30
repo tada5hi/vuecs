@@ -11,6 +11,8 @@ const dropdownMenuProps = {
     defaultOpen: { type: Boolean, default: false },
     /** Modal mode — locks focus inside the menu and blocks outside interaction. */
     modal: { type: Boolean, default: true },
+    /** Unmount the content while closed. Set `false` to keep it mounted (hidden) so its state survives closing. */
+    unmountOnHide: { type: Boolean, default: true },
     /** Reading direction for the menu content. Falls through to `<VCConfigProvider>` / browser default when undefined. */
     dir: { type: String as PropType<'ltr' | 'rtl' | undefined>, default: undefined },
 };

@@ -100,6 +100,7 @@ const steps = [
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction. |
 | `dir` | `'ltr' \| 'rtl'` | from `ConfigManager` | Reading direction. |
 | `linear` | `boolean` | `true` | Block navigation past the next incomplete step. |
+| `announce` | `((step, total) => string) \| false` | `undefined` | Live-region text on step change, from the active step's 1-based position and the step count. `false` removes the live region; unset uses the default text (translatable via [`Config['translations']`](/components/locale#translating-built-in-labels)). |
 | `themeClass` | `Partial<StepperThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 

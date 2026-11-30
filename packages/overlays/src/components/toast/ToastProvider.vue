@@ -3,6 +3,7 @@ import { defineComponent, h } from 'vue';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import { ToastProvider } from 'reka-ui';
 import { useForwardProps } from '@vuecs/core';
+import { TranslationsProvider } from '../../translations';
 
 const toastProviderProps = {
     /** Default auto-dismiss timeout (ms). Reka default: `5000`. Per-toast `duration` overrides. */
@@ -13,6 +14,10 @@ const toastProviderProps = {
     swipeDirection: { type: String as PropType<'up' | 'down' | 'left' | 'right'>, default: 'right' },
     /** Pixels swiped before a dismissal is registered. Reka default: `50`. */
     swipeThreshold: { type: Number, default: 50 },
+    /** Keep toasts counting down while the pointer is over the viewport. Keyboard focus inside it still pauses them. */
+    disableHoverPause: { type: Boolean, default: false },
+    /** Keep toasts counting down while the window is not focused. */
+    disableWindowBlurPause: { type: Boolean, default: false },
 };
 
 export type ToastProviderProps = ExtractPublicPropTypes<typeof toastProviderProps>;
@@ -34,11 +39,13 @@ export default defineComponent({
         // exposes no events, and `useEmitAsProps` warns about empty `emits`.
         const forwarded = useForwardProps(props);
 
-        return () => h(
-            ToastProvider,
-            forwarded.value,
-            { default: () => slots.default?.() },
-        );
+        return () => h(TranslationsProvider, null, {
+            default: () => h(
+                ToastProvider,
+                forwarded.value,
+                { default: () => slots.default?.() },
+            ),
+        });
     },
 });
 </script>

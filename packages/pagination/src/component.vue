@@ -93,6 +93,11 @@ const paginationProps = {
      * `null` keeps Reka's English `Page N`.
      */
     pageLabel: { type: Function as PropType<(page: number) => string>, default: undefined },
+    /**
+     * Accessible name of the root when it renders as `<nav>`. `undefined` falls through to the
+     * DefaultsManager; `''` keeps Reka's English `pagination`. An `aria-label` attr still wins.
+     */
+    label: { type: String, default: undefined },
 };
 
 export type PaginationProps = ExtractPublicPropTypes<typeof paginationProps>;
@@ -107,6 +112,7 @@ const behavioralDefaults: PaginationDefaults = {
     nextLabel: 'Next',
     lastLabel: 'Last',
     pageLabel: (page: number) => `Page ${page}`,
+    label: 'Pagination',
 };
 
 export const paginationThemeDefaults: ComponentThemeDefinition<PaginationThemeClasses> = {
@@ -229,7 +235,13 @@ export default defineComponent({
             emit('load', meta);
         };
 
+        // Mirrors Reka's own condition: it only names the root when it renders as `<nav>`.
+        const rootAriaLabelAttrs = computed(() => (
+            renderAs.value === 'nav' ? ariaLabelAttrs(defaults.value.label) : {}
+        ));
+
         return {
+            rootAriaLabelAttrs,
             theme,
             defaults,
             currentPage,
@@ -250,6 +262,7 @@ export default defineComponent({
 
 <template>
     <PaginationRoot
+        v-bind="rootAriaLabelAttrs"
         :as="renderAs"
         :total="total"
         :items-per-page="effectiveLimit"

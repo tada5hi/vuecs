@@ -25,8 +25,28 @@ cross-cutting keys:
 export interface Config {
     dir?: Direction;       // 'ltr' | 'rtl'
     locale?: string;       // BCP-47 — read via useLocale(); source-agnostic (MaybeRef)
+    translations?: Translations; // augmentable; reka-wrapping packages extend it with Partial<reka-ui Translations>
 }
 ```
+
+`translations` reaches reka-ui through `defineTranslationsProvider()`
+(core, reka-free: the provider component and its inject function are
+passed in). Each reka-wrapping package defines one internal
+`TranslationsProvider` (`src/translations.ts`) and renders it around the
+Reka root of every component whose parts render built-in text
+(form-number / pin / slider / date-range, stepper, toast
+provider). Contract: until the instance first sees a translations value (even
+`{}`) it renders its slot unchanged (a single child stays `$el`); from
+then on it always renders reka-ui's `ConfigProvider` (sticky — flipping
+the root vnode type would remount the Reka subtree), passing through the outer Reka context's `dir`,
+`locale`, `scrollBody`, `nonce`, `teleportTo`, `useId` — a nested Reka
+`ConfigProvider` otherwise resets them to its own defaults. A wrapped
+component that relied on implicit attr fallthrough must switch to
+`inheritAttrs: false` and bind attrs on its real root. The `Translations`
+augmentation lives in each package's `src/translations.ts` and must stay
+side-effect imported from `index.ts` (`import './translations'`), or it
+drops out of the emitted `index.d.ts` and consumers lose the typed keys
+(guarded by `packages/forms/test/types/translations.test-d.ts`).
 
 `locale` is consumed today by `useLocale()` (core) and locale-aware
 components (`@vuecs/timeago`). See [Locale](locale.md).

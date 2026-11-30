@@ -13,6 +13,7 @@ import '../assets/form-select-search.css';
 import '../assets/form-slider.css';
 import '../assets/form-switch.css';
 import '../assets/form-tags.css';
+import './translations';
 import './vue';
 
 import {

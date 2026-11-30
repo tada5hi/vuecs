@@ -132,6 +132,8 @@ const formCheckboxProps = {
     },
     /** Form-submission value when the checkbox is checked. */
     value: { type: [String, Number, Boolean, Object] as PropType<unknown>, default: 'on' },
+    /** Inside a `<VCFormCheckboxGroup>`: act as the "select all" box for the group's `allValues`. A parent submits no value of its own. */
+    parent: { type: Boolean, default: false },
     /** When `true`, prevents the user from interacting with the checkbox. */
     disabled: { type: Boolean, default: false },
     /** Marks the underlying form field as required. */
@@ -183,6 +185,7 @@ export default defineComponent({
                 mergeProps(attrs, {
                     id,
                     value: props.value,
+                    parent: props.parent,
                     name: props.name,
                     modelValue: props.modelValue,
                     disabled: props.disabled,

@@ -16,12 +16,14 @@ import {
     computed,
     defineComponent,
     h,
+    mergeProps,
     onMounted,
     ref,
 } from 'vue';
 import { DATE_RANGE_PRESET_LABELS, createDateRangePresets, resolveDateRangePreset } from '../../utils/date-range';
 import type { DateRangePreset, DateRangeValue } from '../../utils/date-range';
 import FormInput from '../form-input/FormInput.vue';
+import { TranslationsProvider } from '../../translations';
 
 export type FormDateRangeThemeClasses = {
     root: string;
@@ -116,9 +118,11 @@ type DateRangeField = keyof DateRangeValue;
 
 export default defineComponent({
     name: 'VCFormDateRange',
+    // Attrs are bound on the root <div> explicitly: the outer TranslationsProvider is not a DOM root.
+    inheritAttrs: false,
     props: formDateRangeProps,
     emits: ['update:modelValue'],
-    setup(props, { emit }) {
+    setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formDateRange', props, formDateRangeThemeDefaults);
         const defaults = useComponentDefaults('formDateRange', props, behavioralDefaults);
 
@@ -208,7 +212,7 @@ export default defineComponent({
             ]);
         };
 
-        return () => {
+        const render = () => {
             const resolved = theme.value;
             const labels = defaults.value;
             const { from, to } = readModel();
@@ -248,8 +252,10 @@ export default defineComponent({
                 })));
             }
 
-            return h('div', { class: resolved.root || undefined }, children);
+            return h('div', mergeProps(attrs, { class: resolved.root || undefined }), children);
         };
+
+        return () => h(TranslationsProvider, null, { default: render });
     },
 });
 </script>

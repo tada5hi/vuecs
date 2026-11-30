@@ -11,7 +11,10 @@ import {
     nextTick,
     ref,
 } from 'vue';
-import { mount } from '@vue/test-utils';
+import type { App } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { installConfigManager } from '@vuecs/core';
+import type { Translations } from '@vuecs/core';
 import vuecsNav, {
     VCStepper,
     VCStepperIndicator,
@@ -88,5 +91,53 @@ describe('<VCStepper>', () => {
         await wrapper.find('[data-testid="trigger-3"]').trigger('mousedown', { button: 0 });
         await nextTick();
         expect(value.value).toBe(3);
+    });
+});
+
+describe('<VCStepper> announcement', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    function mountStepper(props: Record<string, unknown>, translations?: Translations) {
+        return mount(defineComponent({
+            setup() {
+                return () => h(VCStepper, { modelValue: 2, ...props }, { default: () => [1, 2, 3].map((step) => h(VCStepperItem, { key: step, step }, { default: () => h(VCStepperTrigger, null, () => h(VCStepperTitle, null, () => `Step ${step}`)) })) });
+            },
+        }), {
+            global: {
+                plugins: [
+                    [vuecsNav, {}],
+                    { install: (app: App) => installConfigManager(app, { config: { translations } }) },
+                ],
+            },
+            attachTo: document.body,
+        });
+    }
+
+    async function liveRegionText(wrapper: ReturnType<typeof mountStepper>) {
+        await flushPromises();
+        await nextTick();
+
+        return wrapper.find('[aria-live="polite"]').text();
+    }
+
+    it('uses a custom announce function', async () => {
+        const wrapper = mountStepper({ announce: (step: number, total: number) => `${step}/${total}` });
+
+        expect(await liveRegionText(wrapper)).toBe('2/3');
+    });
+
+    it('drops the live region when announce is false', async () => {
+        const wrapper = mountStepper({ announce: false });
+
+        await flushPromises();
+        expect(wrapper.find('[aria-live="polite"]').exists()).toBe(false);
+    });
+
+    it('takes the default announcement from Config translations', async () => {
+        const wrapper = mountStepper({}, { stepperAnnouncement: 'Schritt {step} von {total}' });
+
+        expect(await liveRegionText(wrapper)).toBe('Schritt 2 von 3');
     });
 });

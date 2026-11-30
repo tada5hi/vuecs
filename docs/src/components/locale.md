@@ -163,9 +163,11 @@ The module bridges the resolved locale into `Config['locale']` and emits
 
 ## Using with an i18n library (ilingo / vue-i18n)
 
-vuecs doesn't translate strings — it only resolves the active **locale
-value**. Your i18n library owns the translations. They compose through the
-shared `Config['locale']`.
+vuecs ships no translations — it resolves the active **locale value**.
+Your i18n library owns the translations. They compose through the shared
+`Config['locale']`, and through `Config['translations']` for the few
+labels reka-ui renders on its own (see
+[Translating built-in labels](#translating-built-in-labels)).
 
 **If your i18n library owns the locale** (the common case — e.g.
 [`@ilingo/vue`](https://github.com/tada5hi/ilingo) exposes a reactive
@@ -206,6 +208,53 @@ your translations cover, so `resolved` never names a language the i18n
 library can't render. With it set, `@ilingo/vuecs`'s `syncLocale(app)`
 needs no custom `match` — the value it receives is already one of your
 supported locales.
+
+## Translating built-in labels
+
+Some components render text that no prop or slot sets: the
+`Increase` / `Decrease` labels of `<VCFormNumber>`, the pin-input and
+slider labels, the stepper's live announcement (`Step 2 of 3`), the
+toast region label and the date-field segment names. That text comes
+from reka-ui. Translate it with the `translations` config key, keyed by
+reka-ui's message keys. A `{name}` placeholder is replaced by that
+value; a function receives the values:
+
+```ts
+app.use(vuecs, {
+    config: {
+        translations: {
+            numberFieldIncrement: 'Erhöhen',
+            numberFieldDecrement: 'Verringern',
+            stepperAnnouncement: 'Schritt {step} von {total}',
+            toastViewportLabel: ({ hotkey }) => `Benachrichtigungen (${hotkey})`,
+        },
+    },
+});
+```
+
+Keys you leave out keep the built-in English text (the full list is
+reka-ui's `defaultTranslations` export). Text vuecs owns is localized
+through [behavioral defaults](/guide/behavioral-defaults) instead —
+`<VCPagination>`'s labels, for example, so the `pagination*` keys are
+not read. `translations` accepts a
+`MaybeRef` like every config key, so pass a computed that your i18n
+library (ilingo, vue-i18n) recomputes on a locale change — the same
+locale `@ilingo/vuecs`'s `syncLocale(app)` keeps in step with vuecs — or
+scope it to a subtree with
+`<VCConfigProvider :config="{ translations }">`. A label set on the
+component itself (an `aria-label`, `<VCStepper :announce>`) still wins.
+
+Keys and message values are typed from reka-ui, so a misspelled key or
+a function with the wrong parameters fails to compile.
+
+While no translations are set, components render exactly as before. Once
+some are, each affected component renders reka-ui's `ConfigProvider`
+around its parts and passes through the `dir`, `locale` and `nonce` of
+any `ConfigProvider` you rendered above it. A component keeps that
+provider once it has one, so swapping or clearing translations later
+never remounts it. If your translations arrive after the first render,
+set `translations` to `{}` up front: otherwise the components mounted
+before they arrive remount once.
 
 ## Options
 

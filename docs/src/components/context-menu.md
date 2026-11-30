@@ -132,6 +132,7 @@ Root component. Wraps `ContextMenuRoot`.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `modal` | `boolean` | `true` | Block interaction with content outside while open. |
+| `unmountOnHide` | `boolean` | `true` | Unmount the content while closed. `false` keeps it mounted (hidden), so its state survives closing. |
 | `pressOpenDelay` | `number` | `700` | Delay (ms) from press-down until the menu opens (touch / press-and-hold). |
 | `dir` | `'ltr' \| 'rtl' \| undefined` | `undefined` | Reading direction. Falls back to the inherited `useConfig('dir')` value. |
 
@@ -164,6 +165,7 @@ Floating menu panel anchored to the cursor. Bundles `ContextMenuPortal` + `Conte
 | `inline` | `boolean` | `false` | Skip the portal. |
 | `loop` | `boolean` | `true` | Wrap arrow-key focus from last item back to first. |
 | `avoidCollisions` | `boolean` | `true` | Flip / shift to stay inside the viewport. |
+| `fallbackAxisSideDirection` | `'none' \| 'start' \| 'end'` | `'none'` | When neither the preferred side nor its opposite fits, also try the perpendicular sides (`start` / `end` picks which first). Needs `avoidCollisions`. |
 | `themeClass` | `Partial<ContextMenuThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 

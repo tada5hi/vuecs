@@ -19,6 +19,7 @@ import {
     h,
     mergeProps,
 } from 'vue';
+import { TranslationsProvider } from '../../translations';
 
 export type FormNumberThemeClasses = {
     root: string;
@@ -54,6 +55,8 @@ const formNumberProps = {
     step: { type: Number, default: 1 },
     /** When `true`, snap typed values to the nearest step. */
     stepSnapping: { type: Boolean, default: true },
+    /** When `true`, committing unparsable text (a lone `-` or `.`) keeps the current value instead of clearing it. Empty input still clears. */
+    keepValueOnUnparsableInput: { type: Boolean, default: false },
     /** Vuecs convention: do NOT focus the input on programmatic value change (Reka defaults to `true`; this avoids surprising focus jumps). */
     focusOnChange: { type: Boolean, default: false },
     /** `Intl.NumberFormat` options for display + parsing. */
@@ -86,42 +89,45 @@ export default defineComponent({
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formNumber', useFormInputThemeProps(props), formNumberThemeDefaults);
 
-        return () => h(
-            NumberFieldRoot,
-            mergeProps(attrs, {
-                focusOnChange: props.focusOnChange,
-                name: props.name,
-                id: props.id,
-                modelValue: props.modelValue,
-                min: props.min,
-                max: props.max,
-                step: props.step,
-                stepSnapping: props.stepSnapping,
-                formatOptions: props.formatOptions,
-                locale: props.locale,
-                disabled: props.disabled,
-                required: props.required,
-                'onUpdate:modelValue': (value: number) => emit('update:modelValue', value),
-                class: theme.value.root || undefined,
-            }),
-            {
-                default: () => {
-                    const children = [];
+        return () => h(TranslationsProvider, null, {
+            default: () => h(
+                NumberFieldRoot,
+                mergeProps(attrs, {
+                    focusOnChange: props.focusOnChange,
+                    name: props.name,
+                    id: props.id,
+                    modelValue: props.modelValue,
+                    min: props.min,
+                    max: props.max,
+                    step: props.step,
+                    stepSnapping: props.stepSnapping,
+                    keepValueOnUnparsableInput: props.keepValueOnUnparsableInput,
+                    formatOptions: props.formatOptions,
+                    locale: props.locale,
+                    disabled: props.disabled,
+                    required: props.required,
+                    'onUpdate:modelValue': (value: number) => emit('update:modelValue', value),
+                    class: theme.value.root || undefined,
+                }),
+                {
+                    default: () => {
+                        const children = [];
 
-                    if (props.steppers) {
-                        children.push(h(NumberFieldDecrement, { class: theme.value.decrement || undefined }, { default: () => '−' }));
-                    }
+                        if (props.steppers) {
+                            children.push(h(NumberFieldDecrement, { class: theme.value.decrement || undefined }, { default: () => '−' }));
+                        }
 
-                    children.push(h(NumberFieldInput, { class: theme.value.input || undefined }));
+                        children.push(h(NumberFieldInput, { class: theme.value.input || undefined }));
 
-                    if (props.steppers) {
-                        children.push(h(NumberFieldIncrement, { class: theme.value.increment || undefined }, { default: () => '+' }));
-                    }
+                        if (props.steppers) {
+                            children.push(h(NumberFieldIncrement, { class: theme.value.increment || undefined }, { default: () => '+' }));
+                        }
 
-                    return children;
+                        return children;
+                    },
                 },
-            },
-        );
+            ),
+        });
     },
 });
 </script>

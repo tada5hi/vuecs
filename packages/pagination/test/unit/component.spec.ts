@@ -22,6 +22,65 @@ const findPageButton = (wrapper: ReturnType<typeof mount>, page: number) => wrap
     .find((b) => b.text().trim() === String(page));
 
 describe('VCPagination', () => {
+    it('should name a <nav> root from the label default, and let an aria-label attr win', () => {
+        const named = mount(VCPagination, {
+            props: {
+                total: 50,
+                limit: 10,
+                as: 'nav',
+            },
+            global: { plugins: [themePlugin] },
+        });
+
+        expect(named.find('nav').attributes('aria-label')).toBe('Pagination');
+
+        const localized = mount(VCPagination, {
+            props: {
+                total: 50,
+                limit: 10,
+                as: 'nav',
+                label: 'Seitennavigation',
+            },
+            global: { plugins: [themePlugin] },
+        });
+
+        expect(localized.find('nav').attributes('aria-label')).toBe('Seitennavigation');
+
+        const overridden = mount(VCPagination, {
+            props: {
+                total: 50,
+                limit: 10,
+                as: 'nav',
+                label: 'Seitennavigation',
+            },
+            attrs: { 'aria-label': 'Results pages' },
+            global: { plugins: [themePlugin] },
+        });
+
+        expect(overridden.find('nav').attributes('aria-label')).toBe('Results pages');
+    });
+
+    it('should not label a non-nav root', () => {
+        const wrapper = mount(VCPagination, {
+            props: { total: 50, limit: 10 },
+            global: { plugins: [themePlugin] },
+        });
+
+        expect(wrapper.find('ul').attributes('aria-label')).toBeUndefined();
+    });
+
+    it('should bind fallthrough attrs on the pagination root', () => {
+        const wrapper = mount(VCPagination, {
+            props: { total: 50, limit: 10 },
+            attrs: { 'data-testid': 'pager', class: 'extra' },
+            global: { plugins: [themePlugin] },
+        });
+        const root = wrapper.find('[data-testid="pager"]');
+
+        expect(root.exists()).toBe(true);
+        expect(root.classes()).toEqual(expect.arrayContaining(['vc-pagination', 'extra']));
+    });
+
     it('should render with default theme class', () => {
         const wrapper = mount(VCPagination, {
             props: { total: 50, limit: 10 },
