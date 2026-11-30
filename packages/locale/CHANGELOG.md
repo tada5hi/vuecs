@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.0](https://github.com/tada5hi/vuecs/compare/locale-v1.1.3...locale-v1.2.0) (2026-11-30)
+
+
+### Features
+
+* locale supported list, pagination aria-labels and tailwind theme fixes ([#1798](https://github.com/tada5hi/vuecs/issues/1798)) ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c)), closes [#1792](https://github.com/tada5hi/vuecs/issues/1792) [#1795](https://github.com/tada5hi/vuecs/issues/1795) [#1797](https://github.com/tada5hi/vuecs/issues/1797) [#1794](https://github.com/tada5hi/vuecs/issues/1794) [#1793](https://github.com/tada5hi/vuecs/issues/1793)
+* **locale:** restrict auto-detected locales to a supported list ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c))
+* **pagination:** localizable aria-labels for edge and page buttons ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c))
+* **theme-tailwind:** style the date-range layout without forms/style.css ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c))
+
+
+### Bug Fixes
+
+* **theme-tailwind:** add cursor and disabled cue to segmented radio ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c))
+* **theme-tailwind:** center the narrowed empty-state description ([c753886](https://github.com/tada5hi/vuecs/commit/c753886e51fdfcb56bbb2673f0bf6b4985d5490c))
+
 ## [1.1.3](https://github.com/tada5hi/vuecs/compare/locale-v1.1.2...locale-v1.1.3) (2026-10-27)
 
 
