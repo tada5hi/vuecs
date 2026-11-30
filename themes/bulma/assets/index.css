@@ -348,18 +348,47 @@
  * wrapper to provide Bulma's flex-centered layout. Re-implement the
  * fixed-position centering on the structural `vc-modal-content` class
  * directly, and pin the overlay full-screen.
+ *
+ * The backdrop colour has the same cause: Bulma declares
+ * `--bulma-modal-background-background-color` on `.modal`, so a bare
+ * `.modal-background` resolved it to nothing and rendered transparent
+ * (#1803). Read the variable first, so a real `.modal` wrapper or a
+ * consumer override (e.g. on `:root`) still wins, and fall back to
+ * Bulma's own value for it.
+ *
+ * Bulma's stacking (`--bulma-modal-z`) lives on `.modal` as well, so the
+ * vuecs backdrops get it directly and the panels sit one above, like the
+ * drawer below. That keeps both over a `.navbar` (z 30). The z-index is
+ * scoped to the vuecs classes: on `.modal-background` itself it would
+ * cover the panel inside a native `.modal`. The alert dialog shares the
+ * modal's panel rules; without them it rendered in page flow, below the
+ * fold and behind the backdrop.
  * ──────────────────────────────────────────────────────────────────────── */
 
 .modal-background {
     position: fixed;
     inset: 0;
+    background-color: var(
+        --bulma-modal-background-background-color,
+        hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-scheme-invert-l), 0.86)
+    );
 }
 
-.vc-modal-content {
+.vc-modal-overlay,
+.vc-alert-dialog-overlay {
+    z-index: var(--bulma-modal-z, 40);
+}
+
+.vc-modal-content,
+.vc-alert-dialog-content {
+    z-index: 41;
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    /* The individual `translate` property, not `transform`: it composes
+       with the `vc-overlay-anim` keyframe's `transform`, which would
+       otherwise replace the centring while the panel animates in. */
+    translate: -50% -50%;
     margin: 0;
     /* Bulma's `.modal-content` ships no border-radius (it's intended
        to be used with `.modal-card`'s rounded chrome instead). Add
@@ -368,10 +397,24 @@
     border-radius: var(--vc-radius-lg);
 }
 
-.vc-modal-content.vc-modal-xs { max-width: 260px;  width: calc(100% - 1rem); }
-.vc-modal-content.modal-sm { max-width: 300px;  width: calc(100% - 1rem); }
-.vc-modal-content.modal-lg { max-width: 800px;  width: calc(100% - 1rem); }
+.vc-modal-content.vc-modal-xs,
+.vc-alert-dialog-content.vc-modal-xs { max-width: 260px;  width: calc(100% - 1rem); }
+.vc-modal-content.modal-sm,
+.vc-alert-dialog-content.modal-sm { max-width: 300px;  width: calc(100% - 1rem); }
+.vc-modal-content.modal-lg,
+.vc-alert-dialog-content.modal-lg { max-width: 800px;  width: calc(100% - 1rem); }
 .vc-modal-content.modal-xl { max-width: 1140px; width: calc(100% - 1rem); }
+
+/* Portalled floating content (popover, hover card, tooltip, menus) must
+   stack above the z-41 panels above, or one opened inside a modal paints
+   behind it. Reka's popper wrapper copies the content's z-index. */
+.vc-popover-content,
+.vc-hover-card-content,
+.vc-tooltip-content,
+.vc-dropdown-content,
+.vc-context-menu-content {
+    z-index: 50;
+}
 
 /* Tooltip same border-radius reasoning — Bulma's `[data-tooltip]` is a
    CSS pseudo-element on a data attribute, not a class-based panel, so
