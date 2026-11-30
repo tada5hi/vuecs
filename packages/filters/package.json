@@ -7,15 +7,22 @@
         "./package.json": "./package.json",
         ".": {
             "types": "./dist/index.d.ts",
+            "style": "./dist/style.css",
             "import": "./dist/index.mjs"
         },
+        "./style.css": "./dist/style.css",
+        "./dist/style.css": "./dist/style.css",
         "./router": {
             "types": "./dist/router/index.d.ts",
             "import": "./dist/router.mjs"
         }
     },
+    "style": "./dist/style.css",
     "files": [
         "dist"
+    ],
+    "sideEffects": [
+        "./dist/*.css"
     ],
     "keywords": [
         "vue",
