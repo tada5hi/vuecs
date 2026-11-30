@@ -634,6 +634,7 @@ export default function tailwindTheme(): Theme {
                         right: { root: 'text-right' },
                     },
                     stickyColumn: { true: { root: 'sticky left-0 bg-bg-muted z-[2]' } },
+                    sortable: { true: { root: 'cursor-pointer select-none' } },
                     sorted: {
                         asc: { root: 'text-fg' },
                         desc: { root: 'text-fg' },
