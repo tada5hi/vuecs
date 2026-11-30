@@ -10,7 +10,7 @@ A value that is not a non-empty string (an array, `''`) is not read from the que
 
 ## Echo-safe search
 
-`VCFilterSearch` debounces the typed term and tracks the terms it emitted whose echo has not come back. A consumer that navigates per term can echo `alice` after the visitor typed `alice b`; an echo of an emitted term never overwrites the draft, and any other value (reset, back navigation, a link) replaces it. A clear while an earlier term is in flight is compared with the newest term in flight, not the committed value, so it still sends. Do not simplify this to `watch(modelValue) => text = value`: it drops characters while typing.
+`VCFilterSearch` debounces the typed term and tracks the terms it emitted whose echo has not come back. A consumer that navigates per term can echo `alice` after the visitor typed `alice b`; an echo of an emitted term never overwrites the draft, and any other value (reset, back navigation, a link) replaces it. A clear while an earlier term is in flight is compared with the newest term in flight, not the committed value, so it still sends. Do not simplify this to `watch(modelValue) => text = value`: it drops characters while typing. Known edge: a reset during the debounce window, while the value is already `''`, does not clear the draft (no value change reaches the watcher).
 
 ## The any sentinel
 
@@ -18,7 +18,7 @@ A value that is not a non-empty string (an array, `''`) is not read from the que
 
 ## vue-router boundary
 
-`vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath, and lint rule (e) in `scripts/check-import-boundaries.mjs` fails any other file under `packages/filters/src` that does. The main entry imports types and `vue` only, so an app without a router never resolves `vue-router`.
+`vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath, and lint rule (e) in `scripts/check-import-boundaries.mjs` fails any other file under `packages/filters/src` that does. The main entry never references `vue-router`, so an app without a router never resolves it.
 
 ## Drawer placement
 

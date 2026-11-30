@@ -45,7 +45,7 @@ The `#trigger` slot is wrapped in a Reka trigger, so the element you render ther
 | `open` | `boolean` | — | Controlled open state. Use `v-model:open`. |
 | `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled. |
 | `side` | `'right' \| 'left'` | `'right'` | Edge the drawer docks to. Exposed as `data-side` on the panel. |
-| `title` | `string` | — | Heading. Replaced by the `#title` slot. |
+| `title` | `string` | — | Heading and the dialog's accessible name; expected unless the `#title` slot is given. Replaced by the `#title` slot. |
 | `description` | `string` | — | Text under the heading. Replaced by the `#description` slot. |
 | `closeLabel` | `string` | `'Close'` | Accessible label of the close button (behavioral default `drawer.closeLabel`). |
 | `modal` | `boolean` | `true` | Disable interaction with outside elements while open. |
@@ -79,4 +79,4 @@ The `#trigger` slot is wrapped in a Reka trigger, so the element you render ther
 |---|---|
 | `closeLabel` | `'Close'` |
 
-[`<VCFilterLayout placement="drawer">`](/components/filters#placement) renders its filters in a drawer.
+[`<VCFilterLayout placement="drawer">`](/components/filters#layout) renders its filters in a drawer.

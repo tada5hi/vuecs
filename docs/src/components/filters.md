@@ -25,8 +25,14 @@ import {
     createMemoryFilterStore,
     useFilterState,
 } from '@vuecs/filters';
+import { computed } from 'vue';
 
 const filters = useFilterState(createMemoryFilterStore(), ['q', 'in', 'active', 'role']);
+const users = [
+    { id: 1, name: 'Alice Johnson', email: 'alice@example.com' },
+    { id: 2, name: 'Bob Smith', email: 'bob@example.com' },
+];
+const visibleUsers = computed(() => users.filter((user) => user.name.toLowerCase().includes(filters.values.value.q.toLowerCase())));
 </script>
 
 <template>
@@ -125,10 +131,10 @@ Writes to a route store made in one tick become one `router.replace`, and a writ
 |---|---|
 | `right` (default) | Panel beside the content, on the right. |
 | `left` | Panel beside the content, on the left. |
-| `drawer` | Filters in a [`VCDrawer`](/components/drawer) behind a toggle button; no panel beside the content. |
+| `drawer` | Filters in a [`VCDrawer`](/components/drawer) behind a toggle button, at every width; no panel beside the content. |
 | `none` | No filters rendered. |
 
-With `drawer`, `v-model:open` controls the drawer (unbound, it manages itself), `drawerSide` picks the edge (`right` or `left`) and `toggleLabel` names the toggle button. The `toggle` slot replaces the button label and receives `{ open, active }`.
+With `drawer`, `v-model:open` controls the drawer (unbound, it manages itself), `drawerSide` picks the edge (`right` or `left`) and `toggleLabel` names the toggle button. The `toggle` slot replaces the button label and receives `{ open }`. The drawer's position and sizing come from the theme.
 
 ### Layout props and slots
 
@@ -143,7 +149,7 @@ With `drawer`, `v-model:open` controls the drawer (unbound, it manages itself), 
 |---|---|---|
 | `default` | — | The content beside the filters. |
 | `filters` | — | The panel for `right` / `left`, the drawer body for `drawer`. |
-| `toggle` | `{ open, active }` | Replaces the toggle button label. |
+| `toggle` | `{ open }` | Replaces the toggle button label. |
 
 ## Panel and field
 
@@ -176,11 +182,11 @@ A select with an "any" option. The select refuses an option valued `''`, so "any
 
 ### `<VCFilterChoice>`
 
-A segmented control with an "any" segment first. Props: `modelValue`, `options`, `label` and `anyLabel` as on the select.
+A segmented control with an "any" segment first. Props: `modelValue`, `options`, `label` and `anyLabel` as on the select, plus `themeVariant`, which is forwarded to the radio group (`{ size: 'sm' }` sizes the segments).
 
 ### `<VCFilterSearch>`
 
-A search input with an optional "search in" field select.
+A search input with an optional "search in" field select. Use it for a term the store carries (it debounces and survives a route round trip); `VCTableCard`'s built-in search filters only the table it belongs to.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -189,6 +195,7 @@ A search input with an optional "search in" field select.
 | `fields` | `FormOption[]` | `[]` | Fields offered by the select; none hides it. |
 | `defaultFieldLabel` | `string` | `'All fields'` | Label of the default option. |
 | `placeholder` | `string` | `'Search'` | Placeholder and accessible name. |
+| `searchInLabel` | `string` | `'Search in'` | Accessible name of the field select. |
 | `debounce` | `number` | `300` | Milliseconds a typed term settles before it is emitted. |
 
 The input keeps the visitor's draft: when the consumer navigates on every term, the echo of a term the input already emitted never overwrites what was typed since. Any other value (a reset, a back navigation) replaces the draft.
