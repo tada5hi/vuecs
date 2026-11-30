@@ -67,11 +67,12 @@ export type DataMutationOptions = {
 export type DataBufferedMutationOptions = Omit<DataMutationOptions, 'immediate'>;
 
 /**
- * Where `create()` inserts a row: `'start'`, `'end'`, or an index (clamped
- * to the held rows).
+ * Where `create()` inserts a row: `'start'`, `'end'`, an index (clamped to
+ * the held rows), or `null` — the row belongs on another page (e.g. page 1
+ * of a newest-first sort while page 3 is held): it is not held, but still
+ * counts toward `total`.
  */
-export type DataCollectionCreatePosition = 'start' | 'end' | number;
-
+export type DataCollectionInsertPosition = 'start' | 'end' | number | null;
 
 export type DataCollectionLoadResult<T, Meta extends object> = {
     data: T[],
@@ -164,11 +165,12 @@ export type DataCollectionDefinition<T, Meta extends object, Input = unknown> = 
     accept?: (item: T, meta: Meta) => boolean,
     /**
      * Where `create()` inserts. A function decides per row (e.g. `'start'`
-     * for a newest-first sort on the first page). Default `'end'`.
+     * for a newest-first sort on the first page, `null` on any later page
+     * — the row lands on page 1, not the held one). Default `'end'`.
      * Evaluated when the insert runs, so a buffered realtime insert sees
      * the sort of the load it waited for.
      */
-    createPosition?: DataCollectionCreatePosition | ((item: T, meta: Meta) => DataCollectionCreatePosition),
+    insertPosition?: DataCollectionInsertPosition | ((item: T, meta: Meta) => DataCollectionInsertPosition),
     /**
      * The most rows `create()` may leave held — typically the page size
      * (`(meta) => meta.pagination.limit`). When an insert overflows it, the
@@ -220,7 +222,7 @@ export type DataCollection<T, Meta extends object, Input = unknown> = {
     applyUpdate: (current: T[], item: T) => T[],
     applyDelete: (current: T[], item: T) => T[],
     /**
-     * Insert a row (see `createPosition` / `capacity` / `accept`). `applied`
+     * Insert a row (see `insertPosition` / `capacity` / `accept`). `applied`
      * when the held rows or `total` changed.
      */
     create: (item: T, options?: DataBufferedMutationOptions) => DataMutationStatusLiteral,

@@ -18,7 +18,7 @@ const page = (from: number, count: number) : Row[] => Array.from(
     (_, i) => ({ id: from + i, name: `r${from + i}` }),
 );
 
-describe('createPosition / capacity', () => {
+describe('insertPosition / capacity', () => {
     const define = (extra: Partial<DataCollectionDefinition<Row, Meta>> = {}) => defineDataCollection<Row, Meta>({
         load: async () => ({ data: page(1, 3), total: 10 }),
         initialMeta: { pagination: { limit: 3, offset: 0 } },
@@ -39,7 +39,7 @@ describe('createPosition / capacity', () => {
     });
 
     it('should insert at the start and drop the tail row on overflow', async () => {
-        const source = define({ createPosition: 'start' });
+        const source = define({ insertPosition: 'start' });
 
         await source.load();
 
@@ -49,18 +49,37 @@ describe('createPosition / capacity', () => {
     });
 
     it('should honour a numeric position, clamped, without a capacity', async () => {
-        const source = define({ createPosition: 1, capacity: undefined });
+        const source = define({ insertPosition: 1, capacity: undefined });
 
         await source.load();
 
         source.create({ id: 99, name: 'new' });
         expect(source.data.value.map((r) => r.id)).toEqual([1, 99, 2, 3]);
 
-        const clamped = define({ createPosition: 50, capacity: undefined });
+        const clamped = define({ insertPosition: 50, capacity: undefined });
 
         await clamped.load();
         clamped.create({ id: 99, name: 'new' });
         expect(clamped.data.value.at(-1)?.id).toEqual(99);
+    });
+
+    it('should count but not hold a row insertPosition places on another page', async () => {
+        const source = define({
+            // Newest-first: a new row belongs on page 1 only.
+            insertPosition: (_row, meta) => (meta.pagination.offset === 0 ? 'start' : null),
+            capacity: undefined,
+        });
+
+        await source.load({ pagination: { limit: 3, offset: 6 } });
+
+        // Page 3 is partial (not full) — it must still not gain the row.
+        expect(source.create({ id: 99, name: 'new' })).toEqual('applied');
+        expect(source.data.value.map((r) => r.id)).toEqual([1, 2, 3]);
+        expect(source.total.value).toEqual(11);
+
+        await source.load({ pagination: { limit: 3, offset: 0 } });
+        source.create({ id: 98, name: 'newer' });
+        expect(source.data.value[0].id).toEqual(98);
     });
 
     it('should report noop for a row past the cap when no total is known', async () => {
@@ -73,7 +92,7 @@ describe('createPosition / capacity', () => {
     });
 
     it('should still respect dedupCreated', async () => {
-        const source = define({ createPosition: 'start', dedupCreated: true });
+        const source = define({ insertPosition: 'start', dedupCreated: true });
 
         await source.load();
 
@@ -89,7 +108,7 @@ describe('createPosition / capacity', () => {
 
                 return { data: page(1, 3), total: 3 };
             },
-            createPosition: (_row, meta) => (meta.sort === 'desc' ? 'start' : 'end'),
+            insertPosition: (_row, meta) => (meta.sort === 'desc' ? 'start' : 'end'),
             capacity: undefined,
         });
 
@@ -228,7 +247,7 @@ describe('loadMore', () => {
             load: async (meta) => ({ data: page(meta.pagination.offset + 1, 3), total: 6 }),
             initialMeta: { pagination: { limit: 3, offset: 0 } },
             autoLoad: false,
-            createPosition: 'start',
+            insertPosition: 'start',
             capacity: (meta) => meta.pagination.limit,
         });
 
@@ -252,7 +271,7 @@ describe('loadMore', () => {
             },
             initialMeta: { pagination: { limit: 3, offset: 0 } },
             autoLoad: false,
-            createPosition: 'start',
+            insertPosition: 'start',
             capacity: (meta) => meta.pagination.limit,
         });
 

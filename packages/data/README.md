@@ -67,7 +67,7 @@ const tickets = defineDataCollection<Ticket, TicketMeta>({
     initialMeta: { pagination: { limit: 20, offset: 0 }, status: 'open' },
     load: fetchTickets,
     accept: (ticket, meta) => ticket.status === meta.status,   // stays in the filtered view?
-    createPosition: 'start',                                    // newest on top
+    insertPosition: 'start',                                    // newest on top
     capacity: (meta) => meta.pagination.limit,                  // drop the tail row on overflow
 });
 

@@ -325,7 +325,7 @@ export function createLoadController<Meta extends object, Input, R>(
                 // An appended page describes the rows it added, not the
                 // query — `meta` keeps the query, so a later `load()` /
                 // `refresh()` restarts from it and meta-reading hooks
-                // (`createPosition`, `capacity`, `accept`) keep seeing it.
+                // (`insertPosition`, `capacity`, `accept`) keep seeing it.
                 if (!append) {
                     bag.replace(draft);
                 }

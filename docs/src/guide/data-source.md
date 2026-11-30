@@ -499,7 +499,7 @@ Every mutator returns what it did, as a `DataMutationStatus` string literal:
 | Return | Meaning |
 |---|---|
 | `applied` | State changed now. |
-| `noop` | Nothing changed — a create dropped by `dedupCreated` or rejected by [`accept`](#realtime-inserts-accept-createposition-capacity), an update or delete of an absent row, a `merge()` / `clear()` with no record held. |
+| `noop` | Nothing changed — a create dropped by `dedupCreated` or rejected by [`accept`](#realtime-inserts-accept-insertposition-capacity), an update or delete of an absent row, a `merge()` / `clear()` with no record held. |
 | `buffered` | A load is in flight; the mutation replays once it settles. |
 
 A `buffered` mutation doesn't know yet whether it will change anything. Pass `onSettled` to find out once it actually runs. It fires synchronously for an unbuffered call:
@@ -520,14 +520,14 @@ When the server reported a `total`, `create()` and `delete()` adjust it by the *
 
 When the loader never reported a total, `source.total` simply tracks `data.length` and no adjustment happens.
 
-### Realtime inserts: `accept` / `createPosition` / `capacity`
+### Realtime inserts: `accept` / `insertPosition` / `capacity`
 
 By default `create()` appends the row and keeps it, whatever page or filter is on screen. Three options let a socket handler call the mutators blindly and still keep the view correct:
 
 | Option | Effect |
 |---|---|
 | `accept(item, meta)` | Whether the row belongs to the current result set (e.g. matches the filters in `meta`). A `create()` it rejects is a `noop`. An `update()` that leaves a held row rejected **removes** it and decrements `total`. |
-| `createPosition` | Where `create()` inserts: `'start'`, `'end'` (default), an index (clamped to the held rows), or `(item, meta) => …` to decide per row. |
+| `insertPosition` | Where `create()` inserts: `'start'`, `'end'` (default), an index (clamped to the held rows), `null` for "belongs on another page" (not held, still counted in `total`), or `(item, meta) => …` to decide per row. |
 | `capacity` | The most rows `create()` may leave held — typically the page size. A number, or `(meta) => number \| undefined`. On overflow **one tail row is dropped** — the cap never shrinks a list `loadMore()` grew past it. A row whose own position lies past the cap is not held at all, but still increments `total` (a `noop` when no server total is known). |
 
 ```ts
@@ -545,10 +545,16 @@ const source = defineDataCollection<Ticket, TicketMeta>({
 
     // Only rows matching the active filter belong on screen.
     accept: (ticket, meta) => !meta.status || ticket.status === meta.status,
-    // Newest-first on the first page: a new ticket goes on top.
-    createPosition: (_ticket, meta) => (
-        meta.sort === 'newest' && meta.pagination.offset === 0 ? 'start' : 'end'
-    ),
+    // Newest-first: a new ticket goes on top of page 1 and belongs on no
+    // later page (`null` counts it without holding it). Oldest-first: it
+    // goes last, and `capacity` keeps it off a full (non-last) page.
+    insertPosition: (_ticket, meta) => {
+        if (meta.sort === 'oldest') {
+            return 'end';
+        }
+
+        return meta.pagination.offset === 0 ? 'start' : null;
+    },
     // Keep one page's worth of rows.
     capacity: (meta) => meta.pagination.limit,
 });
@@ -659,7 +665,7 @@ Three details worth pinning:
 
 - **HTTP client** — `load` is an opaque async adapter. `fetch`, `axios`, a generated SDK, all equivalent.
 - **Query composition** — filters, sorting, includes, and how they serialize live in your query layer. The `meta` bag is forwarded verbatim.
-- **Realtime / WebSockets** — no socket sugar. The mutators **are** the seam: a channel handler calls `source.create(payload)` / `update` / `delete` (or `set` / `merge` / `clear`), the buffering rules above make a mid-load event land correctly, and [`accept` / `createPosition` / `capacity`](#realtime-inserts-accept-createposition-capacity) keep it on the right page.
+- **Realtime / WebSockets** — no socket sugar. The mutators **are** the seam: a channel handler calls `source.create(payload)` / `update` / `delete` (or `set` / `merge` / `clear`), the buffering rules above make a mid-load event land correctly, and [`accept` / `insertPosition` / `capacity`](#realtime-inserts-accept-insertposition-capacity) keep it on the right page.
 - **Entity registries, realm scoping, emits** — consumer-side. Compose your emits around the mutator calls: `const onCreated = (e) => { source.create(e); emit('created', e); }`.
 - **Cursor pagination** — offset/limit only for now; cursors ship when a consumer needs them.
 
@@ -678,8 +684,8 @@ Three details worth pinning:
 | `itemId` | `(item: T) => string \| number` | — | Identity resolver. |
 | `itemKey` | `Extract<keyof T, string \| number> \| ((item: T) => Extract<keyof T, string \| number>)` | `'id'` fallback | Identity by key. Constrained to string / number keys — symbol keys are rejected (they can't be safely cast to a property accessor at runtime). |
 | `dedupCreated` / `filterDeleted` / `mergeOnUpdated` | `boolean` | `false` | Gate flags — see above. |
-| `accept` | `(item: T, meta: Meta) => boolean` | — | Result-set membership: rejected creates are `noop`, updates that leave the set remove the row. See [Realtime inserts](#realtime-inserts-accept-createposition-capacity). |
-| `createPosition` | `'start' \| 'end' \| number \| ((item: T, meta: Meta) => 'start' \| 'end' \| number)` | `'end'` | Where `create()` inserts. |
+| `accept` | `(item: T, meta: Meta) => boolean` | — | Result-set membership: rejected creates are `noop`, updates that leave the set remove the row. See [Realtime inserts](#realtime-inserts-accept-insertposition-capacity). |
+| `insertPosition` | `'start' \| 'end' \| number \| ((item: T, meta: Meta) => 'start' \| 'end' \| number)` | `'end'` | Where `create()` inserts. |
 | `capacity` | `number \| ((meta: Meta) => number \| undefined)` | — | Most rows `create()` may leave held; overflow drops one tail row, never shrinking below what is held. |
 
 | Member | Type | Description |

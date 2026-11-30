@@ -16,8 +16,8 @@ import {
 import type {
     DataBufferedMutationOptions,
     DataCollection,
-    DataCollectionCreatePosition,
     DataCollectionDefinition,
+    DataCollectionInsertPosition,
     DataCollectionLoadResult,
     DataCollectionSnapshot,
     DataLoadOutcome,
@@ -172,10 +172,15 @@ export function defineDataCollection<
 
     const accepts = (item: T) => !options.accept || options.accept(item, bag.meta);
 
-    const resolveIndex = (item: T, length: number) : number => {
-        const resolved : DataCollectionCreatePosition | undefined = typeof options.createPosition === 'function' ?
-            options.createPosition(item, bag.meta) :
-            options.createPosition;
+    // `undefined` = the row belongs on another page (`insertPosition: null`).
+    const resolveIndex = (item: T, length: number) : number | undefined => {
+        const resolved : DataCollectionInsertPosition | undefined = typeof options.insertPosition === 'function' ?
+            options.insertPosition(item, bag.meta) :
+            options.insertPosition;
+
+        if (resolved === null) {
+            return undefined;
+        }
 
         if (resolved === 'start') {
             return 0;
@@ -195,8 +200,8 @@ export function defineDataCollection<
     );
 
     // Insert at the resolved position, then honour `capacity`: an overflow
-    // drops ONE tail row, and a row whose own index lies past the cap is not
-    // held at all. The cap never shrinks the list below what is already held
+    // drops ONE tail row, and a row whose own index lies past the cap — or
+    // that `insertPosition` placed on another page — is not held at all. The cap never shrinks the list below what is already held
     // — `loadMore()` may have grown it past a page-size cap. Either way the
     // row exists server-side, so `total` counts it; the call is `applied`
     // when rows or `total` changed.
@@ -220,7 +225,7 @@ export function defineDataCollection<
 
         adjustTotal(1);
 
-        if (typeof limit === 'number' && index >= limit) {
+        if (typeof index === 'undefined' || (typeof limit === 'number' && index >= limit)) {
             return totalKnown;
         }
 
