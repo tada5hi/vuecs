@@ -86,6 +86,19 @@ describe('forwarded reka-ui overlay props', () => {
         wrapper.unmount();
     });
 
+    it('leaves the toast label to the toastLabel translation unless set', () => {
+        const unset = mount(VCToastProvider, { global: { plugins: [[vuecsOverlays, {}]] } });
+
+        expect(unset.findComponent(ToastProvider).props('label')).toBeUndefined();
+
+        const set = mount(VCToastProvider, {
+            props: { label: 'Hinweis' },
+            global: { plugins: [[vuecsOverlays, {}]] },
+        });
+
+        expect(set.findComponent(ToastProvider).props('label')).toBe('Hinweis');
+    });
+
     it('forwards the toast pause switches to Reka', () => {
         const wrapper = mount(VCToastProvider, {
             props: { disableHoverPause: true, disableWindowBlurPause: true },

@@ -8,8 +8,8 @@ import { TranslationsProvider } from '../../translations';
 const toastProviderProps = {
     /** Default auto-dismiss timeout (ms). Reka default: `5000`. Per-toast `duration` overrides. */
     duration: { type: Number, default: 5000 },
-    /** Label announced by screen readers when a toast renders. */
-    label: { type: String, default: 'Notification' },
+    /** Label announced by screen readers when a toast renders. Unset uses the `toastLabel` translation (`'Notification'` by default). */
+    label: { type: String, default: undefined },
     /** Swipe direction that dismisses a toast via touch. Reka default: `'right'`. */
     swipeDirection: { type: String as PropType<'up' | 'down' | 'left' | 'right'>, default: 'right' },
     /** Pixels swiped before a dismissal is registered. Reka default: `50`. */

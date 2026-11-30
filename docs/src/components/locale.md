@@ -214,7 +214,7 @@ supported locales.
 Some components render text that no prop or slot sets: the
 `Increase` / `Decrease` labels of `<VCFormNumber>`, the pin-input and
 slider labels, the stepper's live announcement (`Step 2 of 3`), the
-toast region label and the date-field segment names. That text comes
+toast region labels. That text comes
 from reka-ui. Translate it with the `translations` config key, keyed by
 reka-ui's message keys. A `{name}` placeholder is replaced by that
 value; a function receives the values:

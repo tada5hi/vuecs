@@ -34,7 +34,7 @@ export interface Config {
 passed in). Each reka-wrapping package defines one internal
 `TranslationsProvider` (`src/translations.ts`) and renders it around the
 Reka root of every component whose parts render built-in text
-(form-number / pin / slider / date-range, stepper, toast
+(form-number / pin / slider, stepper, toast
 provider). Contract: until the instance first sees a translations value (even
 `{}`) it renders its slot unchanged (a single child stays `$el`); from
 then on it always renders reka-ui's `ConfigProvider` (sticky — flipping
