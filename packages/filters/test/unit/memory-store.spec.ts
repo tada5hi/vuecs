@@ -10,15 +10,15 @@ describe('createMemoryFilterStore', () => {
 
     it('removes a key written empty, null or undefined', () => {
         const store = createMemoryFilterStore({
-            a: 'x', 
-            b: 'y', 
-            c: 'z', 
+            a: 'x',
+            b: 'y',
+            c: 'z',
         });
 
         store.set({
-            a: '', 
-            b: null, 
-            c: undefined, 
+            a: '',
+            b: null,
+            c: undefined,
         });
         expect(store.values.value).toEqual({});
     });

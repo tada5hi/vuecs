@@ -37,11 +37,13 @@ function flush(router: Router): void {
 
     requestedQueries.set(router, entry);
 
-    router.replace({ query }).finally(() => {
+    const cleanup = () => {
         if (requestedQueries.get(router) === entry) {
             requestedQueries.delete(router);
         }
-    });
+    };
+
+    router.replace({ query, hash: current.hash }).then(cleanup, cleanup);
 }
 
 /**

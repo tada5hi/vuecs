@@ -19,8 +19,14 @@ describe('<VCFilterChoice>', () => {
 
         expect(group.props('segmented')).toBe(true);
         expect(group.props('modelValue')).toBe(FILTER_ANY_VALUE);
-        expect(group.vm.$attrs['aria-label']).toBe('Kind');
+        expect(mountChoice().get('[role="radiogroup"]').attributes('aria-label')).toBe('Kind');
         expect((group.props('options') as { label: string }[]).map((o) => o.label)).toEqual(['Any', 'A', 'B']);
+    });
+
+    it('forwards the theme variant to the radio group', () => {
+        const wrapper = mountChoice({ themeVariant: { size: 'sm' } });
+
+        expect(wrapper.getComponent(VCFormRadioGroup).props('themeVariant')).toEqual({ size: 'sm' });
     });
 
     it('emits an empty string when any is picked', () => {

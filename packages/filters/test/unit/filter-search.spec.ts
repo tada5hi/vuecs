@@ -89,7 +89,11 @@ describe('<VCFilterSearch>', () => {
 
         expect(select.props('modelValue')).toBe('__any');
         expect(labels()).toEqual(['All fields', 'Name', 'Email']);
-        expect(select.vm.$attrs['aria-label']).toBe('Search in');
+        expect(wrapper.get('[role="combobox"]').attributes('aria-label')).toBe('Search in');
+        expect(wrapper.get('input').attributes('aria-label')).toBe('Search');
+
+        await wrapper.setProps({ searchInLabel: 'Match in' });
+        expect(wrapper.get('[role="combobox"]').attributes('aria-label')).toBe('Match in');
 
         await wrapper.setProps({ field: 'email' });
         expect(select.props('modelValue')).toBe('email');

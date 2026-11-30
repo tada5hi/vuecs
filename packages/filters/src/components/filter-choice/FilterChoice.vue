@@ -1,6 +1,7 @@
 <script lang="ts">
 import { defineComponent, h } from 'vue';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
+import type { VariantValues } from '@vuecs/core';
 import { useComponentDefaults } from '@vuecs/core';
 import type { FormOption } from '@vuecs/forms';
 import { VCFormRadioGroup } from '@vuecs/forms';
@@ -16,6 +17,8 @@ const filterChoiceProps = {
     label: { type: String, required: true as const },
     /** Label of the "any" option. Falls back to the `filterChoice` defaults (`Any`). */
     anyLabel: { type: String, default: undefined },
+    /** Theme variant values forwarded to the radio group (`size` sizes the segmented buttons). */
+    themeVariant: { type: Object as PropType<VariantValues>, default: undefined },
 };
 
 export type FilterChoiceProps = ExtractPublicPropTypes<typeof filterChoiceProps>;
@@ -29,12 +32,13 @@ const filterChoiceBehavioralDefaults: FilterChoiceDefaults = { anyLabel: 'Any' }
 export default defineComponent({
     name: 'VCFilterChoice',
     props: filterChoiceProps,
-    emits: ['update:modelValue'],
+    emits: { 'update:modelValue': (value: string) => typeof value === 'string' },
     setup(props, { emit }) {
         const defaults = useComponentDefaults('filterChoice', props, filterChoiceBehavioralDefaults);
 
         return () => h(VCFormRadioGroup, {
             segmented: true,
+            themeVariant: props.themeVariant,
             modelValue: props.modelValue || FILTER_ANY_VALUE,
             options: [
                 { value: FILTER_ANY_VALUE, label: props.anyLabel ?? defaults.value.anyLabel },

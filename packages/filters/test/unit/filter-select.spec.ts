@@ -45,7 +45,7 @@ describe('<VCFilterSelect>', () => {
     it('labels the control and the any option', () => {
         const wrapper = mountSelect({ anyLabel: 'Whatever' });
 
-        expect(wrapper.getComponent(VCFormSelect).vm.$attrs['aria-label']).toBe('Role');
+        expect(wrapper.get('[role="combobox"]').attributes('aria-label')).toBe('Role');
         expect(anyLabelOf(wrapper)).toBe('Whatever');
         expect(anyLabelOf(mountSelect())).toBe('Any');
         expect(anyLabelOf(mountSelect({}, { filterSelect: { anyLabel: 'Alle' } }))).toBe('Alle');

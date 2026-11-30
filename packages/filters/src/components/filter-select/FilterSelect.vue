@@ -32,7 +32,7 @@ const filterSelectBehavioralDefaults: FilterSelectDefaults = { anyLabel: 'Any' }
 export default defineComponent({
     name: 'VCFilterSelect',
     props: filterSelectProps,
-    emits: ['update:modelValue'],
+    emits: { 'update:modelValue': (value: string) => typeof value === 'string' },
     setup(props, { emit }) {
         const defaults = useComponentDefaults('filterSelect', props, filterSelectBehavioralDefaults);
 

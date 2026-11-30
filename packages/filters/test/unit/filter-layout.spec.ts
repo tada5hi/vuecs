@@ -80,6 +80,11 @@ describe('<VCFilterLayout>', () => {
         wrapper.unmount();
     });
 
+    it('carries the drawer side on the root', () => {
+        expect(mountLayout({ placement: 'drawer', drawerSide: 'left' }).get('.vc-filter-layout').attributes('data-drawer-side')).toBe('left');
+        expect(mountLayout().get('.vc-filter-layout').attributes('data-drawer-side')).toBeUndefined();
+    });
+
     it('closes the drawer on Escape', async () => {
         const wrapper = mountLayout({ placement: 'drawer' });
 

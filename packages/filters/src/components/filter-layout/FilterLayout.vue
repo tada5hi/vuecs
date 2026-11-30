@@ -66,11 +66,8 @@ export default defineComponent({
                     {
                         trigger: ({ open }: { open: boolean }) => h(
                             VCButton,
-                            {
-                                class: classes.toggle || undefined,
-                                'aria-expanded': open,
-                            },
-                            { default: () => slots.toggle?.({ open, active: open }) ?? props.toggleLabel ?? defaults.value.toggleLabel },
+                            { class: classes.toggle || undefined },
+                            { default: () => slots.toggle?.({ open }) ?? props.toggleLabel ?? defaults.value.toggleLabel },
                         ),
                         default: () => slots.filters?.(),
                     },
@@ -79,9 +76,15 @@ export default defineComponent({
                 children.unshift(drawer);
             }
 
+            const attrs = {
+                class: classes.root || undefined,
+                'data-placement': props.placement,
+                'data-drawer-side': props.placement === 'drawer' ? props.drawerSide : undefined,
+            };
+
             return h(
                 'div',
-                { class: classes.root || undefined, 'data-placement': props.placement },
+                attrs,
                 children,
             );
         };

@@ -29,7 +29,7 @@ const filterPanelBehavioralDefaults: FilterPanelDefaults = { title: 'Filters', r
 export default defineComponent({
     name: 'VCFilterPanel',
     props: filterPanelProps,
-    emits: ['reset'],
+    emits: { reset: () => true },
     slots: Object as SlotsType<FilterPanelSlots>,
     setup(props, { slots, emit }) {
         const theme = useComponentTheme('filterPanel', props, filterPanelThemeDefaults);

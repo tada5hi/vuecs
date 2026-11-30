@@ -26,6 +26,8 @@ const filterSearchProps = {
     defaultFieldLabel: { type: String, default: undefined },
     /** Input placeholder and accessible name. Falls back to the `filterSearch` defaults (`Search`). */
     placeholder: { type: String, default: undefined },
+    /** Accessible name of the "search in" select. Falls back to the `filterSearch` defaults (`Search in`). */
+    searchInLabel: { type: String, default: undefined },
     /** Milliseconds a typed term settles before it is emitted. */
     debounce: { type: Number, default: FILTER_SEARCH_DEBOUNCE },
     ...themableProps<FilterSearchThemeClasses>(),
@@ -46,7 +48,10 @@ const filterSearchBehavioralDefaults: FilterSearchDefaults = {
 export default defineComponent({
     name: 'VCFilterSearch',
     props: filterSearchProps,
-    emits: ['update:modelValue', 'update:field'],
+    emits: {
+        'update:modelValue': (value: string) => typeof value === 'string',
+        'update:field': (value: string) => typeof value === 'string',
+    },
     setup(props, { emit }) {
         const theme = useComponentTheme('filterSearch', props, filterSearchThemeDefaults);
         const defaults = useComponentDefaults('filterSearch', props, filterSearchBehavioralDefaults);
@@ -118,7 +123,7 @@ export default defineComponent({
                     h(VCFilterSelect, {
                         modelValue: selectedField,
                         options: props.fields,
-                        label: defaults.value.searchInLabel,
+                        label: props.searchInLabel ?? defaults.value.searchInLabel,
                         anyLabel: props.defaultFieldLabel ?? defaults.value.allFieldsLabel,
                         'onUpdate:modelValue': (next: string) => emit('update:field', next),
                     }) :

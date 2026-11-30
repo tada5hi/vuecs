@@ -21,9 +21,13 @@ type User = {
     active: boolean;
 };
 
-withDefaults(defineProps<{
-    placement?: 'right' | 'left' | 'drawer' | 'none';
+type Placement = 'right' | 'left' | 'drawer' | 'none';
+
+const props = withDefaults(defineProps<{
+    placement?: Placement;
 }>(), { placement: 'right' });
+
+const placement = ref<Placement>(props.placement);
 
 const ROWS: [string, string, boolean][] = [
     ['Alice Johnson', 'admin', true],
@@ -106,10 +110,21 @@ const visible = computed(() => {
 
 <template>
     <div class="filters-view">
-        <label v-if="routeStore" class="filters-view__url">
-            <input v-model="keepInURL" type="checkbox" />
-            Keep in URL
-        </label>
+        <div class="filters-view__options">
+            <label v-if="routeStore" class="filters-view__url">
+                <input v-model="keepInURL" type="checkbox" />
+                Keep in URL
+            </label>
+            <label class="filters-view__url">
+                Placement
+                <select v-model="placement">
+                    <option value="right">right</option>
+                    <option value="left">left</option>
+                    <option value="drawer">drawer</option>
+                    <option value="none">none</option>
+                </select>
+            </label>
+        </div>
 
         <VCFilterLayout :placement="placement">
             <ul class="filters-view__list">
@@ -157,11 +172,17 @@ const visible = computed(() => {
 </template>
 
 <style scoped>
+.filters-view__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
 .filters-view__url {
     display: inline-flex;
     gap: 0.5rem;
     align-items: center;
-    margin-bottom: 1rem;
 }
 
 .filters-view__list {

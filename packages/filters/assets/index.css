@@ -25,6 +25,10 @@
     align-self: flex-end;
 }
 
+.vc-filter-layout[data-placement="drawer"][data-drawer-side="left"] > .vc-filter-layout-toggle {
+    align-self: flex-start;
+}
+
 @media (min-width: 64rem) {
     .vc-filter-layout[data-placement="right"],
     .vc-filter-layout[data-placement="left"] {

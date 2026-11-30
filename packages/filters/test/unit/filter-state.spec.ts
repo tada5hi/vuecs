@@ -1,8 +1,8 @@
-import { 
-    describe, 
-    expect, 
-    it, 
-    vi, 
+import {
+    describe,
+    expect,
+    it,
+    vi,
 } from 'vitest';
 import { createMemoryFilterStore, useFilterState } from '../../src';
 
@@ -24,9 +24,9 @@ describe('useFilterState', () => {
 
     it('reset clears the keys and the extra keys and nothing else', () => {
         const store = createMemoryFilterStore({
-            q: 'a', 
-            path: 'x', 
-            sort: 'name', 
+            q: 'a',
+            path: 'x',
+            sort: 'name',
         });
         const spy = vi.spyOn(store, 'set');
         const state = useFilterState(store, ['q'] as const, { extra: ['path'] });

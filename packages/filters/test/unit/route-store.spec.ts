@@ -127,4 +127,38 @@ describe('createRouteFilterStore', () => {
 
         expect(createRouteFilterStore(router).values.value).toEqual({ a: 'x' });
     });
+
+    it('should keep the hash of the current route', async () => {
+        const router = await createTestRouter();
+        const store = createRouteFilterStore(router);
+
+        await router.push('/#section');
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.query).toEqual({ q: 'john' });
+        expect(router.currentRoute.value.hash).toBe('#section');
+    });
+
+    it('should not leave an unhandled rejection when a guard throws', async () => {
+        let fail = false;
+        const router = await createTestRouter(async () => {
+            if (fail) {
+                throw new Error('guard failed');
+            }
+        });
+        const store = createRouteFilterStore(router);
+        const unhandled = vi.fn();
+
+        router.onError(() => {});
+        process.on('unhandledRejection', unhandled);
+
+        fail = true;
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+        await flushMicrotasks();
+        process.off('unhandledRejection', unhandled);
+
+        expect(unhandled).not.toHaveBeenCalled();
+    });
 });

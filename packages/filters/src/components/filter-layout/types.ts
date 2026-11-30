@@ -22,8 +22,6 @@ export type FilterLayoutDefaults = {
 export type FilterLayoutToggleSlotProps = {
     /** Whether the drawer is open. */
     open: boolean;
-    /** Whether the drawer is open, for an active-state cue. */
-    active?: boolean;
 };
 
 export type FilterLayoutSlots = {
