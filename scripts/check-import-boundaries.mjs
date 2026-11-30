@@ -108,7 +108,7 @@ for (const file of walk('packages/filters/src', ['.ts', '.vue'])) {
     }
 
     readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-        if (/from\s+['"]vue-router['"]/.test(line)) {
+        if (/['"]vue-router['"]/.test(line)) {
             report('e', `${file}:${i + 1} references vue-router outside src/router`);
         }
     });
