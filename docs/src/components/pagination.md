@@ -84,7 +84,7 @@ Edge-button display behaviour depends on whether an icon resolves for the button
 - **Icon resolved** (icon preset installed or `firstIcon` / `prevIcon` / `nextIcon` / `lastIcon` passed) → **icon-only** by default. Pass `with-text` to render the label string alongside the icon.
 - **No icon resolved** → falls back to the **label string** so the button isn't visually empty.
 
-Reka's `aria-label="First Page"` etc. keeps the buttons accessible regardless.
+The resolved label is also bound as each edge button's `aria-label`, so icon-only buttons announce the localized name to screen readers. When a label resolves to `''`, Reka's English `aria-label` ("First Page" etc.) stays as a fallback.
 
 ```vue
 <!-- Icon preset installed → icon-only -->
@@ -109,12 +109,33 @@ app.use(vuecs, {
             prevLabel:  computed(() => t('pagination.previous')),
             nextLabel:  computed(() => t('pagination.next')),
             lastLabel:  computed(() => t('pagination.last')),
+            // Accessible name of each numbered page button
+            pageLabel:  (page: number) => t('pagination.page', { page }),
         },
     },
 });
 ```
 
 Pass `''` to a single label prop (e.g. `:prev-label="''"`) to suppress that one button's text even when `with-text` is enabled.
+
+### Accessible names
+
+Screen readers announce:
+
+- **Edge buttons** — the resolved `firstLabel` / `prevLabel` / `nextLabel` / `lastLabel`, also when the button is icon-only. A label resolved to `''` falls back to Reka's English `aria-label`.
+- **Page buttons** — the result of `pageLabel(page)`, `` `Page ${page}` `` by default.
+
+Set all of them app-wide through `defaults.pagination` (as above), or per instance:
+
+```vue
+<VCPagination
+    :total="100" :offset="0" :limit="10"
+    :page-label="(page) => `Seite ${page}`"
+    @load="load"
+/>
+```
+
+`pageLabel` is a function rather than a string. It is called on every render, so a `t()` call inside it follows locale changes without wrapping it in `computed`.
 
 ## Props
 
@@ -136,10 +157,11 @@ Pass `''` to a single label prop (e.g. `:prev-label="''"`) to suppress that one 
 | `prevIcon` | `string` | (preset) | Iconify name for the Previous-page button. `''` suppresses. |
 | `nextIcon` | `string` | (preset) | Iconify name for the Next-page button. `''` suppresses. |
 | `lastIcon` | `string` | (preset) | Iconify name for the Last-page button. `''` suppresses. |
-| `firstLabel` | `string` | `'First'` | Visible text for the First-page button when `with-text` is enabled. `''` suppresses. |
-| `prevLabel` | `string` | `'Previous'` | Visible text for the Previous-page button when `with-text` is enabled. `''` suppresses. |
-| `nextLabel` | `string` | `'Next'` | Visible text for the Next-page button when `with-text` is enabled. `''` suppresses. |
-| `lastLabel` | `string` | `'Last'` | Visible text for the Last-page button when `with-text` is enabled. `''` suppresses. |
+| `firstLabel` | `string` | `'First'` | Accessible name (`aria-label`) of the First-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
+| `prevLabel` | `string` | `'Previous'` | Accessible name (`aria-label`) of the Previous-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
+| `nextLabel` | `string` | `'Next'` | Accessible name (`aria-label`) of the Next-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
+| `lastLabel` | `string` | `'Last'` | Accessible name (`aria-label`) of the Last-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
+| `pageLabel` | `(page: number) => string` | `` (page) => `Page ${page}` `` | Accessible name (`aria-label`) of each numbered page button. |
 | `themeClass` | `Partial<PaginationThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 
