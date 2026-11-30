@@ -5,6 +5,7 @@ export type {
     DataBufferedMutationOptions,
     DataCollection,
     DataCollectionDefinition,
+    DataCollectionInsertPosition,
     DataCollectionLoadFn,
     DataCollectionLoadResult,
     DataCollectionSnapshot,

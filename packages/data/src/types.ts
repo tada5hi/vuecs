@@ -66,6 +66,13 @@ export type DataMutationOptions = {
 /** `DataMutationOptions` minus `immediate` — for mutators that don't bypass the buffer. */
 export type DataBufferedMutationOptions = Omit<DataMutationOptions, 'immediate'>;
 
+/**
+ * Where `create()` inserts a row: `'start'`, `'end'`, or `null` — the row
+ * belongs on another page (e.g. page 1 of a newest-first sort while page 3
+ * is held): it is not held, but still counts toward `total`.
+ */
+export type DataCollectionInsertPosition = 'start' | 'end' | null;
+
 export type DataCollectionLoadResult<T, Meta extends object> = {
     data: T[],
     /** Server-side total. When omitted, `total` falls back to `data.length`. */
@@ -143,6 +150,36 @@ export type DataCollectionDefinition<T, Meta extends object, Input = unknown> = 
     dedupCreated?: boolean,
     filterDeleted?: boolean,
     mergeOnUpdated?: boolean,
+    /**
+     * Whether a row belongs to the current result set (e.g. matches the
+     * filters in `meta`). A `create()` it rejects is a `noop`; an `update()`
+     * that leaves a held row rejected removes that row (and decrements
+     * `total`). Evaluated against the committed `meta` when the mutation
+     * runs — after a buffered one's load settled.
+     *
+     * One-way: an `update()` of an absent row that now matches stays a
+     * `noop` (its position is unknown), and a removed row leaves the page
+     * one short until the next load.
+     */
+    accept?: (item: T, meta: Meta) => boolean,
+    /**
+     * Where `create()` inserts. A function decides per row (e.g. `'start'`
+     * for a newest-first sort on the first page, `null` on any later page
+     * — the row lands on page 1, not the held one). Default `'end'`.
+     * Evaluated when the insert runs, so a buffered realtime insert sees
+     * the sort of the load it waited for.
+     */
+    insertPosition?: DataCollectionInsertPosition | ((item: T, meta: Meta) => DataCollectionInsertPosition),
+    /**
+     * The most rows `create()` may leave held — typically the page size
+     * (`(meta) => meta.pagination.limit`). When an insert overflows it, one
+     * tail row is dropped — never shrinking the list below what is held,
+     * since `loadMore()` may have grown it past the cap; a row appended past
+     * it is not held at all, but still counts toward `total`.
+     * `undefined` = no cap.
+     * Only `create()` honours it; loads hold what the loader returns.
+     */
+    capacity?: number | ((meta: Meta) => number | undefined),
 };
 
 export type DataCollection<T, Meta extends object, Input = unknown> = {
@@ -185,6 +222,10 @@ export type DataCollection<T, Meta extends object, Input = unknown> = {
     applyCreate: (current: T[], item: T) => T[],
     applyUpdate: (current: T[], item: T) => T[],
     applyDelete: (current: T[], item: T) => T[],
+    /**
+     * Insert a row (see `insertPosition` / `capacity` / `accept`). `applied`
+     * when the held rows or `total` changed.
+     */
     create: (item: T, options?: DataBufferedMutationOptions) => DataMutationStatusLiteral,
     update: (item: T, options?: DataBufferedMutationOptions) => DataMutationStatusLiteral,
     delete: (item: T, options?: DataBufferedMutationOptions) => DataMutationStatusLiteral,
@@ -199,6 +240,22 @@ export type DataCollection<T, Meta extends object, Input = unknown> = {
      */
     load(next?: DataSourceMetaInput<Meta>, input?: Input): Promise<DataLoadOutcome>,
     refresh(input?: Input): Promise<DataLoadOutcome>,
+    /**
+     * `load()`, but the result is APPENDED to the held rows instead of
+     * replacing them — for "load more" / infinite scroll. A returned row
+     * already held (same identity) replaces it in place rather than being
+     * added twice. `total` updates; `meta` does NOT — neither `next` nor
+     * the result's meta is committed, so `meta` keeps describing the query
+     * (a later `load()` / `refresh()` restarts from it). Derive the next
+     * page from `data.value.length`.
+     *
+     * While any load is in flight it starts nothing and resolves
+     * `superseded` once that load settled — a scroll trigger firing
+     * repeatedly can't skip a page, and a pending filter change can't have
+     * the next page appended onto the old rows. Retry on `superseded`. A
+     * `load()` issued after it supersedes it as usual.
+     */
+    loadMore(next?: DataSourceMetaInput<Meta>, input?: Input): Promise<DataLoadOutcome>,
     mutate: <R>(fn: () => Promise<R>) => Promise<R>,
     dehydrate: () => DataCollectionSnapshot<T, Meta>,
 };
@@ -326,8 +383,11 @@ export type LoadControllerOptions<Meta extends object, Input, R> = {
     core: AsyncSourceCore,
     bag: MetaBag<Meta>,
     fetch: (meta: Meta, input: Input | undefined) => Promise<R>,
-    /** Commit a winning result (and the input that produced it) into the container's state. */
-    apply: (result: R, input: Input | undefined) => void,
+    /**
+     * Commit a winning result (and the input that produced it) into the
+     * container's state. `append` is set for a controller `append()` call.
+     */
+    apply: (result: R, input: Input | undefined, append: boolean) => void,
 };
 
 export type ActiveLoad<Input> = {

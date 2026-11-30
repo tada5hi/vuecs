@@ -107,8 +107,9 @@ const source = defineDataCollection<User, UserListMeta>({ /* … as above */ });
         <template #default>
             <VCListBody>
                 <template #item="{ data: user }">
+                    <!-- VCListBody's #item slot is untyped (`unknown`) — cast to the row type -->
                     <VCListItem :data="user">
-                        {{ user.name }}
+                        {{ (user as User).name }}
                     </VCListItem>
                 </template>
             </VCListBody>
@@ -211,6 +212,31 @@ source.refresh({ sort: 'name' });
 ```
 
 The input is never stored — it lives for that one call. Anything that should persist across loads goes in `meta`.
+
+### Load more / infinite scroll
+
+`loadMore(next?, input?)` is `load()` with one difference: the result is **appended** to the held rows instead of replacing them. Derive the next offset from the rows already held, from a "Load more" button or a scroll sentinel:
+
+```ts
+const onReachEnd = async () => {
+    const held = source.data.value.length;
+    if (held >= source.total.value) {
+        return;   // everything is held
+    }
+
+    const { limit } = source.meta.pagination;
+    const outcome = await source.loadMore({ pagination: { limit, offset: held } });
+
+    if (outcome.status === 'superseded') {
+        // another load was running — call again if the sentinel is still visible
+    }
+};
+```
+
+- **Repeated rows don't double.** A returned row whose identity is already held replaces it in place — the usual overlap when a row was inserted between two requests and shifted the offsets.
+- **It never stacks.** While any load is in flight, `loadMore()` starts nothing and resolves `superseded` once that load settled. A scroll trigger firing repeatedly can't skip a page, and a pending filter change can't have the next page of the *old* query appended to it.
+- **A later `load()` wins.** Changing a filter or resetting to the first page supersedes a pending `loadMore()` as usual; it resolves `superseded` and appends nothing.
+- **`meta` keeps describing the query.** Unlike `load()`, an append commits neither `next` nor the result's `meta` patch-back (`total` still updates). So `refresh()` or a filter change restarts from the first page, and the `meta`-reading hooks below keep seeing the query — derive the next page from `data.value.length`, not from `meta`.
 
 ## Record quickstart
 
@@ -418,6 +444,8 @@ Defaults to `true`: one `load()` fires from `onMounted`. It is skipped when:
 
 `autoLoad` needs a component setup context. Constructing a source outside one (a module singleton, a store) dev-warns and does nothing — call `load()` yourself.
 
+`autoLoad` is client-only (`onMounted` never runs during a server render). To load on the server, call `load()` inside your own `onServerPrefetch` — see [SSR / hydration](#ssr-hydration).
+
 ### Gate flags
 
 `dedupCreated`, `filterDeleted`, and `mergeOnUpdated` all default to `false` and carry exactly the semantics they have in [`defineList()`](/components/list#mutation-pure-helpers-vs-bound-mutators):
@@ -472,7 +500,7 @@ Every mutator returns what it did, as a `DataMutationStatus` string literal:
 | Return | Meaning |
 |---|---|
 | `applied` | State changed now. |
-| `noop` | Nothing changed — a create dropped by `dedupCreated`, an update or delete of an absent row, a `merge()` / `clear()` with no record held. |
+| `noop` | Nothing changed — a create dropped by `dedupCreated` or rejected by [`accept`](#realtime-inserts-accept-insertposition-capacity), an update or delete of an absent row, a `merge()` / `clear()` with no record held. |
 | `buffered` | A load is in flight; the mutation replays once it settles. |
 
 A `buffered` mutation doesn't know yet whether it will change anything. Pass `onSettled` to find out once it actually runs. It fires synchronously for an unbuffered call:
@@ -492,6 +520,54 @@ socket.on('user.created', (user) => {
 When the server reported a `total`, `create()` and `delete()` adjust it by the **delta between array lengths** — never a hardcoded ±1. A `deleted` event for a row that is not on the current page therefore leaves `total` alone, instead of decrementing it toward a number that drifts further from truth with every off-page event.
 
 When the loader never reported a total, `source.total` simply tracks `data.length` and no adjustment happens.
+
+### Realtime inserts: `accept` / `insertPosition` / `capacity`
+
+By default `create()` appends the row and keeps it, whatever page or filter is on screen. Three options let a socket handler call the mutators blindly and still keep the view correct:
+
+| Option | Effect |
+|---|---|
+| `accept(item, meta)` | Whether the row belongs to the current result set (e.g. matches the filters in `meta`). A `create()` it rejects is a `noop`. An `update()` that leaves a held row rejected **removes** it and decrements `total`. |
+| `insertPosition` | Where `create()` inserts: `'start'`, `'end'` (default), `null` for "belongs on another page" (not held, still counted in `total`), or `(item, meta) => …` to decide per row. |
+| `capacity` | The most rows `create()` may leave held — typically the page size. A number, or `(meta) => number \| undefined`. On overflow **one tail row is dropped** — the cap never shrinks a list `loadMore()` grew past it. A row whose own position lies past the cap is not held at all, but still increments `total` (a `noop` when no server total is known). |
+
+```ts
+type TicketMeta = {
+    pagination: { limit: number; offset: number };
+    status?: 'open' | 'closed';
+    sort: 'newest' | 'oldest';
+};
+
+const source = defineDataCollection<Ticket, TicketMeta>({
+    initialMeta: { pagination: { limit: 20, offset: 0 }, sort: 'newest' },
+    itemKey: 'id',
+    dedupCreated: true,
+    load: fetchTickets,
+
+    // Only rows matching the active filter belong on screen.
+    accept: (ticket, meta) => !meta.status || ticket.status === meta.status,
+    // Newest-first: a new ticket goes on top of page 1 and belongs on no
+    // later page (`null` counts it without holding it). Oldest-first: it
+    // goes last, and `capacity` keeps it off a full (non-last) page.
+    insertPosition: (_ticket, meta) => {
+        if (meta.sort === 'oldest') {
+            return 'end';
+        }
+
+        return meta.pagination.offset === 0 ? 'start' : null;
+    },
+    // Keep one page's worth of rows.
+    capacity: (meta) => meta.pagination.limit,
+});
+
+socket.on('ticket.created', (ticket) => source.create(ticket));
+socket.on('ticket.updated', (ticket) => source.update(ticket));   // closes → leaves an 'open' view
+socket.on('ticket.deleted', (ticket) => source.delete(ticket));
+```
+
+`accept` is one-way: an `update()` for a row that is not held but now matches stays a `noop` (its position is unknown), and a row removed by it leaves the page one short until the next load.
+
+All three are evaluated **when the mutation runs**, against the committed `meta`. For a [buffered](#mutator-buffering-during-a-load) event that is after the load it waited for has settled — so an insert that arrives while the user switches the sort lands according to the new sort, not the old one. Only `create()` honours `capacity`; loads hold whatever the loader returns.
 
 ### Reactivity depth
 
@@ -590,7 +666,7 @@ Three details worth pinning:
 
 - **HTTP client** — `load` is an opaque async adapter. `fetch`, `axios`, a generated SDK, all equivalent.
 - **Query composition** — filters, sorting, includes, and how they serialize live in your query layer. The `meta` bag is forwarded verbatim.
-- **Realtime / WebSockets** — no socket sugar. The mutators **are** the seam: a channel handler calls `source.create(payload)` / `update` / `delete` (or `set` / `merge` / `clear`), and the buffering rules above make a mid-load event land correctly.
+- **Realtime / WebSockets** — no socket sugar. The mutators **are** the seam: a channel handler calls `source.create(payload)` / `update` / `delete` (or `set` / `merge` / `clear`), the buffering rules above make a mid-load event land correctly, and [`accept` / `insertPosition` / `capacity`](#realtime-inserts-accept-insertposition-capacity) keep it on the right page.
 - **Entity registries, realm scoping, emits** — consumer-side. Compose your emits around the mutator calls: `const onCreated = (e) => { source.create(e); emit('created', e); }`.
 - **Cursor pagination** — offset/limit only for now; cursors ship when a consumer needs them.
 
@@ -609,6 +685,9 @@ Three details worth pinning:
 | `itemId` | `(item: T) => string \| number` | — | Identity resolver. |
 | `itemKey` | `Extract<keyof T, string \| number> \| ((item: T) => Extract<keyof T, string \| number>)` | `'id'` fallback | Identity by key. Constrained to string / number keys — symbol keys are rejected (they can't be safely cast to a property accessor at runtime). |
 | `dedupCreated` / `filterDeleted` / `mergeOnUpdated` | `boolean` | `false` | Gate flags — see above. |
+| `accept` | `(item: T, meta: Meta) => boolean` | — | Result-set membership: rejected creates are `noop`, updates that leave the set remove the row. See [Realtime inserts](#realtime-inserts-accept-insertposition-capacity). |
+| `insertPosition` | `'start' \| 'end' \| number \| ((item: T, meta: Meta) => 'start' \| 'end' \| number)` | `'end'` | Where `create()` inserts. |
+| `capacity` | `number \| ((meta: Meta) => number \| undefined)` | — | Most rows `create()` may leave held; overflow drops one tail row, never shrinking below what is held. |
 
 | Member | Type | Description |
 |---|---|---|
@@ -617,6 +696,7 @@ Three details worth pinning:
 | `error` | `Ref<unknown>` | Last captured failure. |
 | `load(next?, input?)` | `Promise<DataLoadOutcome>` | Draft meta + re-fire; commits on success. Never rejects. |
 | `refresh(input?)` | `Promise<DataLoadOutcome>` | `load()` with meta unchanged. |
+| `loadMore(next?, input?)` | `Promise<DataLoadOutcome>` | `load()`, but appends and commits no meta; resolves `superseded` without fetching while another load runs. See [Load more](#load-more-infinite-scroll). |
 | `mutate(fn)` | `Promise<R>` | Run a write under busy/error accounting. Rethrows. |
 | `create` / `update` / `delete` | `(item: T, { onSettled? }?) => 'applied' \| 'buffered' \| 'noop'` | Local mutators; buffered during a load. See [Mutation outcomes](#mutation-outcomes). |
 | `applyCreate` / `applyUpdate` / `applyDelete` | `(current: T[], item: T) => T[]` | Pure next-array builders. |

@@ -17,9 +17,13 @@ import type {
     DataBufferedMutationOptions,
     DataCollection,
     DataCollectionDefinition,
+    DataCollectionInsertPosition,
     DataCollectionLoadResult,
     DataCollectionSnapshot,
+    DataLoadOutcome,
+    DataSourceMetaInput,
 } from './types';
+import { DataLoadStatus } from './constants';
 
 /**
  * Loader-backed collection state container. Structural superset of
@@ -102,22 +106,63 @@ export function defineDataCollection<
         merge: (target, source) => mergePatch({}, toRaw(source), toRaw(target)),
     });
 
+    // `loadMore()`: a returned row already held replaces it in place (offset
+    // pagination shifts when rows are inserted between two requests, so a
+    // page can repeat a row); every other row is appended in order.
+    // Keyed lookup, so a long infinite-scroll list doesn't pay a scan per
+    // appended row; a row without an identity is always appended.
+    const appendRows = (current: T[], incoming: T[]) : T[] => {
+        const next = current.slice();
+        const positions = new Map<string | number, number>();
+
+        next.forEach((row, index) => {
+            const key = mutations.getItemKey(row);
+
+            if (typeof key !== 'undefined') {
+                positions.set(key, index);
+            }
+        });
+
+        for (const row of incoming) {
+            const key = mutations.getItemKey(row);
+            const index = typeof key === 'undefined' ? undefined : positions.get(key);
+
+            if (typeof index === 'number') {
+                next[index] = row;
+            } else {
+                if (typeof key !== 'undefined') {
+                    positions.set(key, next.length);
+                }
+
+                next.push(row);
+            }
+        }
+
+        return next;
+    };
+
     const controller = createLoadController<Meta, Input, DataCollectionLoadResult<T, Meta>>({
         core,
         bag,
         fetch: (meta, input) => options.load(meta, input),
-        apply: (result) => {
-            dataRef.value = result.data;
+        apply: (result, _input, append) => {
+            dataRef.value = append ?
+                appendRows(raw(), result.data) :
+                result.data;
 
             if (typeof result.total === 'number') {
                 totalRef.value = result.total;
             }
 
-            bag.patch(result.meta);
+            // An appended page's meta patch-back describes that page (e.g.
+            // its offset), not the query `meta` keeps — see the controller.
+            if (!append) {
+                bag.patch(result.meta);
+            }
         },
     });
 
-    const { load } = controller;
+    const { load, append } = controller;
 
     const adjustTotal = (delta: number) => {
         if (typeof totalRef.value === 'number') {
@@ -125,25 +170,65 @@ export function defineDataCollection<
         }
     };
 
-    // Derive the total delta from the array lengths rather than hardcoding
-    // ±1. A reference-inequality check alone is NOT proof that a row moved:
-    // `applyDelete` under default flags returns a FRESH same-length array
-    // when the item isn't present (it falls back to a `filter` by reference),
-    // so a realtime "deleted" event for an off-page row would otherwise
-    // decrement `total` with nothing actually removed — corruption that
-    // accumulates over a session. The same length check decides `noop`.
+    const accepts = (item: T) => !options.accept || options.accept(item, bag.meta);
+
+    // `undefined` = the row belongs on another page (`insertPosition: null`).
+    const resolveIndex = (item: T, length: number) : number | undefined => {
+        const resolved : DataCollectionInsertPosition | undefined = typeof options.insertPosition === 'function' ?
+            options.insertPosition(item, bag.meta) :
+            options.insertPosition;
+
+        if (resolved === null) {
+            return undefined;
+        }
+
+        return resolved === 'start' ? 0 : length;
+    };
+
+    const resolveCapacity = () : number | undefined => (
+        typeof options.capacity === 'function' ?
+            options.capacity(bag.meta) :
+            options.capacity
+    );
+
+    // Insert at the resolved position, then honour `capacity`: an overflow
+    // drops ONE tail row, and a row appended past the cap — or placed on
+    // another page by `insertPosition: null` — is not held at all. The cap
+    // never shrinks the list below what is already held (`loadMore()` may
+    // have grown it past a page-size cap). Either way the row exists
+    // server-side, so `total` counts it; the call is `applied` when rows or
+    // `total` changed.
     const create = (item: T, opts?: DataBufferedMutationOptions) => controller.enqueueOrApply(() => {
         const current = raw();
-        const next = mutations.applyCreate(current, ingest(item));
+        const incoming = ingest(item);
 
-        if (next === current) {
+        // `indexOf` is the kernel's identity lookup, not Array#indexOf — the
+        // rule's autofix would call a non-existent `includes`.
+        // eslint-disable-next-line unicorn/prefer-includes
+        const held = mutations.indexOf(current, incoming) !== -1;
+
+        if (!accepts(incoming) || (mutations.flags.dedupCreated && held)) {
             return false;
         }
 
-        const delta = next.length - current.length;
+        const index = resolveIndex(incoming, current.length);
+        const capacity = resolveCapacity();
+        const limit = typeof capacity === 'number' ? Math.max(capacity, current.length) : undefined;
+        const totalKnown = typeof totalRef.value === 'number';
+
+        adjustTotal(1);
+
+        if (typeof index === 'undefined' || (typeof limit === 'number' && index >= limit)) {
+            return totalKnown;
+        }
+
+        const next = [...current.slice(0, index), incoming, ...current.slice(index)];
+
+        if (typeof limit === 'number' && next.length > limit) {
+            next.pop();
+        }
 
         dataRef.value = next;
-        adjustTotal(delta);
 
         return true;
     }, opts);
@@ -157,10 +242,20 @@ export function defineDataCollection<
             return false;
         }
 
+        const index = mutations.indexOf(current, incoming);
+
+        // The row no longer belongs to the result set (e.g. its status left
+        // the active filter) — drop it rather than show a stale match.
+        if (!accepts(next[index] as T)) {
+            dataRef.value = [...current.slice(0, index), ...current.slice(index + 1)];
+            adjustTotal(-1);
+
+            return true;
+        }
+
         if (deep) {
             // Keys onto the held row — it keeps its identity (and proxy).
             // Primitive rows have no keys to assign, so they still replace.
-            const index = mutations.indexOf(current, incoming);
             const held = dataRef.value[index];
 
             if (isObject(held) && isObject(next[index])) {
@@ -175,6 +270,13 @@ export function defineDataCollection<
         return true;
     }, opts);
 
+    // Derive the total delta from the array lengths rather than hardcoding
+    // ±1. A reference-inequality check alone is NOT proof that a row moved:
+    // `applyDelete` under default flags returns a FRESH same-length array
+    // when the item isn't present (it falls back to a `filter` by reference),
+    // so a realtime "deleted" event for an off-page row would otherwise
+    // decrement `total` with nothing actually removed — corruption that
+    // accumulates over a session. The same length check decides `noop`.
     const del = (item: T, opts?: DataBufferedMutationOptions) => controller.enqueueOrApply(() => {
         const current = raw();
         const next = mutations.applyDelete(current, ingest(item));
@@ -220,6 +322,17 @@ export function defineDataCollection<
         delete: del,
         load,
         refresh: (input?: Input) => load(undefined, input),
+        loadMore: (next?: DataSourceMetaInput<Meta>, input?: Input) : Promise<DataLoadOutcome> => {
+            const active = controller.active();
+
+            // This call's page was never requested — report it as not
+            // applied once the running load settles, so the caller retries.
+            if (active) {
+                return active.promise.then(() => ({ status: DataLoadStatus.SUPERSEDED }));
+            }
+
+            return append(next, input);
+        },
         mutate: core.mutate,
         dehydrate: () : DataCollectionSnapshot<T, Meta> => ({
             data: [...raw()],

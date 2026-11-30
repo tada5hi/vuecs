@@ -305,17 +305,34 @@ export function createLoadController<Meta extends object, Input, R>(
         }
     };
 
-    const load = (next?: DataSourceMetaInput<Meta>, input?: Input) : Promise<DataLoadOutcome> => {
+    const start = (
+        next: DataSourceMetaInput<Meta> | undefined,
+        input: Input | undefined,
+        append: boolean,
+    ) : Promise<DataLoadOutcome> => {
         const draft = bag.resolve(pendingDraft ?? bag.snapshot(), next);
 
-        pendingDraft = draft;
+        // An append's draft is the page request, never the base for the
+        // next call: a `refresh()` / filter load superseding a pending
+        // `loadMore()` must start from the query, not from its page offset.
+        if (!append) {
+            pendingDraft = draft;
+        }
+
         inFlight += 1;
 
         const promise : Promise<DataLoadOutcome> = core.run(
             () => options.fetch({ ...draft }, input),
             (result) => {
-                bag.replace(draft);
-                options.apply(result, input);
+                // An appended page describes the rows it added, not the
+                // query — `meta` keeps the query, so a later `load()` /
+                // `refresh()` restarts from it and meta-reading hooks
+                // (`insertPosition`, `capacity`, `accept`) keep seeing it.
+                if (!append) {
+                    bag.replace(draft);
+                }
+
+                options.apply(result, input, append);
             },
         ).then((outcome) => {
             inFlight -= 1;
@@ -336,6 +353,11 @@ export function createLoadController<Meta extends object, Input, R>(
 
         return promise;
     };
+
+    const load = (next?: DataSourceMetaInput<Meta>, input?: Input) => start(next, input, false);
+
+    /** `load()` whose result is appended — it commits no meta (see `start`). */
+    const append = (next?: DataSourceMetaInput<Meta>, input?: Input) => start(next, input, true);
 
     const settle = (apply: () => boolean, opts?: DataMutationOptions) : DataMutationSettledStatus => {
         const status = apply() ? DataMutationStatus.APPLIED : DataMutationStatus.NOOP;
@@ -372,6 +394,7 @@ export function createLoadController<Meta extends object, Input, R>(
 
     return {
         load,
+        append,
         enqueueOrApply,
         /** The latest in-flight load, if any (superseded loads excluded). */
         active: () => active,
