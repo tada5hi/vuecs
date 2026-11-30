@@ -107,8 +107,9 @@ const source = defineDataCollection<User, UserListMeta>({ /* … as above */ });
         <template #default>
             <VCListBody>
                 <template #item="{ data: user }">
+                    <!-- VCListBody's #item slot is untyped (`unknown`) — cast to the row type -->
                     <VCListItem :data="user">
-                        {{ user.name }}
+                        {{ (user as User).name }}
                     </VCListItem>
                 </template>
             </VCListBody>

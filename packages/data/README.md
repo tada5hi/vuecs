@@ -45,7 +45,8 @@ const source = defineDataCollection<User, UserListMeta>({
     <VCList :state="source">
         <VCListBody>
             <template #item="{ data: user }">
-                <VCListItem :data="user">{{ user.name }}</VCListItem>
+                <!-- VCListBody's #item slot is untyped (`unknown`) — cast to the row type -->
+                <VCListItem :data="user">{{ (user as User).name }}</VCListItem>
             </template>
         </VCListBody>
         <VCListEmpty />
