@@ -233,7 +233,9 @@ export default function tailwindTheme(): Theme {
                     label: 'text-sm text-fg cursor-pointer select-none',
                     group: 'inline-flex items-center gap-2',
                     // Segmented group: the radio button is the segment face.
-                    segment: 'inline-flex items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                    // Disabled: matches the radio root / button disabled cue; the
+                    // hover reset keeps a disabled segment from reading as live.
+                    segment: 'inline-flex cursor-pointer items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:text-fg-muted',
                     // `!` because segment + segmentActive are joined, not twMerged (text-fg-muted).
                     segmentActive: 'bg-bg shadow-sm text-fg!',
                 },
