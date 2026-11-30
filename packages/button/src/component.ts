@@ -24,6 +24,9 @@ export const buttonThemeDefaults: ComponentThemeDefinition<ButtonThemeClasses> =
 
 export const VCButton = defineComponent({
     name: 'VCButton',
+    // The render function merges `attrs` onto the root itself; without
+    // this Vue would apply them a second time as fallthrough (#1802).
+    inheritAttrs: false,
     props: buttonProps,
     slots: Object as SlotsType<{
         default: ButtonSlotProps;
