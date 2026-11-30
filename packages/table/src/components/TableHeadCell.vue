@@ -7,16 +7,32 @@ import {
     onBeforeUnmount,
     onMounted,
 } from 'vue';
-import type { ExtractPublicPropTypes, PropType } from 'vue';
-import { themableProps, useComponentTheme, useThemeProps } from '@vuecs/core';
+import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
+import {
+    themableProps,
+    useComponentDefaults,
+    useComponentTheme,
+    useThemeProps,
+} from '@vuecs/core';
 import { useHeadCellCountContext, useTable } from '../composables/context';
-import type { SortDirection, TableHeadCellThemeClasses } from '../types';
+import type {
+    SortDirection,
+    TableHeadCellDefaults,
+    TableHeadCellThemeClasses,
+    TableSortIconSlotProps,
+} from '../types';
+import type {} from '../defaults';
 
 const tableHeadCellThemeDefaults = {
     classes: {
         root: 'vc-table-head-cell',
         sortIcon: 'vc-table-head-cell-sort-icon',
     },
+};
+
+const tableHeadCellBehavioralDefaults: TableHeadCellDefaults = {
+    arrowAsc: '↑',
+    arrowDesc: '↓',
 };
 
 function renderHeadContent(args: {
@@ -107,8 +123,17 @@ export default defineComponent({
     name: 'VCTableHeadCell',
     inheritAttrs: false,
     props: tableHeadCellProps,
+    slots: Object as SlotsType<{
+        default(): unknown;
+        /**
+         * Replaces the sort-direction glyph inside the theme's
+         * `sortIcon` span. Only called while the column is sorted.
+         */
+        'sort-icon'(props: TableSortIconSlotProps): unknown;
+    }>,
     setup(props, { attrs, slots }) {
         const ctx = useTable();
+        const defaults = useComponentDefaults('tableHeadCell', {}, tableHeadCellBehavioralDefaults);
 
         // Register against the head-cell-count context so Shape B
         // (manual <VCTableHeader>) can auto-resolve the empty / loading
@@ -149,6 +174,9 @@ export default defineComponent({
             get themeVariant() {
                 return {
                     ...(themeProps.themeVariant ?? {}),
+                    // Separate from `sorted`, which reads `none` for both an
+                    // unsorted sortable column and a plain one (#1799).
+                    sortable: props.sortable,
                     sorted: sortDirection.value ?? 'none',
                 };
             },
@@ -305,6 +333,33 @@ export default defineComponent({
             ctx?.setSort(props.columnKey, { append: event.shiftKey });
         }
 
+        function renderSortIcon() {
+            const direction = sortDirection.value;
+
+            if (!props.sortable || !direction || !props.columnKey) {
+                return null;
+            }
+
+            const slot = slots['sort-icon'];
+            let content: unknown;
+
+            if (slot) {
+                content = slot({
+                    key: props.columnKey,
+                    direction,
+                    index: sortIndex.value ?? 1,
+                });
+            } else {
+                content = direction === 'asc' ? defaults.value.arrowAsc : defaults.value.arrowDesc;
+            }
+
+            return h('span', {
+                class: theme.value.sortIcon || undefined,
+                'aria-hidden': 'true',
+                'data-sort': direction,
+            }, content as never);
+        }
+
         return () => h(
             'th',
             mergeProps(attrs, {
@@ -352,13 +407,7 @@ export default defineComponent({
                     onSelectorClick,
                     defaultSlot: slots.default,
                 }),
-                props.sortable && sortDirection.value ?
-                    h('span', {
-                        class: theme.value.sortIcon || undefined,
-                        'aria-hidden': 'true',
-                        'data-sort': sortDirection.value,
-                    }, sortDirection.value === 'asc' ? '↑' : '↓') :
-                    null,
+                renderSortIcon(),
             ]) as never,
         );
     },

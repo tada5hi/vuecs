@@ -255,6 +255,9 @@ export function composeTableInner(opts: {
             // used to ignore these slots silently; now it dispatches
             // them with the documented `TableHeadCellSlotProps` shape.
                 const headerSlot = slots?.[`header-${col.key}`];
+                // `#sort-icon` is table-wide: every auto-rendered head
+                // cell receives it (#1800).
+                const sortIconSlot = slots?.['sort-icon'];
                 const cellProps = {
                     key: col.key,
                     columnKey: col.key,
@@ -282,10 +285,16 @@ export function composeTableInner(opts: {
                         },
                     };
 
-                    return h(VCTableHeadCell, cellProps, () => headerSlot(slotProps));
+                    return h(VCTableHeadCell, cellProps, {
+                        default: () => headerSlot(slotProps),
+                        ...(sortIconSlot ? { 'sort-icon': sortIconSlot } : {}),
+                    });
                 }
 
-                return h(VCTableHeadCell, cellProps, () => col.label);
+                return h(VCTableHeadCell, cellProps, {
+                    default: () => col.label,
+                    ...(sortIconSlot ? { 'sort-icon': sortIconSlot } : {}),
+                });
             });
 
             // Place the trigger header cell at the configured edge.

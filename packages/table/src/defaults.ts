@@ -1,6 +1,7 @@
 import type {
     TableEmptyDefaults,
     TableExpandTriggerDefaults,
+    TableHeadCellDefaults,
     TableLoadingDefaults,
     TableSortIndicatorsDefaults,
 } from './types';
@@ -12,6 +13,7 @@ declare module '@vuecs/core' {
         tableEmpty?: ComponentDefaultValues<TableEmptyDefaults>;
         tableLoading?: ComponentDefaultValues<TableLoadingDefaults>;
         tableExpandTrigger?: ComponentDefaultValues<TableExpandTriggerDefaults>;
+        tableHeadCell?: ComponentDefaultValues<TableHeadCellDefaults>;
         tableSortIndicators?: ComponentDefaultValues<TableSortIndicatorsDefaults>;
     }
 }

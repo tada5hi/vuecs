@@ -600,6 +600,33 @@ The numeric sort-position badge (1-based) renders via the
 the primary key keeps the up/down arrow. Themes can override the
 badge via `.vc-table-head-cell[data-sort-index]::after`.
 
+### Sort indicator glyph
+
+A sorted header renders `↑` / `↓` inside the theme's `sortIcon` span.
+Swap the glyphs app-wide through the `tableHeadCell` defaults:
+
+```ts
+app.use(vuecs, {
+    defaults: {
+        tableHeadCell: { arrowAsc: '▲', arrowDesc: '▼' },
+    },
+});
+```
+
+For an icon, or to make ascending point down, use the `#sort-icon`
+slot. `<VCTable>` and `<VCTableLite>` pass it to every auto-rendered
+head cell; a manual `<VCTableHeadCell>` takes it directly. It is only
+called while the column is sorted, and receives
+`{ key, direction, index }` (`index` is the 1-based sort position):
+
+```vue
+<VCTable v-model:sort="sort" :columns :data>
+    <template #sort-icon="{ direction }">
+        <VCIcon :name="direction === 'asc' ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
+    </template>
+</VCTable>
+```
+
 ### `<VCTableSortIndicators>` — discoverable multi-sort UX
 
 Modifier-key-free alternative to Shift-click. Renders a chip row of
@@ -778,6 +805,6 @@ columns-driver setup), reach for the explicit `<VCTablePlaceholder>` +
 | `table` | `density` × `striped` × `bordered` × `hover` × `stickyHeader` | `compact`/`normal`/`spacious` × boolean × boolean × boolean × boolean |
 | `tableRow` | `disabled` / `selected` / `focused` / `rowVariant` | boolean × boolean × boolean × `success` / `warning` / `error` / `info` / `neutral` / `primary` |
 | `tableCell` | `align` / `stickyColumn` / `cellVariant` | `left`/`center`/`right` × boolean × six semantic colors |
-| `tableHeadCell` | `align` / `stickyColumn` / `sorted` | `left`/`center`/`right` × boolean × `asc`/`desc`/`none` |
+| `tableHeadCell` | `align` / `stickyColumn` / `sortable` / `sorted` | `left`/`center`/`right` × boolean × boolean × `asc`/`desc`/`none` |
 | `tableEmpty` | `filtered` | boolean (distinct copy / style for empty-after-filter vs empty-no-data) |
 | `tableLoading` | `overlay` | boolean (in-table band vs absolute overlay for refresh-feedback) |
