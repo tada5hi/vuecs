@@ -7,6 +7,22 @@ import bulmaTheme from '../../src';
 
 const bridge = readFileSync(fileURLToPath(new URL('../../assets/index.css', import.meta.url)), 'utf8');
 
+/** The `z-index` a rule whose selector list names exactly `.<cls>` sets. */
+function zIndexOf(cls: string): string | undefined {
+    const css = bridge.replace(/\/\*[\s\S]*?\*\//g, '');
+
+    for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        const names = selectors.split(',').map((sel) => sel.trim());
+        const z = body.match(/z-index:\s*([^;]+);/);
+
+        if (z && names.includes(`.${cls}`)) {
+            return z[1].trim();
+        }
+    }
+
+    return undefined;
+}
+
 function modalBackgroundRule(): string {
     const match = bridge.match(/(?:^|\n)\.modal-background\s*\{([^}]*)\}/);
 
@@ -28,26 +44,34 @@ describe('overlay backdrop', () => {
         expect(overlay).toContain('modal-background');
     });
 
-    it('stacks the vuecs backdrops at Bulma\'s modal z-index, above a `.navbar` (z 30)', () => {
-        const match = bridge.match(/\.vc-modal-overlay,\s*\.vc-alert-dialog-overlay\s*\{([^}]*)\}/);
+    it('stacks every backdrop and panel at one z-index, above a `.navbar` (z 30)', () => {
+        // One shared level, not backdrop 40 / panel 41: within a level the
+        // browser paints in DOM order, and each portal renders its overlay
+        // before its content, so a dialog opened from another one (an alert
+        // dialog over a modal) dims the first panel at any nesting depth.
+        for (const cls of [
+            'vc-modal-overlay',
+            'vc-modal-content',
+            'vc-alert-dialog-overlay',
+            'vc-alert-dialog-content',
+            'vc-drawer-overlay',
+            'vc-drawer-content',
+        ]) {
+            expect(zIndexOf(cls), cls).toBe('40');
+        }
 
-        expect(match).not.toBeNull();
-        // A literal, like the drawer: reading `--bulma-modal-z` would let a
-        // consumer override lift the backdrop above the fixed z-41 panel.
-        expect(match![1]).toMatch(/z-index:\s*40;/);
         // Not on `.modal-background` itself: inside a native `.modal` that
         // would paint the backdrop over Bulma's own `.modal-content`.
         expect(modalBackgroundRule()).not.toMatch(/z-index/);
     });
 
-    it('centres the modal and alert-dialog panels above the backdrop', () => {
+    it('centres the modal and alert-dialog panels', () => {
         // Without this the alert-dialog panel rendered in page flow,
         // below the fold, behind the backdrop.
         const match = bridge.match(/\.vc-modal-content,\s*\.vc-alert-dialog-content\s*\{([^}]*)\}/);
 
         expect(match).not.toBeNull();
         expect(match![1]).toMatch(/position:\s*fixed/);
-        expect(match![1]).toMatch(/z-index:\s*41/);
         // The individual `translate` property composes with the
         // `vc-overlay-anim` keyframe's `transform`; centring through
         // `transform` was overwritten and the panel slid in off-centre.
@@ -55,7 +79,7 @@ describe('overlay backdrop', () => {
         expect(match![1]).not.toMatch(/transform:/);
     });
 
-    it('stacks portalled floating content above the z-41 panels', () => {
+    it('stacks portalled floating content above the panels', () => {
         // Reka's popper wrapper copies the content's z-index; with `auto`
         // a menu or popover opened inside a modal painted behind it.
         // Submenus portal on their own, so they need the level too.

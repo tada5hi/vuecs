@@ -357,9 +357,11 @@
  * Bulma's own value for it.
  *
  * Bulma's stacking (`--bulma-modal-z: 40`) lives on `.modal` as well, so
- * the vuecs backdrops get 40 and the panels 41, the same literals as the
- * drawer below; reading the variable would let an override lift the
- * backdrop over the fixed panel. That keeps both over a `.navbar` (z 30). The z-index is
+ * every vuecs backdrop and panel (modal, alert dialog, drawer) gets the
+ * literal 40, above a `.navbar` (z 30). One shared level, not backdrop 40 /
+ * panel 41: within a level the browser paints in DOM order and each portal
+ * renders its overlay before its content, so a dialog opened from another
+ * one dims the first panel at any nesting depth. The z-index is
  * scoped to the vuecs classes: on `.modal-background` itself it would
  * cover the panel inside a native `.modal`. The alert dialog shares the
  * modal's panel rules; without them it rendered in page flow, below the
@@ -382,7 +384,7 @@
 
 .vc-modal-content,
 .vc-alert-dialog-content {
-    z-index: 41;
+    z-index: 40;
     position: fixed;
     top: 50%;
     left: 50%;
@@ -407,7 +409,7 @@
 .vc-modal-content.modal-xl { max-width: 1140px; width: calc(100% - 1rem); }
 
 /* Portalled floating content (popover, hover card, tooltip, menus) must
-   stack above the z-41 panels above, or one opened inside a modal paints
+   stack above the z-40 panels above, or one opened inside a modal paints
    behind it. Reka's popper wrapper copies the content's z-index. */
 .vc-popover-content,
 .vc-hover-card-content,
@@ -913,7 +915,8 @@
  * @vuecs/overlays Drawer: Bulma has no side sheet. Reka renders the overlay
  * and panel as standalone portal nodes, so dock the panel to its edge, give
  * it the adaptive scheme surface (dark mode follows `--bulma-scheme-main`)
- * and stack it above the pinned overlay.
+ * and stack overlay and panel at the modal's shared z-index (see the modal
+ * section: DOM order then keeps the panel above its overlay).
  * ──────────────────────────────────────────────────────────────────────── */
 
 .vc-drawer-overlay { z-index: 40; }
@@ -922,7 +925,7 @@
     position: fixed;
     top: 0;
     bottom: 0;
-    z-index: 41;
+    z-index: 40;
     width: min(20rem, 100vw);
     background-color: var(--bulma-scheme-main);
     color: var(--bulma-text);
