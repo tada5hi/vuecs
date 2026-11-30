@@ -1,6 +1,11 @@
 <script lang="ts">
 import { defineComponent, h } from 'vue';
-import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
+import type {
+    ExtractPublicPropTypes,
+    PropType,
+    SlotsType,
+    VNode,
+} from 'vue';
 import { VCButton } from '@vuecs/button';
 import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/core';
 import { VCDrawer } from '@vuecs/overlays';
@@ -45,7 +50,7 @@ export default defineComponent({
         return () => {
             const classes = theme.value;
             const content = h('div', { class: classes.content || undefined }, slots.default?.());
-            const children = [content];
+            const children: VNode[] = [content];
 
             if (props.placement === 'right' || props.placement === 'left') {
                 children.push(h('div', { class: classes.panel || undefined }, slots.filters?.()));
@@ -54,6 +59,7 @@ export default defineComponent({
                     VCDrawer,
                     {
                         side: props.drawerSide,
+                        title: props.toggleLabel ?? defaults.value.toggleLabel,
                         open: props.open,
                         'onUpdate:open': (value: boolean) => emit('update:open', value),
                     },
@@ -70,7 +76,7 @@ export default defineComponent({
                     },
                 );
 
-                children.unshift(drawer as never);
+                children.unshift(drawer);
             }
 
             return h(

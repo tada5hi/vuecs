@@ -64,6 +64,22 @@ describe('<VCFilterLayout>', () => {
         wrapper.unmount();
     });
 
+    it('names the drawer dialog', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const wrapper = mountLayout({ placement: 'drawer', toggleLabel: 'Refine' });
+
+        await wrapper.get('.vc-filter-layout-toggle').trigger('click');
+        await wrapper.vm.$nextTick();
+
+        const dialog = document.body.querySelector('[role=dialog]')!;
+        const labelId = dialog.getAttribute('aria-labelledby')!;
+
+        expect(document.getElementById(labelId)?.textContent).toBe('Refine');
+        expect(warn.mock.calls.some((call) => String(call[0]).includes('DialogTitle'))).toBe(false);
+        warn.mockRestore();
+        wrapper.unmount();
+    });
+
     it('closes the drawer on Escape', async () => {
         const wrapper = mountLayout({ placement: 'drawer' });
 
