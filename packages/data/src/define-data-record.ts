@@ -26,8 +26,6 @@ import type {
 /**
  * Loader-backed single-record state container — the collection
  * variant's sibling for detail views and entity managers.
- *
- * @experimental Surface may still change while consumer adapters land.
  */
 export function defineDataRecord<
     T,

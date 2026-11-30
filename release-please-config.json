@@ -7,7 +7,7 @@
         "packages/button": {"component": "button" },
         "packages/core": {"component": "core" },
         "packages/countdown": {"component": "countdown" },
-        "packages/data": {"component": "data", "prerelease": true, "prerelease-type": "alpha", "versioning": "prerelease" },
+        "packages/data": {"component": "data" },
         "packages/design": {"component": "design" },
         "packages/elements": {"component": "elements" },
         "packages/filters": {"component": "filters", "initial-version": "0.1.0" },

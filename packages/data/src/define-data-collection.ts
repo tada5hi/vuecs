@@ -29,8 +29,6 @@ import type {
  * Rows are NOT deep-reactive by default (the data ref is a `shallowRef`) —
  * replace a row via `update()` rather than mutating its fields in place, or
  * opt into `deep: true`.
- *
- * @experimental Surface may still change while consumer adapters land.
  */
 export function defineDataCollection<
     T,

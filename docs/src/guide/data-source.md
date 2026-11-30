@@ -7,10 +7,6 @@
 
 Both sit on one shared async core: counter-backed `busy`, a `loading` flag for the newest load, an `error` ref, token-guarded latest-wins loading, a `mutate()` wrapper for write gestures, and a `dehydrate()` / `hydrate` pair for SSR.
 
-::: warning Experimental
-`@vuecs/data` is marked `@experimental` and ships on the **alpha pre-release channel** (`x.y.z-alpha.N`, npm dist-tag `alpha`). The API may break between releases without a major bump while the first consumer adapters land; the surface stabilizes to regular releases once they have.
-:::
-
 ## Where it sits vs `defineList()`
 
 The two are complements, split on one question: **do you already have the data, or do you fetch it?**
@@ -29,7 +25,7 @@ Reach for `defineList()` when the data already lives somewhere else (a Pinia sto
 ## Installation
 
 ```bash
-npm install @vuecs/data@alpha
+npm install @vuecs/data
 ```
 
 Peers: `vue` and `@vuecs/core`. There is **no runtime dependency on `@vuecs/list`** in either direction — the `<VCList :state>` binding works by shape.
