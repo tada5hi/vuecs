@@ -148,6 +148,10 @@ export default defineComponent({
         const themeProps = useThemeProps(props, 'align', 'stickyColumn');
         // Sort state is `SortDescriptor[]` since v1.x-B. Find THIS
         // column's entry to drive the indicator arrow + numeric badge.
+        // Sortable AND hosted by a table that can change the sort.
+        // `<VCTableLite>` has no sort machine, so its sortable headers
+        // keep `aria-sort` but drop the clickable affordance.
+        const interactive = computed(() => props.sortable && ctx?.supportsSortMutation !== false);
         const sortDirection = computed<SortDirection | null>(() => {
             if (!props.sortable || !props.columnKey || !ctx) {
                 return null;
@@ -176,7 +180,7 @@ export default defineComponent({
                     ...(themeProps.themeVariant ?? {}),
                     // Separate from `sorted`, which reads `none` for both an
                     // unsorted sortable column and a plain one (#1799).
-                    sortable: props.sortable,
+                    sortable: interactive.value,
                     sorted: sortDirection.value ?? 'none',
                 };
             },
@@ -379,7 +383,7 @@ export default defineComponent({
                 'data-sort-index': sortIndex.value !== null && sortIndex.value > 1 ?
                     String(sortIndex.value) :
                     undefined,
-                tabindex: props.sortable ? 0 : undefined,
+                tabindex: interactive.value ? 0 : undefined,
                 // Explicit `role="columnheader"` is required whenever the
                 // parent table has `role="grid"` (selection-mode active)
                 // OR the header is sortable (vuecs's tabindex pattern).
@@ -388,8 +392,8 @@ export default defineComponent({
                 role: (props.sortable || ctx?.selection.mode.value !== undefined) ?
                     'columnheader' :
                     undefined,
-                onClick: props.sortable ? onClick : undefined,
-                onKeydown: props.sortable ? onKeydown : undefined,
+                onClick: interactive.value ? onClick : undefined,
+                onKeydown: interactive.value ? onKeydown : undefined,
             }),
             ([
                 // Selector head — checkbox in multi mode; empty in

@@ -805,6 +805,6 @@ columns-driver setup), reach for the explicit `<VCTablePlaceholder>` +
 | `table` | `density` × `striped` × `bordered` × `hover` × `stickyHeader` | `compact`/`normal`/`spacious` × boolean × boolean × boolean × boolean |
 | `tableRow` | `disabled` / `selected` / `focused` / `rowVariant` | boolean × boolean × boolean × `success` / `warning` / `error` / `info` / `neutral` / `primary` |
 | `tableCell` | `align` / `stickyColumn` / `cellVariant` | `left`/`center`/`right` × boolean × six semantic colors |
-| `tableHeadCell` | `align` / `stickyColumn` / `sortable` / `sorted` | `left`/`center`/`right` × boolean × boolean × `asc`/`desc`/`none` |
+| `tableHeadCell` | `align` / `stickyColumn` / `sortable` / `sorted` | `left`/`center`/`right` × boolean × boolean (`true` only when the table can sort, so never in `<VCTableLite>`) × `asc`/`desc`/`none` |
 | `tableEmpty` | `filtered` | boolean (distinct copy / style for empty-after-filter vs empty-no-data) |
 | `tableLoading` | `overlay` | boolean (in-table band vs absolute overlay for refresh-feedback) |

@@ -339,7 +339,10 @@ up/down arrow span.
 every auto-rendered head cell. The theme's `sortIcon` span stays
 the wrapper either way. Head cells expose `sortable` as its own
 theme variant, because `sorted: 'none'` cannot tell an unsorted
-sortable column from a plain one (#1799).
+sortable column from a plain one (#1799). The variant, the tab stop
+and the click handlers follow `supportsSortMutation`, so a sortable
+header inside `<VCTableLite>` keeps `aria-sort` but is not presented as
+clickable.
 
 ### `<VCTableSortIndicators>` chip row
 

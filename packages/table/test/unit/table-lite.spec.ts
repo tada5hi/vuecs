@@ -46,6 +46,21 @@ describe('<VCTableLite> (plan 033 v0.2-C)', () => {
         document.body.innerHTML = '';
     });
 
+    it('does not present sortable headers as interactive (no sort machine)', () => {
+        const wrapper = mount(defineComponent({
+            setup() {
+                return () => h(VCTableLite, { columns: columns as never, data: data as never });
+            },
+        }), { global: { plugins: [[vuecsTable, { themes: [{ elements: { tableHeadCell: { variants: { sortable: { true: { root: 'is-sortable' } } } } } }] }]] } });
+
+        const header = wrapper.element.querySelector('thead th') as HTMLElement;
+
+        // `sortable` themes add a clickable affordance; clicking cannot sort
+        // in Lite, so neither the variant nor the tab stop applies.
+        expect(header.classList.contains('is-sortable')).toBe(false);
+        expect(header.hasAttribute('tabindex')).toBe(false);
+    });
+
     it('renders the columns driver auto-render path', () => {
         const wrapper = mount(defineComponent({
             setup() {
