@@ -953,7 +953,8 @@ export default function tailwindTheme(): Theme {
                     root: 'rounded-lg border border-dashed border-border p-8 text-center',
                     icon: 'text-3xl text-fg-muted',
                     title: 'text-base font-semibold text-fg',
-                    description: 'max-w-prose text-sm text-fg-muted',
+                    // `mx-auto` centers the narrowed block under the icon/title.
+                    description: 'mx-auto max-w-prose text-sm text-fg-muted',
                     action: 'inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1',
                 },
                 variants: {
