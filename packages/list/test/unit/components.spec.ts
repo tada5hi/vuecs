@@ -134,6 +134,14 @@ describe('VCListBody — render condition + iteration', () => {
 });
 
 describe('VCListItem — slot props + row state', () => {
+    it('applies a passed class once (attrs are merged by hand, not as fallthrough)', () => {
+        const wrapper = withVuecs(() => h(VCList, { data: [{ id: 1, name: 'a' }] as User[] }, { default: () => [h(VCListItem, { data: { id: 1, name: 'a' }, class: 'x' })] }));
+
+        const classes = wrapper.find('.vc-list-item').element.className.split(/\s+/);
+
+        expect(classes.filter((c) => c === 'x')).toHaveLength(1);
+    });
+
     it('exposes resolved item-level classes via the default slot', () => {
         const wrapper = withVuecs(() => h(VCList, { data: [{ id: 1, name: 'a' }] as User[] }, {
             default: () => [h(VCListBody, {}, {
