@@ -1,5 +1,6 @@
 import { isObject } from '@vuecs/core';
 import { isColorMode } from '@vuecs/design';
+import { DEFAULT_COOKIE_OPTIONS } from './cookie-defaults';
 import type { ColorMode } from '@vuecs/design';
 
 /*
@@ -54,11 +55,13 @@ export function readStringRecord(value: unknown): Record<string, string> {
 
 /**
  * The cookie attributes the module documents (`maxAge`, `sameSite`,
- * `domain`, `secure`, `path`), each kept only when it has the right type.
+ * `domain`, `secure`, `path`). A valid value is kept; an invalid one falls
+ * back to the documented default (`maxAge` 1 year, `sameSite` `lax`,
+ * `path` `/`) or is left out when there is none (`domain`, `secure`).
  * Unknown keys are dropped so they never reach `useCookie`.
  */
 export function readCookieOptions(value: unknown): Record<string, unknown> {
-    const options: Record<string, unknown> = {};
+    const options: Record<string, unknown> = { ...DEFAULT_COOKIE_OPTIONS };
 
     if (!isObject(value)) {
         return options;
@@ -78,10 +81,12 @@ export function readCookieOptions(value: unknown): Record<string, unknown> {
         options.secure = raw.secure;
     }
 
-    for (const key of ['domain', 'path'] as const) {
-        if (typeof raw[key] === 'string' && raw[key].length > 0) {
-            options[key] = raw[key];
-        }
+    if (typeof raw.domain === 'string' && raw.domain.length > 0) {
+        options.domain = raw.domain;
+    }
+
+    if (typeof raw.path === 'string' && raw.path.length > 0) {
+        options.path = raw.path;
     }
 
     return options;

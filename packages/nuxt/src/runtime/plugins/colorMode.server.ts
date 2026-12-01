@@ -3,6 +3,7 @@ import { inject } from 'vue';
 // @ts-expect-error resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRuntimeConfig } from '#imports';
+import { readString } from '../utils/config';
 
 /**
  * Server-only plugin that applies `.dark` / `.light` to the `<html>`
@@ -42,7 +43,7 @@ export default defineNuxtPlugin({
             return;
         }
 
-        const cookieName = colorModeConfig.cookieName || 'vc-color-mode';
+        const cookieName = readString(colorModeConfig.cookieName, 'vc-color-mode');
         const cookie = useCookie<'light' | 'dark' | 'system' | undefined>(
             cookieName,
             { default: () => undefined },

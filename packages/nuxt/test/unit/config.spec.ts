@@ -40,37 +40,47 @@ describe('runtime config guards', () => {
         expect({ ...readStringRecord(['blue']) }).toEqual({});
     });
 
+    const DEFAULTS = {
+        maxAge: 60 * 60 * 24 * 365, 
+        sameSite: 'lax', 
+        path: '/', 
+    };
+
     it('readCookieOptions keeps documented attributes with the right type', () => {
         expect(readCookieOptions({
             maxAge: 3600,
             sameSite: 'strict',
             secure: true,
             domain: '.example.com',
-            path: '/',
+            path: '/app',
         })).toEqual({
             maxAge: 3600,
             sameSite: 'strict',
             secure: true,
             domain: '.example.com',
-            path: '/',
+            path: '/app',
         });
 
-        expect(readCookieOptions({ sameSite: false })).toEqual({ sameSite: false });
+        expect(readCookieOptions({ sameSite: false })).toEqual({ ...DEFAULTS, sameSite: false });
     });
 
-    it('readCookieOptions drops malformed and unknown attributes', () => {
+    it('readCookieOptions restores the documented default for an invalid attribute, keeping valid siblings', () => {
+        // e.g. NUXT_PUBLIC_VUECS_COOKIE_MAX_AGE=abc must not turn the preference into a session cookie
+        expect(readCookieOptions({ maxAge: 'abc', domain: '.example.com' })).toEqual({ ...DEFAULTS, domain: '.example.com' });
+        expect(readCookieOptions({ maxAge: -1 })).toEqual(DEFAULTS);
+        expect(readCookieOptions({ maxAge: Infinity })).toEqual(DEFAULTS);
+        expect(readCookieOptions({ sameSite: 'sometimes', maxAge: 60 })).toEqual({ ...DEFAULTS, maxAge: 60 });
+    });
+
+    it('readCookieOptions drops unknown and default-less invalid attributes', () => {
         expect(readCookieOptions({
-            maxAge: 'abc',
-            sameSite: 'sometimes',
             secure: 'yes',
             domain: '',
             path: 7,
             httpOnly: true,
             encode: 'x',
-        })).toEqual({});
-        expect(readCookieOptions({ maxAge: -1 })).toEqual({});
-        expect(readCookieOptions({ maxAge: Infinity })).toEqual({});
-        expect(readCookieOptions('lax')).toEqual({});
-        expect(readCookieOptions(undefined)).toEqual({});
+        })).toEqual(DEFAULTS);
+        expect(readCookieOptions('lax')).toEqual(DEFAULTS);
+        expect(readCookieOptions(undefined)).toEqual(DEFAULTS);
     });
 });
