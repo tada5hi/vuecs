@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.6.1](https://github.com/tada5hi/vuecs/compare/forms-v5.6.0...forms-v5.6.1) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+
 ## [5.6.0](https://github.com/tada5hi/vuecs/compare/forms-v5.5.0...forms-v5.6.0) (2026-12-01)
 
 

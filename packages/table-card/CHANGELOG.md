@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.3](https://github.com/tada5hi/vuecs/compare/table-card-v0.1.2...table-card-v0.1.3) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/data bumped from ^1.0.0 to ^1.0.1
+    * @vuecs/elements bumped from ^1.7.1 to ^1.7.2
+    * @vuecs/forms bumped from ^5.6.0 to ^5.6.1
+    * @vuecs/pagination bumped from ^2.4.0 to ^2.4.1
+    * @vuecs/table bumped from ^1.7.0 to ^1.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/elements bumped from ^1.7.1 to ^1.7.2
+    * @vuecs/forms bumped from ^5.6.0 to ^5.6.1
+    * @vuecs/pagination bumped from ^2.4.0 to ^2.4.1
+    * @vuecs/table bumped from ^1.7.0 to ^1.7.1
+
 ## [0.1.2](https://github.com/tada5hi/vuecs/compare/table-card-v0.1.1...table-card-v0.1.2) (2026-12-01)
 
 

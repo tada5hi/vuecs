@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.3](https://github.com/tada5hi/vuecs/compare/tree-v1.0.2...tree-v1.0.3) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+
 ## [1.0.2](https://github.com/tada5hi/vuecs/compare/tree-v1.0.1...tree-v1.0.2) (2026-12-01)
 
 

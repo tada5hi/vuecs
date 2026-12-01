@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.4](https://github.com/tada5hi/vuecs/compare/placeholder-v1.1.3...placeholder-v1.1.4) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+
 ## [1.1.3](https://github.com/tada5hi/vuecs/compare/placeholder-v1.1.2...placeholder-v1.1.3) (2026-12-01)
 
 

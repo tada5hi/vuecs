@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.1](https://github.com/tada5hi/vuecs/compare/overlays-v1.4.0...overlays-v1.4.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* forward late props, bulma dialog surface, nuxt config guards ([#1817](https://github.com/tada5hi/vuecs/issues/1817)) ([a238876](https://github.com/tada5hi/vuecs/commit/a238876efa702c2b1ef58f84b2926c420c0beb57))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+
 ## [1.4.0](https://github.com/tada5hi/vuecs/compare/overlays-v1.3.2...overlays-v1.4.0) (2026-12-01)
 
 
