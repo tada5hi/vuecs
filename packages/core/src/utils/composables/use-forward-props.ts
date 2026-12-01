@@ -2,6 +2,8 @@ import {
     camelize,
     computed,
     getCurrentInstance,
+    onBeforeUpdate,
+    shallowRef,
     toRef,
 } from 'vue';
 import type { ComputedRef } from 'vue';
@@ -34,7 +36,22 @@ export function useForwardProps<T extends Record<string, any>>(props: T): Comput
     const refProps = toRef(props);
     const declaredKeys = Object.keys(declaredProps);
 
+    // Which keys the parent passes is read from `vm.vnode`, which is not
+    // reactive. A component update (Vue swaps in the new vnode and props
+    // before `beforeUpdate`) bumps this, so a key that appears or disappears
+    // without its resolved value changing — an explicit `false` on a Boolean
+    // prop Vue already cast to `false` — is still picked up.
+    const updates = shallowRef(0);
+
+    if (vm) {
+        onBeforeUpdate(() => {
+            updates.value++;
+        });
+    }
+
     return computed(() => {
+        void updates.value;
+
         const current = refProps.value as Record<string, unknown>;
 
         // Read every declared prop so each one is a dependency: a prop with no

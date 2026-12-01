@@ -162,4 +162,39 @@ describe('useForwardProps', () => {
         mount(Inner);
         expect(resolved).toEqual({});
     });
+
+    it('tracks an explicit false on a Boolean without a default being added and removed', async () => {
+        let resolved: Record<string, unknown> | undefined;
+
+        const Inner = defineComponent({
+            name: 'Inner',
+            props: { open: { type: Boolean } },
+            setup(props) {
+                const forwarded = useForwardProps(props);
+
+                return () => {
+                    resolved = forwarded.value;
+
+                    return h('div');
+                };
+            },
+        });
+
+        const extra = ref<Record<string, unknown>>({});
+
+        mount(defineComponent({
+            setup() {
+                return () => h(Inner, extra.value);
+            },
+        }));
+        expect(resolved).toEqual({});
+
+        extra.value = { open: false };
+        await nextTick();
+        expect(resolved).toEqual({ open: false });
+
+        extra.value = {};
+        await nextTick();
+        expect(resolved).toEqual({});
+    });
 });
