@@ -56,7 +56,10 @@ export default defineConfig({
     // Single worker locally to keep diff output readable; CI can override.
     workers: process.env.CI ? 2 : 1,
 
-    reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+    // CI uploads the HTML report only when a comparison fails; `onlyFailures`
+    // keeps it to the failed / flaky tests (with their diff attachments)
+    // instead of every passing route × theme screenshot.
+    reporter: process.env.CI ? [['github'], ['html', { open: 'never', onlyFailures: true }]] : 'list',
 
     use: {
         // Each spec composes its own base URL based on theme.
