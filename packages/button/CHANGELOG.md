@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.1](https://github.com/tada5hi/vuecs/compare/button-v1.5.0...button-v1.5.1) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+
 ## [1.5.0](https://github.com/tada5hi/vuecs/compare/button-v1.4.4...button-v1.5.0) (2026-12-01)
 
 

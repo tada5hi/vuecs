@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.2](https://github.com/tada5hi/vuecs/compare/elements-v1.7.1...elements-v1.7.2) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/placeholder bumped from ^1.1.3 to ^1.1.4
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/placeholder bumped from ^1.1.3 to ^1.1.4
+
 ## [1.7.1](https://github.com/tada5hi/vuecs/compare/elements-v1.7.0...elements-v1.7.1) (2026-12-01)
 
 

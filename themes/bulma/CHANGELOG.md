@@ -1,5 +1,34 @@
 # Changelog
 
+## [5.8.1](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.8.0...theme-bulma-v5.8.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* forward late props, bulma dialog surface, nuxt config guards ([#1817](https://github.com/tada5hi/vuecs/issues/1817)) ([a238876](https://github.com/tada5hi/vuecs/commit/a238876efa702c2b1ef58f84b2926c420c0beb57))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.0 to ^1.5.1
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/countdown bumped from ^2.1.3 to ^2.1.4
+    * @vuecs/design bumped from ^1.2.3 to ^1.2.4
+    * @vuecs/elements bumped from ^1.7.1 to ^1.7.2
+    * @vuecs/forms bumped from ^5.6.0 to ^5.6.1
+    * @vuecs/gravatar bumped from ^2.1.5 to ^2.1.6
+    * @vuecs/list bumped from ^1.4.0 to ^1.4.1
+    * @vuecs/navigation bumped from ^4.6.0 to ^4.6.1
+    * @vuecs/overlays bumped from ^1.4.0 to ^1.4.1
+    * @vuecs/pagination bumped from ^2.4.0 to ^2.4.1
+    * @vuecs/placeholder bumped from ^1.1.3 to ^1.1.4
+    * @vuecs/timeago bumped from ^2.2.3 to ^2.2.4
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.0 to ^3.7.1
+    * @vuecs/design bumped from ^1.2.3 to ^1.2.4
+
 ## [5.8.0](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.7.1...theme-bulma-v5.8.0) (2026-12-01)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.1](https://github.com/tada5hi/vuecs/compare/core-v3.7.0...core-v3.7.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* forward late props, bulma dialog surface, nuxt config guards ([#1817](https://github.com/tada5hi/vuecs/issues/1817)) ([a238876](https://github.com/tada5hi/vuecs/commit/a238876efa702c2b1ef58f84b2926c420c0beb57))
+
 ## [3.7.0](https://github.com/tada5hi/vuecs/compare/core-v3.6.1...core-v3.7.0) (2026-12-01)
 
 
