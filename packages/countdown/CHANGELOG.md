@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.3](https://github.com/tada5hi/vuecs/compare/countdown-v2.1.2...countdown-v2.1.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [2.1.2](https://github.com/tada5hi/vuecs/compare/countdown-v2.1.1...countdown-v2.1.2) (2026-10-27)
 
 

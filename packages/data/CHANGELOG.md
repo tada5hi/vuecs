@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.0.0](https://github.com/tada5hi/vuecs/compare/data-v1.0.0-alpha.2...data-v1.0.0) (2026-12-01)
+
+
+### Features
+
+* **data:** add realtime insert placement, result-set filtering and loadMore ([#1808](https://github.com/tada5hi/vuecs/issues/1808)) ([b674ae2](https://github.com/tada5hi/vuecs/commit/b674ae2b9276078af9a72c7c971d3c4169480fb9))
+* **data:** promote to the stable release channel ([22774ef](https://github.com/tada5hi/vuecs/commit/22774ef0d4d236c932876ffa0a7ea1b80e2145f5))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/list bumped from ^1.3.1 to ^1.4.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [1.0.0-alpha.2](https://github.com/tada5hi/vuecs/compare/data-v1.0.0-alpha.1...data-v1.0.0-alpha.2) (2026-11-23)
 
 

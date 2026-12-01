@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.7.1](https://github.com/tada5hi/vuecs/compare/elements-v1.7.0...elements-v1.7.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/placeholder bumped from ^1.1.2 to ^1.1.3
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/placeholder bumped from ^1.1.2 to ^1.1.3
+
 ## [1.7.0](https://github.com/tada5hi/vuecs/compare/elements-v1.6.0...elements-v1.7.0) (2026-11-23)
 
 

@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.1.0 (2026-12-01)
+
+
+### Features
+
+* add @vuecs/filters, VCDrawer and table sort state ([#1804](https://github.com/tada5hi/vuecs/issues/1804)) ([a26ea67](https://github.com/tada5hi/vuecs/commit/a26ea6750ac89fc48d74f35335270811d6586737))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.4.4 to ^1.5.0
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/forms bumped from ^5.5.0 to ^5.6.0
+    * @vuecs/overlays bumped from ^1.3.2 to ^1.4.0
+  * peerDependencies
+    * @vuecs/button bumped from ^1.4.4 to ^1.5.0
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/forms bumped from ^5.5.0 to ^5.6.0
+    * @vuecs/overlays bumped from ^1.3.2 to ^1.4.0

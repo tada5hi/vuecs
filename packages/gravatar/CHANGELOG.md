@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.1.5](https://github.com/tada5hi/vuecs/compare/gravatar-v2.1.4...gravatar-v2.1.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/elements bumped from ^1.7.0 to ^1.7.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/elements bumped from ^1.7.0 to ^1.7.1
+
 ## [2.1.4](https://github.com/tada5hi/vuecs/compare/gravatar-v2.1.3...gravatar-v2.1.4) (2026-11-23)
 
 

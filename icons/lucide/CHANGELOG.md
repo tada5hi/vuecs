@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.3](https://github.com/tada5hi/vuecs/compare/icons-lucide-v1.3.2...icons-lucide-v1.3.3) (2026-12-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [1.3.2](https://github.com/tada5hi/vuecs/compare/icons-lucide-v1.3.1...icons-lucide-v1.3.2) (2026-10-27)
 
 

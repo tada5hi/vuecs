@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.4.0](https://github.com/tada5hi/vuecs/compare/list-v1.3.1...list-v1.4.0) (2026-12-01)
+
+
+### Features
+
+* sortable head-cell variant, sort-icon slot, attrs and bulma overlay fixes ([#1809](https://github.com/tada5hi/vuecs/issues/1809)) ([5dedda1](https://github.com/tada5hi/vuecs/commit/5dedda121dc7aa2c4baa393010df9641586df95e)), closes [#1803](https://github.com/tada5hi/vuecs/issues/1803)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [1.3.1](https://github.com/tada5hi/vuecs/compare/list-v1.3.0...list-v1.3.1) (2026-10-27)
 
 

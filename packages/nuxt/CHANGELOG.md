@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.3.1](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.0...nuxt-v1.3.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/design bumped from ^1.2.2 to ^1.2.3
+    * @vuecs/locale bumped from ^1.2.0 to ^1.2.1
+
 ## [1.3.0](https://github.com/tada5hi/vuecs/compare/nuxt-v1.2.3...nuxt-v1.3.0) (2026-11-30)
 
 
