@@ -79,6 +79,21 @@ describe('overlay backdrop', () => {
         expect(match![1]).not.toMatch(/transform:/);
     });
 
+    it.each([
+        ['modal', modalThemeDefaults],
+        ['alertDialog', alertDialogThemeDefaults],
+    ] as const)('gives the %s panel a scheme-aware surface, not a fixed white (#1810)', (name, defaults) => {
+        const manager = new ThemeManager({ themes: [bulmaTheme()] });
+        const content = manager.resolve(name, defaults as never).content.split(' ');
+
+        expect(content).not.toContain('has-background-white');
+
+        const match = bridge.match(/\.vc-modal-content,\s*\.vc-alert-dialog-content\s*\{([^}]*)\}/);
+
+        expect(match![1]).toMatch(/background-color:\s*var\(--bulma-scheme-main\)/);
+        expect(match![1]).toMatch(/(?:^|[;\s])color:\s*var\(--bulma-text\)/);
+    });
+
     it('stacks portalled floating content above the panels', () => {
         // Reka's popper wrapper copies the content's z-index; with `auto`
         // a menu or popover opened inside a modal painted behind it.

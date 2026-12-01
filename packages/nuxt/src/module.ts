@@ -5,6 +5,7 @@ import type {
     LocaleOptions,
     ModuleOptions,
 } from './types';
+import { DEFAULT_COOKIE_OPTIONS } from './runtime/utils/cookie-defaults';
 import {
     addImports,
     addPlugin,
@@ -68,9 +69,7 @@ export default defineNuxtModule<ModuleOptions>({
         // Documented defaults match the doc-site claim of 1y / lax. Spread
         // the user-provided cookie options on top so they win per-key.
         const cookieOptions: CookieOptions = {
-            maxAge: 60 * 60 * 24 * 365,
-            sameSite: 'lax',
-            path: '/',
+            ...DEFAULT_COOKIE_OPTIONS,
             ...(options.cookie || {}),
         };
 

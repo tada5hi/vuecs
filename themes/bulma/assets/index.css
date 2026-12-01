@@ -398,6 +398,11 @@
        radius via the design-system token so the modal panel reads as
        a card. */
     border-radius: var(--vc-radius-lg);
+    /* Scheme-aware surface, like `.vc-drawer-content`: a fixed
+       `has-background-white` stayed white in dark mode while the title
+       and description turned light (#1810). */
+    background-color: var(--bulma-scheme-main);
+    color: var(--bulma-text);
 }
 
 .vc-modal-content.vc-modal-xs,

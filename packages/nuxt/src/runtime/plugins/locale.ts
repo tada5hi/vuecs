@@ -5,6 +5,7 @@ import type { App } from 'vue';
 // @ts-expect-error resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRequestHeaders, useRuntimeConfig } from '#imports';
+import { readCookieOptions, readString, readStringArray } from '../utils/config';
 
 type NuxtAppLike = { vueApp: App };
 
@@ -39,18 +40,15 @@ export default defineNuxtPlugin({
             return;
         }
 
-        const cookieName = localeConfig.cookieName || 'vc-locale';
-        const initial = (localeConfig.value || 'auto') as LocaleSource;
-        const fallback = localeConfig.fallback || 'en-US';
-        const supported = Array.isArray(localeConfig.supported) ?
-            (localeConfig.supported as string[]) :
-            [];
+        const cookieName = readString(localeConfig.cookieName, 'vc-locale');
+        const initial: LocaleSource = readString(localeConfig.value, 'auto');
+        const fallback = readString(localeConfig.fallback, 'en-US');
+        const supported = readStringArray(localeConfig.supported);
 
         // Locale cookie attributes — populated by the module from
         // `vuecs.localeCookie` (falling back to `vuecs.cookie`).
-        const cookieOptions = (config.public.vuecs?.localeCookie ||
-            config.public.vuecs?.cookie ||
-            {}) as Record<string, unknown>;
+        const cookieOptions = readCookieOptions(config.public.vuecs?.localeCookie ||
+            config.public.vuecs?.cookie);
 
         const cookie = useCookie<LocaleSource>(cookieName, {
             default: () => initial,

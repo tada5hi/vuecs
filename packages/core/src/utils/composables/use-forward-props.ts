@@ -2,6 +2,8 @@ import {
     camelize,
     computed,
     getCurrentInstance,
+    onBeforeUpdate,
+    shallowRef,
     toRef,
 } from 'vue';
 import type { ComputedRef } from 'vue';
@@ -32,18 +34,40 @@ export function useForwardProps<T extends Record<string, any>>(props: T): Comput
     }, {});
 
     const refProps = toRef(props);
+    const declaredKeys = Object.keys(declaredProps);
+
+    // Which keys the parent passes is read from `vm.vnode`, which is not
+    // reactive. A component update (Vue swaps in the new vnode and props
+    // before `beforeUpdate`) bumps this, so a key that appears or disappears
+    // without its resolved value changing — an explicit `false` on a Boolean
+    // prop Vue already cast to `false` — is still picked up.
+    const updates = shallowRef(0);
+
+    if (vm) {
+        onBeforeUpdate(() => {
+            updates.value++;
+        });
+    }
 
     return computed(() => {
-        const preservedProps: Record<string, unknown> = {};
-        const assignedProps = vm?.vnode.props ?? {};
+        void updates.value;
 
-        Object.keys(assignedProps).forEach((key) => {
-            preservedProps[camelize(key)] = assignedProps[key];
-        });
+        const current = refProps.value as Record<string, unknown>;
 
-        return Object.keys({ ...defaultProps, ...preservedProps }).reduce<Record<string, unknown>>((prev, curr) => {
-            if ((refProps.value as Record<string, unknown>)[curr] !== undefined) {
-                prev[curr] = (refProps.value as Record<string, unknown>)[curr];
+        // Read every declared prop so each one is a dependency: a prop with no
+        // default that is absent at setup and passed later (a dynamic `v-bind`
+        // object) must still reach the inner component (#1815).
+        for (const key of declaredKeys) {
+            void current[key];
+        }
+
+        // `vm.vnode` is the current vnode here: Vue swaps it in before it
+        // updates the props this computed depends on.
+        const assignedKeys = Object.keys(vm?.vnode.props ?? {}).map((key) => camelize(key));
+
+        return [...new Set([...Object.keys(defaultProps), ...assignedKeys])].reduce<Record<string, unknown>>((prev, curr) => {
+            if (current[curr] !== undefined) {
+                prev[curr] = current[curr];
             }
 
             return prev;

@@ -931,7 +931,7 @@ export default function bulmaTheme(): Theme {
                     // `.modal-content` is Bulma's centered panel host. Use
                     // it directly (skipping `.modal-card`); width sizing is
                     // wired in the bridge CSS for `.modal-sm/lg/xl`.
-                    content: 'modal-content has-background-white p-5 vc-overlay-anim',
+                    content: 'modal-content p-5 vc-overlay-anim',
                     header: 'is-flex is-flex-direction-column',
                     title: 'title is-5',
                     description: 'subtitle is-size-7 has-text-grey',
@@ -984,7 +984,7 @@ export default function bulmaTheme(): Theme {
             alertDialog: {
                 classes: {
                     overlay: 'modal-background vc-overlay-fade-anim',
-                    content: 'modal-content has-background-white p-5 vc-overlay-anim',
+                    content: 'modal-content p-5 vc-overlay-anim',
                     header: 'is-flex is-flex-direction-column',
                     title: 'title is-5',
                     description: 'subtitle is-size-7 has-text-grey',

@@ -7,6 +7,7 @@ import type { UseColorPaletteReturn } from '@vuecs/design';
 import '../../config';
 // @ts-expect-error resolved by Nuxt at build time
 import { useCookie, useRuntimeConfig } from '#imports';
+import { readCookieOptions, readString, readStringRecord } from '../utils/config';
 
 /**
  * SSR-safe palette composable. Backed by a Nuxt cookie so the server
@@ -27,14 +28,13 @@ export function useColorPalette(): UseColorPaletteReturn<NuxtColorPaletteConfig>
     const config = useRuntimeConfig();
     const colorPaletteConfig = config.public.vuecs?.colorPalette;
 
-    const cookieName = colorPaletteConfig?.cookieName || 'vc-color-palette';
-    const initial = (colorPaletteConfig?.value || {}) as NuxtColorPaletteConfig;
+    const cookieName = readString(colorPaletteConfig?.cookieName, 'vc-color-palette');
+    const initial = { ...readStringRecord(colorPaletteConfig?.value) } as NuxtColorPaletteConfig;
 
     // Palette cookie attributes — populated by the Nuxt module from
     // `vuecs.paletteCookie` (falling back to `vuecs.cookie`).
-    const cookieOptions = (config.public.vuecs?.paletteCookie ||
-        config.public.vuecs?.cookie ||
-        {}) as Record<string, unknown>;
+    const cookieOptions = readCookieOptions(config.public.vuecs?.paletteCookie ||
+        config.public.vuecs?.cookie);
 
     const cookie = useCookie<NuxtColorPaletteConfig>(cookieName, {
         default: () => ({ ...initial }),
