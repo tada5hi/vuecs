@@ -1,5 +1,32 @@
 # Changelog
 
+## [7.8.0](https://github.com/tada5hi/vuecs/compare/theme-bootstrap-v7.7.1...theme-bootstrap-v7.8.0) (2026-12-01)
+
+
+### Features
+
+* add @vuecs/filters, VCDrawer and table sort state ([#1804](https://github.com/tada5hi/vuecs/issues/1804)) ([a26ea67](https://github.com/tada5hi/vuecs/commit/a26ea6750ac89fc48d74f35335270811d6586737))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.4.4 to ^1.5.0
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/countdown bumped from ^2.1.2 to ^2.1.3
+    * @vuecs/elements bumped from ^1.7.0 to ^1.7.1
+    * @vuecs/forms bumped from ^5.5.0 to ^5.6.0
+    * @vuecs/gravatar bumped from ^2.1.4 to ^2.1.5
+    * @vuecs/list bumped from ^1.3.1 to ^1.4.0
+    * @vuecs/navigation bumped from ^4.5.2 to ^4.6.0
+    * @vuecs/overlays bumped from ^1.3.2 to ^1.4.0
+    * @vuecs/pagination bumped from ^2.3.0 to ^2.4.0
+    * @vuecs/placeholder bumped from ^1.1.2 to ^1.1.3
+    * @vuecs/timeago bumped from ^2.2.2 to ^2.2.3
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [7.7.1](https://github.com/tada5hi/vuecs/compare/theme-bootstrap-v7.7.0...theme-bootstrap-v7.7.1) (2026-11-30)
 
 

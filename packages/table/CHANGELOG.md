@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.7.0](https://github.com/tada5hi/vuecs/compare/table-v1.6.3...table-v1.7.0) (2026-12-01)
+
+
+### Features
+
+* add @vuecs/filters, VCDrawer and table sort state ([#1804](https://github.com/tada5hi/vuecs/issues/1804)) ([a26ea67](https://github.com/tada5hi/vuecs/commit/a26ea6750ac89fc48d74f35335270811d6586737))
+* sortable head-cell variant, sort-icon slot, attrs and bulma overlay fixes ([#1809](https://github.com/tada5hi/vuecs/issues/1809)) ([5dedda1](https://github.com/tada5hi/vuecs/commit/5dedda121dc7aa2c4baa393010df9641586df95e)), closes [#1803](https://github.com/tada5hi/vuecs/issues/1803)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/placeholder bumped from ^1.1.2 to ^1.1.3
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+    * @vuecs/placeholder bumped from ^1.1.2 to ^1.1.3
+
 ## [1.6.3](https://github.com/tada5hi/vuecs/compare/table-v1.6.2...table-v1.6.3) (2026-10-27)
 
 

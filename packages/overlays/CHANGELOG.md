@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.4.0](https://github.com/tada5hi/vuecs/compare/overlays-v1.3.2...overlays-v1.4.0) (2026-12-01)
+
+
+### Features
+
+* add @vuecs/filters, VCDrawer and table sort state ([#1804](https://github.com/tada5hi/vuecs/issues/1804)) ([a26ea67](https://github.com/tada5hi/vuecs/commit/a26ea6750ac89fc48d74f35335270811d6586737))
+* adopt reka-ui 2.12 features and bridge Config translations ([#1812](https://github.com/tada5hi/vuecs/issues/1812)) ([6e91096](https://github.com/tada5hi/vuecs/commit/6e91096d1d45a13bde1eef471df79732c227268c))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.6.1 to ^3.7.0
+
 ## [1.3.2](https://github.com/tada5hi/vuecs/compare/overlays-v1.3.1...overlays-v1.3.2) (2026-10-27)
 
 

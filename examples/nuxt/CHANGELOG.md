@@ -1,5 +1,39 @@
 # Changelog
 
+## [6.6.0](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.5.1...examples-nuxt-v6.6.0) (2026-12-01)
+
+
+### Features
+
+* add @vuecs/filters, VCDrawer and table sort state ([#1804](https://github.com/tada5hi/vuecs/issues/1804)) ([a26ea67](https://github.com/tada5hi/vuecs/commit/a26ea6750ac89fc48d74f35335270811d6586737))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 23 updates ([#1807](https://github.com/tada5hi/vuecs/issues/1807)) ([ff5207d](https://github.com/tada5hi/vuecs/commit/ff5207d5e36d2152e67908d26380d2e7fa349b91))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.4.4 to ^1.5.0
+    * @vuecs/countdown bumped from ^2.1.2 to ^2.1.3
+    * @vuecs/design bumped from ^1.2.2 to ^1.2.3
+    * @vuecs/elements bumped from ^1.7.0 to ^1.7.1
+    * @vuecs/forms bumped from ^5.5.0 to ^5.6.0
+    * @vuecs/gravatar bumped from ^2.1.4 to ^2.1.5
+    * @vuecs/icon bumped from ^1.1.3 to ^1.1.4
+    * @vuecs/icons-font-awesome bumped from ^1.3.2 to ^1.3.3
+    * @vuecs/link bumped from ^2.1.3 to ^2.1.4
+    * @vuecs/list bumped from ^1.3.1 to ^1.4.0
+    * @vuecs/navigation bumped from ^4.5.2 to ^4.6.0
+    * @vuecs/nuxt bumped from ^1.3.0 to ^1.3.1
+    * @vuecs/overlays bumped from ^1.3.2 to ^1.4.0
+    * @vuecs/pagination bumped from ^2.3.0 to ^2.4.0
+    * @vuecs/theme-tailwind bumped from ^6.8.0 to ^6.9.0
+    * @vuecs/timeago bumped from ^2.2.2 to ^2.2.3
+
 ## [6.5.1](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.5.0...examples-nuxt-v6.5.1) (2026-11-30)
 
 
