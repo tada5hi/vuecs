@@ -1,4 +1,4 @@
-import { isObject, useConfig } from '@vuecs/core';
+import { useConfig } from '@vuecs/core';
 import {
     COLOR_PALETTE_STYLE_ELEMENT_ID,
     THEME_RUNTIME_MANAGER_SYMBOL,
@@ -10,6 +10,7 @@ import '../../config';
 // @ts-expect-error resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRuntimeConfig } from '#imports';
+import { readString, readStringRecord } from '../utils/config';
 
 type NuxtAppLike = {
     vueApp: {
@@ -50,38 +51,24 @@ export default defineNuxtPlugin({
             return;
         }
 
-        const cookieName = colorPaletteConfig.cookieName || 'vc-color-palette';
-        const fallback = (colorPaletteConfig.value || {}) as Record<string, string>;
+        const cookieName = readString(colorPaletteConfig.cookieName, 'vc-color-palette');
 
         const cookie = useCookie<Record<string, string> | undefined>(
             cookieName,
             { default: () => undefined },
         );
 
-        const rawPalette = cookie.value || fallback;
-
         /*
-         * Cookie content is client-controlled. Copy own string-valued
-         * properties into a prototype-free record before dispatching to
-         * theme handlers — defends against `__proto__` / `constructor`
-         * keys in a malformed cookie and prevents non-string values
-         * (arrays, objects, numbers from a corrupted JSON payload) from
-         * reaching `palette.handle`. Each theme renderer already filters
-         * unknown names; this is defense-in-depth at the SSR boundary.
+         * Cookie content is client-controlled and the configured fallback
+         * can come from an env override. `readStringRecord` copies own
+         * string-valued properties into a prototype-free record before
+         * dispatching to theme handlers — defends against `__proto__` /
+         * `constructor` keys and keeps non-string values (arrays, objects,
+         * numbers from a corrupted payload) away from `palette.handle`.
+         * Each theme renderer already filters unknown names; this is
+         * defense-in-depth at the SSR boundary.
          */
-        const palette: Record<string, string> = Object.create(null);
-
-        if (isObject(rawPalette)) {
-            for (const [key, value] of Object.entries(rawPalette as Record<string, unknown>)) {
-                if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
-                    continue;
-                }
-
-                if (typeof value === 'string') {
-                    palette[key] = value;
-                }
-            }
-        }
+        const palette = readStringRecord(cookie.value || colorPaletteConfig.value);
 
         if (Object.keys(palette).length === 0) {
             return;

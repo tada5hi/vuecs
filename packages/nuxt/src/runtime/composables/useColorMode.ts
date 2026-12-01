@@ -4,6 +4,7 @@ import type { ColorMode, UseColorModeReturn } from '@vuecs/design';
 import { computed } from 'vue';
 // @ts-expect-error resolved by Nuxt at build time
 import { useCookie, useRuntimeConfig } from '#imports';
+import { readColorMode, readCookieOptions, readString } from '../utils/config';
 
 /**
  * SSR-safe color-mode composable. Persists the user's choice via a
@@ -22,13 +23,13 @@ export function useColorMode(): UseColorModeReturn {
     const config = useRuntimeConfig();
     const colorModeConfig = config.public.vuecs?.colorMode;
 
-    const cookieName = colorModeConfig?.cookieName || 'vc-color-mode';
-    const defaultValue = (colorModeConfig?.value || 'system') as ColorMode;
+    const cookieName = readString(colorModeConfig?.cookieName, 'vc-color-mode');
+    const defaultValue = readColorMode(colorModeConfig?.value);
 
     // Shared cookie options come from the Nuxt module (set in
     // `nuxt.config.ts` under `vuecs.cookie`); documented defaults
     // (1y, lax, path=/) are applied module-side.
-    const cookieOptions = (config.public.vuecs?.cookie || {}) as Record<string, unknown>;
+    const cookieOptions = readCookieOptions(config.public.vuecs?.cookie);
 
     const cookie = useCookie<ColorMode>(cookieName, {
         default: () => defaultValue,

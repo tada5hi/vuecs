@@ -101,6 +101,17 @@ For totally custom semantics, wire the cookies yourself with
 theme's renderer) and `bindColorMode()` from `@vuecs/design` plus a
 custom `useCookie` call.
 
+### Environment overrides
+
+The options land in `runtimeConfig.public.vuecs`, so Nuxt lets
+`NUXT_PUBLIC_VUECS_*` environment variables override them at runtime
+(e.g. `NUXT_PUBLIC_VUECS_COLOR_MODE_VALUE=dark`). An override that does
+not fit is ignored in favour of the module default: a color mode other
+than `light` / `dark` / `system`, a non-array `locale.supported`, a
+negative or non-numeric `maxAge`, a `sameSite` other than
+`lax` / `strict` / `none` / a boolean. Cookie attributes outside
+`maxAge`, `sameSite`, `domain`, `secure` and `path` are dropped.
+
 ## Theme installation: `themes` config vs. user plugin
 
 Two ways to install themes in a Nuxt app:
