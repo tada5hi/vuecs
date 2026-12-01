@@ -36,6 +36,7 @@ export function useForwardProps<T extends Record<string, any>>(props: T): Comput
 
     return computed(() => {
         const current = refProps.value as Record<string, unknown>;
+
         // Read every declared prop so each one is a dependency: a prop with no
         // default that is absent at setup and passed later (a dynamic `v-bind`
         // object) must still reach the inner component (#1815).
