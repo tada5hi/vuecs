@@ -232,7 +232,8 @@ app.use(vuecs, {
 });
 ```
 
-Keys you leave out keep the built-in English text (the full list is
+Keys you leave out fall back to the translations of a reka-ui
+`ConfigProvider` you rendered above, then to the built-in English text (the full list is
 reka-ui's `defaultTranslations` export). Text vuecs owns is localized
 through [behavioral defaults](/guide/behavioral-defaults) instead —
 `<VCPagination>`'s labels, for example, so the `pagination*` keys are

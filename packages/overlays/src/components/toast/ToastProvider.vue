@@ -42,7 +42,10 @@ export default defineComponent({
         return () => h(TranslationsProvider, null, {
             default: () => h(
                 ToastProvider,
-                forwarded.value,
+                // `label` has no default (so Reka can fall back to `toastLabel`),
+                // which `useForwardProps` only tracks when passed at setup; forward
+                // it explicitly so a label added later still reaches Reka.
+                { ...forwarded.value, label: props.label },
                 { default: () => slots.default?.() },
             ),
         });

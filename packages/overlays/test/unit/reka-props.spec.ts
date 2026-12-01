@@ -99,6 +99,21 @@ describe('forwarded reka-ui overlay props', () => {
         expect(set.findComponent(ToastProvider).props('label')).toBe('Hinweis');
     });
 
+    it('forwards a toast label added after mount', async () => {
+        const extra = ref<Record<string, unknown>>({});
+        const wrapper = mount(defineComponent({
+            setup() {
+                return () => h(VCToastProvider, extra.value);
+            },
+        }), { global: { plugins: [[vuecsOverlays, {}]] } });
+
+        expect(wrapper.findComponent(ToastProvider).props('label')).toBeUndefined();
+
+        extra.value = { label: 'Hinweis' };
+        await nextTick();
+        expect(wrapper.findComponent(ToastProvider).props('label')).toBe('Hinweis');
+    });
+
     it('forwards the toast pause switches to Reka', () => {
         const wrapper = mount(VCToastProvider, {
             props: { disableHoverPause: true, disableWindowBlurPause: true },
