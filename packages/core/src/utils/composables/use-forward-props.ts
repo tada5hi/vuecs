@@ -32,18 +32,24 @@ export function useForwardProps<T extends Record<string, any>>(props: T): Comput
     }, {});
 
     const refProps = toRef(props);
+    const declaredKeys = Object.keys(declaredProps);
 
     return computed(() => {
-        const preservedProps: Record<string, unknown> = {};
-        const assignedProps = vm?.vnode.props ?? {};
+        const current = refProps.value as Record<string, unknown>;
+        // Read every declared prop so each one is a dependency: a prop with no
+        // default that is absent at setup and passed later (a dynamic `v-bind`
+        // object) must still reach the inner component (#1815).
+        for (const key of declaredKeys) {
+            void current[key];
+        }
 
-        Object.keys(assignedProps).forEach((key) => {
-            preservedProps[camelize(key)] = assignedProps[key];
-        });
+        // `vm.vnode` is the current vnode here: Vue swaps it in before it
+        // updates the props this computed depends on.
+        const assignedKeys = Object.keys(vm?.vnode.props ?? {}).map((key) => camelize(key));
 
-        return Object.keys({ ...defaultProps, ...preservedProps }).reduce<Record<string, unknown>>((prev, curr) => {
-            if ((refProps.value as Record<string, unknown>)[curr] !== undefined) {
-                prev[curr] = (refProps.value as Record<string, unknown>)[curr];
+        return [...new Set([...Object.keys(defaultProps), ...assignedKeys])].reduce<Record<string, unknown>>((prev, curr) => {
+            if (current[curr] !== undefined) {
+                prev[curr] = current[curr];
             }
 
             return prev;
