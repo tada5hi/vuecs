@@ -16,6 +16,12 @@ const contextMenuContentProps = {
     alignOffset: { type: Number, default: 0 },
     /** Flip / shift the menu to stay inside the viewport. */
     avoidCollisions: { type: Boolean, default: true },
+    /**
+     * Perpendicular-side fallback when neither the preferred side nor its opposite fits:
+     * `'start'` / `'end'` pick which perpendicular side is tried first, `'none'` keeps the
+     * panel on the preferred side's axis. Needs `avoidCollisions`.
+     */
+    fallbackAxisSideDirection: { type: String as PropType<'none' | 'start' | 'end'>, default: 'none' },
     /** Per-instance theme override — flat slot key map. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<ContextMenuThemeClasses>>, default: undefined },
     /** Per-instance variant values. */
@@ -37,6 +43,7 @@ export default defineComponent({
                 loop: props.loop,
                 alignOffset: props.alignOffset,
                 avoidCollisions: props.avoidCollisions,
+                fallbackAxisSideDirection: props.fallbackAxisSideDirection,
                 class: theme.value.content || undefined,
             }),
             { default: () => slots.default?.() },

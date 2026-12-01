@@ -86,7 +86,7 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | `VCFormSelect` (`formSelect`) | `placeholder` |
 | `VCFormSwitch` (`formSwitch`) | `labelContent` |
 | `VCListEmpty` (`listEmpty`) | `content` |
-| `VCPagination` (`pagination`) | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel` |
+| `VCPagination` (`pagination`) | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel`, `label` |
 | `VCTableEmpty` (`tableEmpty`) | `content`, `filteredContent` |
 | `VCTableLoading` (`tableLoading`) | `content` |
 | `VCTableHeadCell` (`tableHeadCell`) | `arrowAsc`, `arrowDesc` (app-wide only, no matching props) |

@@ -118,6 +118,7 @@ Root component; provides context to nested parts. Wraps `PopoverRoot`.
 | `open` | `boolean \| undefined` | `undefined` | Controlled open state. Use `v-model:open` or pair `:open` with `@update:open`. |
 | `defaultOpen` | `boolean` | `false` | Initial open state for uncontrolled usage. |
 | `modal` | `boolean` | `false` | Trap focus inside the popover and disable interaction with outside content. Default differs from `<VCModal>` — popovers are usually non-modal. |
+| `unmountOnHide` | `boolean` | `true` | Unmount the content while closed. `false` keeps it mounted (hidden), so its state survives closing. |
 
 | Emit | Payload | Description |
 |---|---|---|
@@ -146,6 +147,7 @@ Floating panel. Bundles `PopoverPortal` + `PopoverContent`. floating-ui handles 
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment along the chosen side. |
 | `alignOffset` | `number` | `0` | Offset in pixels along the alignment axis. |
 | `avoidCollisions` | `boolean` | `true` | Flip / shift to stay inside the viewport. |
+| `fallbackAxisSideDirection` | `'none' \| 'start' \| 'end'` | `'none'` | When neither the preferred side nor its opposite fits, also try the perpendicular sides (`start` / `end` picks which first). Needs `avoidCollisions`. |
 | `themeClass` | `Partial<PopoverThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 

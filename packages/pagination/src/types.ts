@@ -26,6 +26,8 @@ export type PaginationDefaults = {
     nextLabel: string;
     lastLabel: string;
     pageLabel: (page: number) => string;
+    /** Accessible name of the root when it renders as `<nav>`. */
+    label: string;
 };
 
 declare module '@vuecs/core' {

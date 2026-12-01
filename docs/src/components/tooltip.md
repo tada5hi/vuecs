@@ -158,6 +158,7 @@ Floating bubble. Bundles `TooltipPortal` + `TooltipContent`.
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment along the chosen side. |
 | `alignOffset` | `number` | `0` | Offset in pixels along the alignment axis. |
 | `avoidCollisions` | `boolean` | `true` | Flip / shift to stay inside the viewport. |
+| `fallbackAxisSideDirection` | `'none' \| 'start' \| 'end'` | `'none'` | When neither the preferred side nor its opposite fits, also try the perpendicular sides (`start` / `end` picks which first). Needs `avoidCollisions`. |
 | `themeClass` | `Partial<TooltipThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 

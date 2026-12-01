@@ -16,6 +16,12 @@ const dropdownMenuSubContentProps = {
     alignOffset: { type: Number, default: 0 },
     /** Flip / shift the sub-menu to stay inside the viewport. */
     avoidCollisions: { type: Boolean, default: true },
+    /**
+     * Perpendicular-side fallback when neither the preferred side nor its opposite fits:
+     * `'start'` / `'end'` pick which perpendicular side is tried first, `'none'` keeps the
+     * panel on the preferred side's axis. Needs `avoidCollisions`.
+     */
+    fallbackAxisSideDirection: { type: String as PropType<'none' | 'start' | 'end'>, default: 'none' },
     /** Loop arrow-key focus from last item back to first. Vuecs convention: `true` (Reka default: `false`). */
     loop: { type: Boolean, default: true },
     /** Per-instance theme override — flat slot key map. */
@@ -39,6 +45,7 @@ export default defineComponent({
                 sideOffset: props.sideOffset,
                 alignOffset: props.alignOffset,
                 avoidCollisions: props.avoidCollisions,
+                fallbackAxisSideDirection: props.fallbackAxisSideDirection,
                 loop: props.loop,
                 class: theme.value.subContent || undefined,
             }),

@@ -33,6 +33,8 @@ export type FormCheckboxGroupOrientation = 'vertical' | 'horizontal';
 const formCheckboxGroupProps = {
     /** Controlled array of selected values. */
     modelValue: { type: Array as PropType<unknown[]>, default: undefined },
+    /** Every value a `<VCFormCheckbox parent>` in this group controls: checked when all are selected, indeterminate when some are. */
+    allValues: { type: Array as PropType<unknown[]>, default: undefined },
     /** Disables every checkbox in the group. */
     disabled: { type: Boolean, default: false },
     /** Marks the group as required for native form validation. */
@@ -75,6 +77,7 @@ export default defineComponent({
                 orientation: props.orientation,
                 loop: props.loop,
                 modelValue: props.modelValue,
+                allValues: props.allValues,
                 disabled: props.disabled,
                 required: props.required,
                 rovingFocus: props.rovingFocus,

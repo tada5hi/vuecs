@@ -156,6 +156,7 @@ Root component. Wraps `DropdownMenuRoot`.
 | `open` | `boolean \| undefined` | `undefined` | Controlled open state. |
 | `defaultOpen` | `boolean` | `false` | Initial open state for uncontrolled usage. |
 | `modal` | `boolean` | `true` | Block interaction with content outside the menu while open. |
+| `unmountOnHide` | `boolean` | `true` | Unmount the content while closed. `false` keeps it mounted (hidden), so its state survives closing. |
 | `dir` | `'ltr' \| 'rtl' \| undefined` | `undefined` | Reading direction. Falls back to the inherited `useConfig('dir')` value. |
 
 | Emit | Payload | Description |
@@ -185,6 +186,7 @@ Floating menu panel. Bundles `DropdownMenuPortal` + `DropdownMenuContent`.
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | Alignment along the chosen side. |
 | `alignOffset` | `number` | `0` | Offset in pixels along the alignment axis. |
 | `avoidCollisions` | `boolean` | `true` | Flip / shift to stay inside the viewport. |
+| `fallbackAxisSideDirection` | `'none' \| 'start' \| 'end'` | `'none'` | When neither the preferred side nor its opposite fits, also try the perpendicular sides (`start` / `end` picks which first). Needs `avoidCollisions`. |
 | `loop` | `boolean` | `true` | Wrap arrow-key focus from last item back to first. |
 | `themeClass` | `Partial<DropdownMenuThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |

@@ -1,6 +1,15 @@
-import type { MaybeRef } from 'vue';
+import type { Component, MaybeRef, Ref } from 'vue';
 
 export type Direction = 'ltr' | 'rtl';
+
+/**
+ * Messages a headless library renders on its own, by message key.
+ * Augmentable: each package that wraps reka-ui extends it with reka-ui's
+ * typed `Translations` (`Partial`), so keys and message params are checked
+ * without `@vuecs/core` depending on reka-ui.
+ */
+// eslint-disable-next-line @typescript-eslint/naming-convention, @typescript-eslint/no-empty-object-type -- Augmentable via declaration merging.
+export interface Translations {}
 
 /**
  * Cross-cutting configuration. Augmentable interface — child packages
@@ -25,10 +34,39 @@ export interface Config {
     dir?: Direction;
     /** BCP-47 locale tag. Reserved for future date / number / RTL-aware components. */
     locale?: string;
+    /**
+     * Text a headless library renders on its own (labels, role descriptions,
+     * live announcements), keyed by the library's message key — reka-ui's
+     * `numberFieldIncrement`, `paginationPage`, `stepperAnnouncement`, ….
+     * A `{name}` placeholder is replaced by that value; a function receives
+     * the values. Keys left out keep the library's built-in text.
+     */
+    translations?: Translations;
 }
 
 export type ConfigManagerOptions = {
     config?: Partial<{
         [K in keyof Config]: MaybeRef<Config[K] | undefined>;
     }>;
+};
+
+/**
+ * The parts of an outer provider context a nested translations provider
+ * must hand back down. Structural mirror of reka-ui's `ConfigProviderContext`
+ * (kept here so `@vuecs/core` takes no `reka-ui` dependency).
+ */
+export type TranslationsProviderContext = {
+    dir?: Ref<unknown>;
+    locale?: Ref<unknown>;
+    scrollBody?: Ref<unknown>;
+    nonce?: Ref<unknown>;
+    teleportTo?: Ref<unknown>;
+    useId?: unknown;
+};
+
+export type TranslationsProviderOptions = {
+    /** The provider component whose `setup()` provides the context, e.g. reka-ui's `ConfigProvider`. */
+    provider: Component;
+    /** Reads the nearest outer provider context, e.g. reka-ui's `injectConfigProviderContext`. */
+    inject: (fallback: null) => TranslationsProviderContext | null | undefined;
 };

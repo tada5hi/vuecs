@@ -70,6 +70,7 @@ const price = ref<number>(19.99);
 | `max` | `number` | `undefined` | Upper bound (inclusive) |
 | `step` | `number` | `1` | Increment per stepper click / arrow-key press |
 | `stepSnapping` | `boolean` | `true` | Snap typed values to the nearest `step` |
+| `keepValueOnUnparsableInput` | `boolean` | `false` | Committing unparsable text (a lone `-` or `.`) keeps the current value instead of clearing it. Empty input still clears. |
 | `focusOnChange` | `boolean` | `false` | Re-focus the input after stepper-driven changes |
 | `formatOptions` | `Intl.NumberFormatOptions` | `undefined` | Display + parsing format |
 | `locale` | `string` | `undefined` | BCP-47 locale for formatting |

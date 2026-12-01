@@ -111,6 +111,8 @@ app.use(vuecs, {
             lastLabel:  computed(() => t('pagination.last')),
             // Accessible name of each numbered page button
             pageLabel:  (page: number) => t('pagination.page', { page }),
+            // Accessible name of the root when rendered as <nav>
+            label:      computed(() => t('pagination.label')),
         },
     },
 });
@@ -124,6 +126,9 @@ Screen readers announce:
 
 - **Edge buttons** — the resolved `firstLabel` / `prevLabel` / `nextLabel` / `lastLabel`, also when the button is icon-only. A label resolved to `''` falls back to Reka's English `aria-label`.
 - **Page buttons** — the result of `pageLabel(page)`, `` `Page ${page}` `` by default.
+- **The root** — when rendered `as="nav"`, the resolved `label` (`'Pagination'` by default). An `aria-label` attribute on `<VCPagination>` still wins.
+
+These defaults are the only source of pagination text — reka-ui's `pagination*` [translation keys](/components/locale#translating-built-in-labels) are not read.
 
 Set all of them app-wide through `defaults.pagination` (as above), or per instance:
 
@@ -162,6 +167,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 | `nextLabel` | `string` | `'Next'` | Accessible name (`aria-label`) of the Next-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
 | `lastLabel` | `string` | `'Last'` | Accessible name (`aria-label`) of the Last-page button, and its visible text when `with-text` is enabled or no icon resolves. `''` suppresses the text and falls back to Reka's English `aria-label`. |
 | `pageLabel` | `(page: number) => string` | `` (page) => `Page ${page}` `` | Accessible name (`aria-label`) of each numbered page button. |
+| `label` | `string` | `'Pagination'` | Accessible name (`aria-label`) of the root when it renders `as="nav"`. `''` falls back to Reka's English `pagination`. |
 | `themeClass` | `Partial<PaginationThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 

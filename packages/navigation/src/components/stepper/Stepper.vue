@@ -7,6 +7,7 @@ import type { ThemeClassesOverride, VariantValues } from '@vuecs/core';
 import { provideStepperContext } from './context';
 import { stepperThemeDefaults } from './theme';
 import type { StepperThemeClasses } from './types';
+import { TranslationsProvider } from '../../translations';
 
 const stepperProps = {
     /** Active step (1-based). v-modeled. */
@@ -19,6 +20,11 @@ const stepperProps = {
     dir: { type: String as PropType<'ltr' | 'rtl'>, default: undefined },
     /** When `true`, steps must be completed in order — Reka blocks navigation past the next incomplete step. */
     linear: { type: Boolean, default: true },
+    /**
+     * Live-region announcement for step changes, given the active step's 1-based position and the
+     * step count. `false` turns the built-in live region off; `undefined` keeps Reka's default text.
+     */
+    announce: { type: [Function, Boolean] as PropType<((step: number, total: number) => string) | false>, default: undefined },
     /** Theme-class overrides for this component instance. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<StepperThemeClasses>>, default: undefined },
     /** Theme-variant values for this component instance. */
@@ -50,19 +56,22 @@ export default defineComponent({
 
         const theme = useComponentTheme('stepper', props, stepperThemeDefaults);
 
-        return () => h(
-            StepperRoot,
-            mergeProps(attrs, {
-                modelValue: props.modelValue,
-                defaultValue: props.defaultValue,
-                orientation: props.orientation,
-                dir: props.dir,
-                linear: props.linear,
-                'onUpdate:modelValue': (value: number | undefined) => emit('update:modelValue', value),
-                class: theme.value.root || undefined,
-            }),
-            { default: () => slots.default?.() },
-        );
+        return () => h(TranslationsProvider, null, {
+            default: () => h(
+                StepperRoot,
+                mergeProps(attrs, {
+                    modelValue: props.modelValue,
+                    defaultValue: props.defaultValue,
+                    orientation: props.orientation,
+                    dir: props.dir,
+                    linear: props.linear,
+                    announce: props.announce,
+                    'onUpdate:modelValue': (value: number | undefined) => emit('update:modelValue', value),
+                    class: theme.value.root || undefined,
+                }),
+                { default: () => slots.default?.() },
+            ),
+        });
     },
 });
 </script>

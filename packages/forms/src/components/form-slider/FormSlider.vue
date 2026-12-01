@@ -20,6 +20,7 @@ import {
     h,
     mergeProps,
 } from 'vue';
+import { TranslationsProvider } from '../../translations';
 
 export type FormSliderThemeClasses = {
     root: string;
@@ -123,37 +124,39 @@ export default defineComponent({
             }
         };
 
-        return () => h(
-            SliderRoot,
-            mergeProps(attrs, {
-                modelValue: internalValue.value,
-                name: props.name,
-                min: props.min,
-                max: props.max,
-                step: props.step,
-                orientation: props.orientation,
-                inverted: props.inverted,
-                disabled: props.disabled,
-                required: props.required,
-                minStepsBetweenThumbs: props.minStepsBetweenThumbs,
-                'onUpdate:modelValue': handleUpdate,
-                onValueCommit: handleCommit,
-                class: theme.value.root || undefined,
-            }),
-            {
-                default: () => [
-                    h(
-                        SliderTrack,
-                        { class: theme.value.track || undefined },
-                        { default: () => h(SliderRange, { class: theme.value.range || undefined }) },
-                    ),
-                    ...internalValue.value.map((_, index) => h(SliderThumb, {
-                        key: index,
-                        class: theme.value.thumb || undefined,
-                    })),
-                ],
-            },
-        );
+        return () => h(TranslationsProvider, null, {
+            default: () => h(
+                SliderRoot,
+                mergeProps(attrs, {
+                    modelValue: internalValue.value,
+                    name: props.name,
+                    min: props.min,
+                    max: props.max,
+                    step: props.step,
+                    orientation: props.orientation,
+                    inverted: props.inverted,
+                    disabled: props.disabled,
+                    required: props.required,
+                    minStepsBetweenThumbs: props.minStepsBetweenThumbs,
+                    'onUpdate:modelValue': handleUpdate,
+                    onValueCommit: handleCommit,
+                    class: theme.value.root || undefined,
+                }),
+                {
+                    default: () => [
+                        h(
+                            SliderTrack,
+                            { class: theme.value.track || undefined },
+                            { default: () => h(SliderRange, { class: theme.value.range || undefined }) },
+                        ),
+                        ...internalValue.value.map((_, index) => h(SliderThumb, {
+                            key: index,
+                            class: theme.value.thumb || undefined,
+                        })),
+                    ],
+                },
+            ),
+        });
     },
 });
 </script>

@@ -2,6 +2,7 @@ import { installDefaultsManager, installThemeManager } from '@vuecs/core';
 import type { App, Component, Plugin } from 'vue';
 
 import '../assets/index.css';
+import './translations';
 import './vue';
 import { NavigationRegistry, provideNavigationRegistry } from './registry';
 

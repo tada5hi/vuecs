@@ -114,6 +114,8 @@ Reka's `useStateMachine` (a tiny finite-state-machine helper) drives every overl
 
 Reka's `ConfigProvider` centralizes `dir` (LTR/RTL), `locale`, `useId` strategy, `scrollBody` lock target, and `nonce` (CSP). vuecs's `DefaultsManager` covers behavioral text and that's it. **RTL and locale propagation are gaps** — when we add overlays or date components, these become required. Extending `DefaultsManager` (or adding a sibling `ConfigManager`) to carry `dir`/`locale` keeps the install surface consistent: one `app.use(vuecs, { ... })` call configures everything.
 
+**2.12 translations:** `ConfigProvider` gained `translations` (`src/shared/translations.ts` → `defaultTranslations`, `createTranslate`). Only `injectConfigProviderContext` is exported, so vuecs renders the component: `packages/core/src/config/translations.ts` (`defineTranslationsProvider`) ← `packages/{forms,navigation,overlays}/src/translations.ts`. `@vuecs/pagination` is deliberately not wrapped: its text is vuecs behavioral defaults (`firstLabel` … `pageLabel`, `label`), one source per string. Difference: a nested Reka `ConfigProvider` does not inherit `dir` / `locale` / `nonce` / … from an outer one (props default to `'ltr'` / `'en'`), so vuecs passes the outer context through explicitly. vuecs calls `ConfigProvider.setup(props)` itself and renders its own single child (Reka's template returns a Fragment): a Reka change that makes that `setup` read slots/attrs or return state the template needs would break `defineTranslationsProvider` — re-check on every Reka bump.
+
 ### 7. Thin-wrapper philosophy validates our theme-package split
 
 Nuxt UI's `Modal.vue` ≈ "import primitive + apply `tv()` + forward props." That's exactly the contract vuecs already assumes between components and theme packages — themes provide classes, components provide structure. **The distinction is that today vuecs components own *both* structure and a11y/state machinery, while Nuxt UI components only own structure** because Reka owns the rest. Splitting state machinery out (per items 3 + 5) gets us closer to the same lean shape without creating a hard dependency.
@@ -305,7 +307,7 @@ When Reka UI ships major versions, review for:
 - New primitives that close gaps in our roadmap (Splitter, Editable, Toolbar) — Tree, Stepper and Toast are now wrapped (`@vuecs/tree`, `@vuecs/navigation`, `@vuecs/overlays`)
 - **`Tree` fixes** — the eight divergences in [`Tree` — upstream defects worked around](#tree--upstream-defects-worked-around-reka-ui-2101). A "fix" to `asChild` merge precedence in particular would silently break `@vuecs/tree`'s ARIA
 - API changes to `Primitive` / `asChild` (the slot-as-element pattern is still evolving)
-- `ConfigProvider` extensions (new locale/dir features) — useful for our own provider if we mirror this
+- `ConfigProvider` changes — new props must be added to the getters in `packages/core/src/config/translations.ts`, and its `setup()` must stay props-only (see 2.12 translations above)
 - Composable additions (especially anything around virtualization, drag, or keyboard interaction)
 - Vue version bumps — they tend to follow Vue's `useId`/`onWatcherCleanup` adoption fast
 - Bundle-size shifts in the floating-ui / internationalized chains

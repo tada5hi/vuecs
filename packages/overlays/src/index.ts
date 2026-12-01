@@ -3,6 +3,7 @@ import type { App, Plugin } from 'vue';
 import { installConfigManager, installDefaultsManager, installThemeManager } from '@vuecs/core';
 
 
+import './translations';
 import './vue';
 import { registerOverlayConfigDefaults } from './config';
 import {

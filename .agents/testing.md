@@ -39,6 +39,7 @@ packages/list/test/types/generic-item.test-d.ts        # <VCList>/<VCListItem> I
 packages/tree/test/types/generic-item.test-d.ts        # <VCTree>/<VCTreeItem> Item inference
 packages/navigation/test/types/breadcrumb.test-d.ts    # <VCBreadcrumb> Item inference
 packages/forms/test/types/model-value.test-d.ts        # form model-value typing
+packages/forms/test/types/translations.test-d.ts       # Config['translations'] typed by reka-ui keys (augmentation reaches dist)
 packages/link/test/types/link-props.test-d.ts          # LinkProps surface + no index signature
 packages/data/test/types/list-compat.test-d.ts         # DataCollection assignable to <VCList :state> (ListState & ListMutators)
 packages/table-card/test/types/generic-row.test-d.ts   # <VCTableCard> Row inference + handler props
@@ -77,6 +78,9 @@ beforeAll(() => {
 - **Open** the primitive by dispatching `pointerdown` + `pointerup` on the
   trigger (NOT `click`). Mount with `attachTo: document.body` so portalled
   content is queryable.
+- **Wait with `flushPromises()`, not `nextTick()`**, before asserting on
+  opened content: since reka-ui 2.12 Popover / Tooltip / HoverCard load
+  their content through `defineAsyncComponent`.
 - **Pick an item** by dispatching real `PointerEvent('pointerdown')` +
   `PointerEvent('pointerup')` on it — a bare `new Event('pointerup')` is
   sometimes ignored by Reka's handler.

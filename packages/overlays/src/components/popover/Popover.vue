@@ -11,6 +11,8 @@ const popoverProps = {
     defaultOpen: { type: Boolean, default: false },
     /** Modal mode — locks focus inside the popover and blocks outside interaction. */
     modal: { type: Boolean, default: false },
+    /** Unmount the content while closed. Set `false` to keep it mounted (hidden) so its state survives closing. */
+    unmountOnHide: { type: Boolean, default: true },
 };
 
 export type PopoverProps = ExtractPublicPropTypes<typeof popoverProps>;
