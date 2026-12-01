@@ -35,14 +35,15 @@ passed in). Each reka-wrapping package defines one internal
 `TranslationsProvider` (`src/translations.ts`) and renders it around the
 Reka root of every component whose parts render built-in text
 (form-number / pin / slider, stepper, toast
-provider). Contract: until the instance first sees a translations value (even
-`{}`) it renders its slot unchanged (a single child stays `$el`); from
-then on it always renders reka-ui's `ConfigProvider` (sticky — flipping
-the root vnode type would remount the Reka subtree), passing through the outer Reka context's `dir`,
-`locale`, `scrollBody`, `nonce`, `teleportTo`, `useId` — a nested Reka
-`ConfigProvider` otherwise resets them to its own defaults. A wrapped
-component that relied on implicit attr fallthrough must switch to
-`inheritAttrs: false` and bind attrs on its real root. The `Translations`
+provider). Contract: it runs the provider component's `setup()` (which
+provides the Reka context) and renders its single child directly, NOT
+reka-ui's `ConfigProvider` template — that wraps the slot in a Fragment,
+which would make the wrapped component's root a Fragment and break
+`$el`, `v-show` and `<Transition>`. Always on, so the tree never changes
+shape. It passes through the outer Reka context's `dir`, `locale`,
+`scrollBody`, `nonce`, `teleportTo`, `useId` (falling back to Reka's
+no-provider values) — a nested Reka `ConfigProvider` otherwise resets
+them to its own defaults. The `Translations`
 augmentation lives in each package's `src/translations.ts` and must stay
 side-effect imported from `index.ts` (`import './translations'`), or it
 drops out of the emitted `index.d.ts` and consumers lose the typed keys

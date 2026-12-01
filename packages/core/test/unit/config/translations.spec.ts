@@ -8,6 +8,7 @@ import {
     onMounted,
     provide,
     ref,
+    toRefs,
 } from 'vue';
 import type { InjectionKey, Ref } from 'vue';
 import { mount } from '@vue/test-utils';
@@ -25,8 +26,10 @@ declare module '../../../src/config/types' {
     }
 }
 
-// Stand-in for reka-ui's ConfigProvider: records the props it was given.
-const CONTEXT: InjectionKey<TranslationsProviderContext> = Symbol('ctx');
+type FakeContext = TranslationsProviderContext & { translations: Ref<Translations | undefined> };
+
+// Stand-in for reka-ui's ConfigProvider: its setup() provides a context from its props.
+const CONTEXT: InjectionKey<FakeContext> = Symbol('ctx');
 
 const FakeProvider = defineComponent({
     props: {
@@ -34,12 +37,20 @@ const FakeProvider = defineComponent({
         nonce: { type: String, default: undefined },
         translations: { type: Object, default: undefined },
     },
-    setup(props, { slots }) {
-        return () => h('section', {
-            'data-dir': props.dir,
-            'data-nonce': props.nonce ?? '',
-            'data-translations': JSON.stringify(props.translations ?? null),
-        }, slots.default?.());
+    setup(props) {
+        const {
+            dir,
+            nonce,
+            translations,
+        } = toRefs(props);
+
+        provide(CONTEXT, {
+            dir,
+            nonce,
+            translations: translations as Ref<Translations | undefined>,
+        });
+
+        return () => null;
     },
 });
 
@@ -52,11 +63,17 @@ let mounts = 0;
 
 const Child = defineComponent({
     setup() {
+        const ctx = inject(CONTEXT)!;
+
         onMounted(() => {
             mounts++;
         });
 
-        return () => h('p', { id: 'child' }, 'x');
+        return () => h('p', {
+            'data-dir': ctx.dir!.value,
+            'data-nonce': (ctx.nonce!.value as string | undefined) ?? '',
+            'data-translations': JSON.stringify(ctx.translations.value ?? null),
+        }, 'x');
     },
 });
 
@@ -64,7 +81,7 @@ function mountWith(translations: Ref<Translations | undefined>, outer?: Translat
     const Outer = defineComponent({
         setup(_, { slots }) {
             if (outer) {
-                provide(CONTEXT, outer);
+                provide(CONTEXT, { translations: ref(undefined), ...outer });
             }
 
             return () => slots.default?.();
@@ -83,47 +100,52 @@ function mountWith(translations: Ref<Translations | undefined>, outer?: Translat
 }
 
 describe('defineTranslationsProvider', () => {
-    it('renders the child as-is while no translations are configured', () => {
+    it('provides the configured translations and keeps the child as its element root', () => {
+        const wrapper = mountWith(ref({ numberFieldIncrement: 'Erhöhen' }));
+        const provider = wrapper.findComponent(TranslationsProvider);
+
+        expect(provider.element.tagName).toBe('P');
+        expect(JSON.parse(provider.attributes('data-translations')!)).toEqual({ numberFieldIncrement: 'Erhöhen' });
+    });
+
+    it('falls back to the no-provider defaults without an outer context', () => {
         const wrapper = mountWith(ref(undefined));
 
-        expect(wrapper.find('section').exists()).toBe(false);
-        // The single child stays the provider's root element (`$el`).
-        expect(wrapper.findComponent(TranslationsProvider).element.tagName).toBe('P');
+        expect(wrapper.find('p').attributes('data-dir')).toBe('ltr');
+        expect(wrapper.find('p').attributes('data-translations')).toBe('null');
     });
 
-    it('wraps the child in the provider with the configured translations', () => {
-        const wrapper = mountWith(ref({ numberFieldIncrement: 'Erhöhen' }));
-        const section = wrapper.find('section');
+    it('passes the outer provider context through instead of resetting it', async () => {
+        const dir = ref('rtl');
+        const wrapper = mountWith(ref({ numberFieldIncrement: 'Erhöhen' }), { dir, nonce: ref('abc') });
+        const p = () => wrapper.find('p');
 
-        expect(section.exists()).toBe(true);
-        expect(JSON.parse(section.attributes('data-translations')!)).toEqual({ numberFieldIncrement: 'Erhöhen' });
-        expect(section.find('#child').exists()).toBe(true);
+        expect(p().attributes('data-dir')).toBe('rtl');
+        expect(p().attributes('data-nonce')).toBe('abc');
+
+        dir.value = 'ltr';
+        await nextTick();
+        expect(p().attributes('data-dir')).toBe('ltr');
     });
 
-    it('passes the outer provider context through instead of resetting it', () => {
-        const wrapper = mountWith(
-            ref({ numberFieldIncrement: 'Erhöhen' }),
-            { dir: ref('rtl'), nonce: ref('abc') },
-        );
-        const section = wrapper.find('section');
-
-        expect(section.attributes('data-dir')).toBe('rtl');
-        expect(section.attributes('data-nonce')).toBe('abc');
-    });
-
-    it('keeps the provider (no remount) when translations are swapped or cleared', async () => {
-        const translations = ref<Translations | undefined>({});
+    it('follows translation changes without remounting the child', async () => {
+        const translations = ref<Translations | undefined>(undefined);
         const wrapper = mountWith(translations);
-
-        expect(wrapper.find('section').exists()).toBe(true);
 
         translations.value = { numberFieldIncrement: 'Erhöhen' };
         await nextTick();
+        expect(JSON.parse(wrapper.find('p').attributes('data-translations')!)).toEqual({ numberFieldIncrement: 'Erhöhen' });
+
         translations.value = undefined;
         await nextTick();
-
-        expect(wrapper.find('section').exists()).toBe(true);
-        expect(wrapper.find('section').attributes('data-translations')).toBe('null');
+        expect(wrapper.find('p').attributes('data-translations')).toBe('null');
         expect(mounts).toBe(1);
+    });
+
+    it('rejects a provider without setup()', () => {
+        expect(() => defineTranslationsProvider({
+            provider: { render: () => null },
+            inject: () => null,
+        })).toThrow(TypeError);
     });
 });

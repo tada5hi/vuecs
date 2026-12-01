@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { h, nextTick, ref } from 'vue';
+import {
+    h,
+    nextTick,
+    ref,
+    vShow,
+    withDirectives,
+} from 'vue';
 import type { App, Ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import { installConfigManager, installDefaultsManager, installThemeManager } from '@vuecs/core';
@@ -123,6 +129,23 @@ describe('Config translations', () => {
         translations.value = undefined;
         await nextTick();
         expect(label()).toContain('Increase');
+    });
+
+    it('keep the element root, so v-show still applies', async () => {
+        const visible = ref(true);
+        const wrapper = mount({
+            setup() {
+                return () => withDirectives(h(VCFormNumber, { modelValue: 1 }), [[vShow, visible.value]]);
+            },
+        }, { global: { plugins: [plugin({ numberFieldIncrement: 'Erhöhen' })] } });
+        const root = wrapper.findComponent(VCFormNumber).element as HTMLElement;
+
+        expect(root.nodeType).toBe(Node.ELEMENT_NODE);
+        expect(root.querySelector('input')).not.toBeNull();
+
+        visible.value = false;
+        await nextTick();
+        expect(root.style.display).toBe('none');
     });
 
     it('leave the built-in text alone when unset', () => {

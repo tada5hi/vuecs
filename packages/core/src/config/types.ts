@@ -65,7 +65,7 @@ export type TranslationsProviderContext = {
 };
 
 export type TranslationsProviderOptions = {
-    /** The provider component to render, e.g. reka-ui's `ConfigProvider`. */
+    /** The provider component whose `setup()` provides the context, e.g. reka-ui's `ConfigProvider`. */
     provider: Component;
     /** Reads the nearest outer provider context, e.g. reka-ui's `injectConfigProviderContext`. */
     inject: (fallback: null) => TranslationsProviderContext | null | undefined;

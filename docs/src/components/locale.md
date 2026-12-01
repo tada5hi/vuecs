@@ -248,14 +248,12 @@ component itself (an `aria-label`, `<VCStepper :announce>`) still wins.
 Keys and message values are typed from reka-ui, so a misspelled key or
 a function with the wrong parameters fails to compile.
 
-While no translations are set, components render exactly as before. Once
-some are, each affected component renders reka-ui's `ConfigProvider`
-around its parts and passes through the `dir`, `locale` and `nonce` of
-any `ConfigProvider` you rendered above it. A component keeps that
-provider once it has one, so swapping or clearing translations later
-never remounts it. If your translations arrive after the first render,
-set `translations` to `{}` up front: otherwise the components mounted
-before they arrive remount once.
+Each affected component provides reka-ui's `ConfigProvider` context
+around its parts without adding an element or changing its root, so
+`v-show`, `<Transition>` and template refs behave as before. The `dir`,
+`locale` and `nonce` of any `ConfigProvider` you rendered above it are
+passed through, and translations can change at any time without
+remounting anything.
 
 ## Options
 
