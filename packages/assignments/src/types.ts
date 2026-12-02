@@ -64,8 +64,6 @@ export type AssignmentsCandidateSlotProps<Candidate> = {
 };
 
 export type AssignmentsThemeClasses = {
-    /** The `<VCTableCard>` root. */
-    root: string;
     /** The actions column (`<th>` + `<td>`) holding the remove button. */
     actions: string;
 };

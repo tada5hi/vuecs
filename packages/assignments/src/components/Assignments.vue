@@ -18,10 +18,7 @@ import type {
 import { VCButton } from '@vuecs/button';
 import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/core';
 import type { GenericComponentShape } from '@vuecs/core';
-import { defineDataCollection } from '@vuecs/data';
-import type { DataLoadOutcome, DataSourceMetaInput } from '@vuecs/data';
 import { VCEmptyState } from '@vuecs/elements';
-import type { PaginationMeta } from '@vuecs/pagination';
 import { VCTableCard } from '@vuecs/table-card';
 import type {
     AssignmentAdapter,
@@ -32,6 +29,7 @@ import type {
     AssignmentsThemeClasses,
 } from '../types';
 import VCAssignDialog from './AssignDialog.vue';
+import { useAssignmentSource } from './source';
 import { assignmentsThemeDefaults } from './theme';
 
 const assignmentsProps = {
@@ -113,7 +111,8 @@ type AssignmentsMeta = {
 };
 
 const ROW_COLUMN = 'row';
-const ACTIONS_COLUMN = 'actions';
+// Prefixed so a `sortKey` can never collide with it.
+const ACTIONS_COLUMN = '__actions';
 
 /**
  * `<VCAssignments>` — the rows assigned to a record (searchable, sortable,
@@ -138,78 +137,65 @@ const VCAssignments = defineComponent({
         const theme = useComponentTheme('assignments', props, assignmentsThemeDefaults);
         const defaults = useComponentDefaults('assignments', props, assignmentsBehavioralDefaults);
 
-        const search = ref('');
-        const offset = ref(0);
-        const localSort = ref<AssignmentSort[]>(props.sort ?? []);
         const dialogOpen = ref(false);
         // Rows whose unassign is in flight — their remove button is disabled.
         const removing = shallowRef(new Set<string>());
+        // Last sort asked for (header click or bound prop) — what an incoming
+        // `sort` prop is compared against, so the parent's echo of our own
+        // `update:sort` does not load twice.
+        let requestedSort = props.sort ?? [];
 
-        watch(() => props.sort, (value) => {
-            if (value) {
-                localSort.value = value;
-            }
-        });
-
-        const rows = defineDataCollection<unknown, AssignmentsMeta>({
-            autoLoad: false,
+        const source = useAssignmentSource<unknown, AssignmentsMeta>({
             initialMeta: {
                 search: '',
-                sort: [],
+                sort: requestedSort,
                 offset: 0,
                 limit: props.limit,
             },
             itemId: (row) => props.adapter.rowKey(row),
-            load: async (meta) => props.adapter.listAssigned({
+            load: (meta) => props.adapter.listAssigned({
                 ...(meta.search ? { search: meta.search } : {}),
                 ...(meta.sort.length > 0 ? { sort: meta.sort } : {}),
                 offset: meta.offset,
                 limit: meta.limit,
             }),
+            onFailed: (error) => emit('failed', error),
+            searchDebounce: () => props.searchDebounce,
+            canSearch: () => props.canSearch,
         });
+        const { collection: rows, run } = source;
 
-        const run = async (next: DataSourceMetaInput<AssignmentsMeta>) : Promise<DataLoadOutcome> => {
-            const outcome = await rows.load(next);
-
-            if (outcome.status === 'failed') {
-                emit('failed', outcome.error);
-            }
-
-            return outcome;
-        };
-
-        const reload = () => run({
-            search: search.value,
-            sort: localSort.value,
-            offset: offset.value,
-            limit: props.limit,
-        });
+        const reload = () => run();
 
         onMounted(() => {
             reload();
         });
 
         watch(() => [props.adapter, props.limit], () => {
-            offset.value = 0;
-            reload();
+            run({ offset: 0, limit: props.limit });
         });
 
-        const onSearch = (value: string) => {
-            search.value = value;
-            offset.value = 0;
-            reload();
+        const applySort = (value: AssignmentSort[]) => {
+            if (JSON.stringify(value) === JSON.stringify(requestedSort)) {
+                return false;
+            }
+
+            requestedSort = value;
+            run({ sort: value, offset: 0 });
+
+            return true;
         };
+
+        watch(() => props.sort, (value) => {
+            if (value) {
+                applySort(value);
+            }
+        });
 
         const onSort = (value: AssignmentSort[]) => {
-            localSort.value = value;
-            offset.value = 0;
-            emit('update:sort', value);
-            reload();
-        };
-
-        const onPage = (meta: PaginationMeta) => {
-            offset.value = meta.offset;
-            reload();
+            if (applySort(value)) {
+                emit('update:sort', value);
+            }
         };
 
         const remove = async (row: unknown) => {
@@ -222,7 +208,7 @@ const VCAssignments = defineComponent({
             removing.value = new Set(removing.value).add(key);
 
             try {
-                await rows.mutate(() => props.adapter.unassign(row));
+                await props.adapter.unassign(row);
             } catch (error) {
                 emit('failed', error);
 
@@ -234,23 +220,26 @@ const VCAssignments = defineComponent({
                 removing.value = next;
             }
 
-            rows.delete(row);
             emit('unassigned', row);
 
-            // The page emptied: step back to the previous one, if any.
-            if (!(rows.data.value.length === 0 && offset.value > 0)) {
-                return;
-            }
+            // Reload so the next row moves up and the total stays right; the
+            // last row of a page steps back one page. Latest-wins covers a
+            // load already in flight.
+            const { offset, limit } = rows.meta;
+            const patch = rows.data.value.length <= 1 && offset > 0 ?
+                { offset: Math.max(0, offset - limit) } :
+                {};
 
-            offset.value = Math.max(0, offset.value - props.limit);
-            reload();
+            // Hide the row right away (no second click on it meanwhile).
+            rows.delete(row);
+            run(patch, true);
         };
 
         const onAssigned = (candidate: unknown) => {
             emit('assigned', candidate);
             // Latest-wins: several assigns in one dialog run collapse into
             // whichever reload finishes last.
-            reload();
+            run({}, true);
         };
 
         expose({ reload });
@@ -302,25 +291,12 @@ const VCAssignments = defineComponent({
             ];
 
             return h(VCTableCard as Component, {
-                class: classes.root || undefined,
+                ...source.cardProps(),
                 title: props.title,
                 description: props.description,
-                searchable: props.canSearch,
-                search: search.value,
-                searchDebounce: props.searchDebounce,
-                busy: rows.loading.value,
-                filtered: search.value !== '',
-                data: rows.data.value,
                 columns,
-                sort: localSort.value,
-                total: rows.total.value,
-                limit: props.limit,
-                offset: offset.value,
-                getRowKey: (row: unknown) => props.adapter.rowKey(row),
-                'onUpdate:search': onSearch,
+                sort: rows.meta.sort,
                 'onUpdate:sort': onSort,
-                onPage,
-                onReset: () => onSearch(''),
             }, {
                 actions,
                 empty: () => h(VCEmptyState, { variant: 'empty', title: resolved.emptyTitle }),

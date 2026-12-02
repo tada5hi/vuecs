@@ -69,7 +69,6 @@ describe('<VCAssignments>', () => {
         expect(adapter.listAssigned).toHaveBeenCalledWith({ offset: 0, limit: 5 });
         expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
         expect(component.text()).toContain('Roles');
-        expect(component.classes()).toContain('vc-assignments');
         // 7 rows, 5 per page: the pagination renders.
         expect(component.findComponent({ name: 'VCPagination' }).exists()).toBe(true);
     });
@@ -151,6 +150,7 @@ describe('<VCAssignments>', () => {
         await flushPromises();
 
         await component.setProps({ sort: [{ key: 'name', direction: 'asc' }] });
+        await flushPromises();
 
         expect(component.findComponent({ name: 'VCTableCard' }).props('sort'))
             .toEqual([{ key: 'name', direction: 'asc' }]);
@@ -231,6 +231,100 @@ describe('<VCAssignments>', () => {
 
         expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
         expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+    });
+
+    it('pulls the next row up after an unassign on a non-last page', async () => {
+        const { adapter } = createAdapter({ assignedCount: 7 });
+
+        mountAssignments({ adapter });
+        await flushPromises();
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+        expect(rowIds()).toEqual(['r2', 'r3', 'r4', 'r5', 'r6']);
+    });
+
+    it('shows no skeleton while reloading after an unassign', async () => {
+        const { adapter } = createAdapter({ assignedCount: 7 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        const slow = defer<AssignmentPage<RoleAssignment>>();
+
+        adapter.listAssigned.mockImplementationOnce(() => slow.promise);
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+        expect(component.findComponent({ name: 'VCTableCard' }).props('busy')).toBe(false);
+
+        slow.resolve({ data: [], total: 0 });
+        await flushPromises();
+    });
+
+    it('keeps the shown page when loading another page fails', async () => {
+        const { adapter } = createAdapter({ assignedCount: 7 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        adapter.listAssigned.mockRejectedValueOnce(new Error('offline'));
+
+        const card = component.findComponent({ name: 'VCTableCard' });
+
+        card.vm.$emit('page', {
+            offset: 5,
+            limit: 5,
+            total: 7,
+            page: 2,
+        });
+        await flushPromises();
+
+        expect(card.props('offset')).toBe(0);
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+    });
+
+    it('reloads when the bound `sort` changes, without a second load for the echo', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter, sortKey: 'name' });
+
+        await flushPromises();
+
+        const sort = [{ key: 'name', direction: 'desc' as const }];
+
+        await component.setProps({ sort });
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+            sort,
+            offset: 0,
+            limit: 5,
+        });
+        expect(rowIds()).toEqual(['r3', 'r2', 'r1']);
+
+        // A header click emits `update:sort`; the parent echoes it back.
+        const next = [{ key: 'name', direction: 'asc' as const }];
+
+        component.findComponent({ name: 'VCTableCard' }).vm.$emit('update:sort', next);
+        await component.setProps({ sort: next.map((item) => ({ ...item })) });
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenCalledTimes(3);
+    });
+
+    it('keeps the row column apart from the actions column when `sortKey` is `actions`', async () => {
+        const { adapter } = createAdapter();
+
+        mountAssignments({ adapter, sortKey: 'actions' });
+        await flushPromises();
+
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+        expect(buttonsByText('Remove')).toHaveLength(3);
     });
 
     it('keeps the newest search when an older one resolves last', async () => {

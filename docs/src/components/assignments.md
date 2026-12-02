@@ -5,7 +5,7 @@
 Neither component knows your backend. Every read and write goes through an **adapter** you write once per relation, so one design serves every relation in every app.
 
 ```bash
-npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs/elements @vuecs/forms @vuecs/pagination @vuecs/overlays @vuecs/button
+npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs/elements @vuecs/forms @vuecs/pagination @vuecs/placeholder @vuecs/overlays @vuecs/button @vuecs/design
 ```
 
 <Playground name="assignments" component="VCAssignments">
@@ -15,27 +15,31 @@ npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs
 
 ```vue [Vue]
 <script setup lang="ts">
+import { computed } from 'vue';
 import { VCAssignments } from '@vuecs/assignments';
 import type { AssignmentAdapter } from '@vuecs/assignments';
 
 const props = defineProps<{ userId: string }>();
 
-const adapter: AssignmentAdapter<UserRole, Role> = {
-    listAssigned: (query) => api.userRoles.list({ userId: props.userId, ...query }),
+const createUserRoleAdapter = (userId: string): AssignmentAdapter<UserRole, Role> => ({
+    listAssigned: (query) => api.userRoles.list({ userId, ...query }),
     listCandidates: (query) => api.roles.list(query),
     resolveAssigned: async (roles) => {
         const { data } = await api.userRoles.list({
-            userId: props.userId,
+            userId,
             roleIds: roles.map((role) => role.id),
         });
 
         return new Set(data.map((row) => row.roleId));
     },
-    assign: (role) => api.userRoles.create({ userId: props.userId, roleId: role.id }),
+    assign: (role) => api.userRoles.create({ userId, roleId: role.id }),
     unassign: (row) => api.userRoles.delete(row.id),
     candidateKey: (role) => role.id,
     rowKey: (row) => row.id,
-};
+});
+
+// One adapter per record: stable while `userId` stays, new when it changes.
+const adapter = computed(() => createUserRoleAdapter(props.userId));
 </script>
 
 <template>
@@ -54,6 +58,7 @@ const adapter: AssignmentAdapter<UserRole, Role> = {
 ```css [CSS]
 @import "tailwindcss";
 @import "@vuecs/design";
+@import "@vuecs/button";
 @import "@vuecs/elements";
 @import "@vuecs/forms";
 @import "@vuecs/pagination";
@@ -99,17 +104,25 @@ type AssignmentAdapter<Row, Candidate> = {
 
 Both components are generic over `Row` and `Candidate`: they are inferred from `:adapter`, so the `#row` / `#candidate` slot props and the `assigned` / `unassigned` payloads are typed.
 
+### One adapter per record
+
+The components reload when the adapter **object** changes — never when what it closes over changes. Keep it stable for one record and create a new one for the next: `const adapter = computed(() => createUserRoleAdapter(props.userId))`, as above. A new adapter starts over: the list goes back to its first page, an open dialog reloads and drops its selection.
+
+::: warning
+Don't write the adapter as an object literal in the template (`:adapter="{ listAssigned: … }"`). Every render creates a new object, and every new object reloads the list.
+:::
+
 ## Loading
 
-Each list is a [`defineDataCollection()`](/guide/data-source) source, so loading is **latest-wins**: when the user types faster than the backend answers, a superseded search never overwrites a newer one. The table shows skeleton rows while the newest load runs. In the dialog, the candidates and their assigned state resolve inside one load, so a page is never paired with another page's state.
+Each list is a [`defineDataCollection()`](/guide/data-source) source, so loading is **latest-wins**: when the user types faster than the backend answers, a superseded search never overwrites a newer one. The table shows skeleton rows while a search, page or sort loads; the reload after an assign or a remove keeps the current rows until the new ones arrive. A load that fails leaves the shown page, search result and sort in place. In the dialog, the candidates and their assigned state resolve inside one load, so a page is never paired with another page's state.
 
 ## Assigning
 
-The dialog keeps its selection across pages and searches. **Assign selected** calls `adapter.assign()` for each selected candidate **one by one**. A candidate that succeeds is switched on and disabled and `assigned` fires; one that fails stays selected — the user can retry — and `failed` fires with the error. The dialog stays open; `<VCAssignments>` reloads its list after each assigned candidate.
+The dialog keeps its selection across pages and searches; the Assign button shows its size (**Assign selected (3)**), since selected candidates may sit on another page. A selected candidate that a later load finds assigned already (someone else assigned it meanwhile) leaves the selection. **Assign selected** calls `adapter.assign()` for each selected candidate **one by one**. A candidate that succeeds is switched on and disabled and `assigned` fires; one that fails stays selected — the user can retry — and `failed` fires with the error. The dialog stays open; `<VCAssignments>` reloads its list after each assigned candidate.
 
 ## Removing
 
-The Remove button calls `adapter.unassign(row)`. On success the row leaves the list and `unassigned` fires; when that empties a page past the first, the list steps back a page. On failure the row stays and `failed` fires.
+The Remove button calls `adapter.unassign(row)`. On success the row leaves the list, `unassigned` fires and the page reloads, so the next row moves up and the total stays right; removing the last row of a page past the first steps back a page. On failure the row stays and `failed` fires.
 
 ## Errors
 
@@ -127,7 +140,7 @@ Permissions stay with you; pass what the current user may do:
 
 ## Sorting
 
-Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. `v-model:sort` binds the state; unbound, the component keeps its own.
+Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. `v-model:sort` binds the state — setting it from outside reloads from the first page; unbound, the component keeps its own.
 
 ## The dialog on its own
 
@@ -145,7 +158,7 @@ Set `sort-key` to make the row column sortable; clicking its header sends `sort:
 </VCAssignDialog>
 ```
 
-It loads the first candidate page each time it opens and resets its search and selection.
+It loads the first candidate page each time it opens and resets its search and selection. The button label gets the selection size appended (`Assign selected (2)`).
 
 ## Translations
 
@@ -237,7 +250,7 @@ Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`
 
 ### Theme keys
 
-`assignments` — `root`, `actions`. `assignDialog` — `content`, `card`. The dialog's header, body and footer use the `modal` theme's `header` / `body` / `footer` classes.
+`assignments` — `actions`. `assignDialog` — `content`, `card`. The dialog's header, body and footer use the `modal` theme's `header` / `body` / `footer` classes.
 
 ### Behavioral defaults
 

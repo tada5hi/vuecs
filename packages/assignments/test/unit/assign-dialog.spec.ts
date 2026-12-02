@@ -210,7 +210,7 @@ describe('<VCAssignDialog>', () => {
 
         expect(document.querySelector('[data-candidate="r4"]')!.getAttribute('data-selected')).toBe('true');
 
-        buttonByText('Assign selected')!.click();
+        buttonByText('Assign selected (2)')!.click();
         await flushPromises();
 
         expect(order).toEqual(['r4', 'r5']);
@@ -228,7 +228,7 @@ describe('<VCAssignDialog>', () => {
 
         // Retry succeeds.
         adapter.assign.mockImplementation(async () => {});
-        buttonByText('Assign selected')!.click();
+        buttonByText('Assign selected (1)')!.click();
         await flushPromises();
 
         expect(dialog.emitted('assigned')).toHaveLength(2);
@@ -270,10 +270,123 @@ describe('<VCAssignDialog>', () => {
         switchOf('r6').click();
         await nextTick();
 
-        buttonByText('Assign selected')!.click();
+        buttonByText('Assign selected (2)')!.click();
         await flushPromises();
 
         expect(adapter.assign.mock.calls.map(([candidate]) => candidate.id)).toEqual(['r4', 'r6']);
+    });
+
+    it('drops a selected candidate that a later page load resolves as assigned', async () => {
+        const { adapter, assigned } = createAdapter();
+        const dialog = mountDialog({ adapter }, candidateSlot);
+
+        await flushPromises();
+
+        switchOf('r4').click();
+        await nextTick();
+
+        // Someone else assigns r4 meanwhile; the next load resolves it.
+        assigned.set('r4', { id: 'a-r4', role: { id: 'r4', name: 'Role 4' } });
+
+        const card = dialog.findComponent({ name: 'VCTableCard' });
+
+        card.vm.$emit('update:search', 'Role 4');
+        await flushPromises();
+
+        expect(document.querySelector('[data-candidate="r4"]')!.getAttribute('data-selected')).toBe('false');
+        expect(buttonByText('Assign selected')!.disabled).toBe(true);
+    });
+
+    it('clears the selection when the adapter changes', async () => {
+        const first = createAdapter();
+        const second = createAdapter();
+        const dialog = mountDialog({ adapter: first.adapter }, candidateSlot);
+
+        await flushPromises();
+
+        switchOf('r4').click();
+        await nextTick();
+
+        await dialog.setProps({ adapter: second.adapter });
+        await flushPromises();
+
+        buttonByText('Assign selected')!.click();
+        await flushPromises();
+
+        expect(second.adapter.assign).not.toHaveBeenCalled();
+        expect(first.adapter.assign).not.toHaveBeenCalled();
+    });
+
+    it('finishes a running submit through the adapter it started with', async () => {
+        const first = createAdapter();
+        const second = createAdapter();
+        const pending = defer<void>();
+
+        first.adapter.assign.mockImplementationOnce(() => pending.promise);
+
+        const dialog = mountDialog({ adapter: first.adapter }, candidateSlot);
+
+        await flushPromises();
+
+        switchOf('r4').click();
+        await nextTick();
+        switchOf('r5').click();
+        await nextTick();
+
+        buttonByText('Assign selected (2)')!.click();
+        await flushPromises();
+
+        await dialog.setProps({ adapter: second.adapter });
+        pending.resolve();
+        await flushPromises();
+
+        expect(first.adapter.assign).toHaveBeenCalledTimes(2);
+        expect(second.adapter.assign).not.toHaveBeenCalled();
+    });
+
+    it('shows the selection size in the submit button', async () => {
+        const { adapter } = createAdapter();
+        const dialog = mountDialog({ adapter }, candidateSlot);
+
+        await flushPromises();
+
+        switchOf('r4').click();
+        await nextTick();
+
+        dialog.findComponent({ name: 'VCTableCard' }).vm.$emit('page', {
+            offset: 5,
+            limit: 5,
+            total: 12,
+            page: 2,
+        });
+        await flushPromises();
+
+        switchOf('r6').click();
+        await nextTick();
+
+        expect(buttonByText('Assign selected (2)')).toBeDefined();
+    });
+
+    it('keeps the shown page when loading another page fails', async () => {
+        const { adapter } = createAdapter();
+        const dialog = mountDialog({ adapter }, candidateSlot);
+
+        await flushPromises();
+
+        adapter.listCandidates.mockRejectedValueOnce(new Error('offline'));
+
+        const card = dialog.findComponent({ name: 'VCTableCard' });
+
+        card.vm.$emit('page', {
+            offset: 5,
+            limit: 5,
+            total: 12,
+            page: 2,
+        });
+        await flushPromises();
+
+        expect(card.props('offset')).toBe(0);
+        expect(document.querySelector('[data-candidate="r1"]')).not.toBeNull();
     });
 
     it('keeps the newest search when an older one resolves last', async () => {

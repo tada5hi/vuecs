@@ -1,12 +1,7 @@
 import type { ComponentThemeDefinition } from '@vuecs/core';
 import type { AssignDialogThemeClasses, AssignmentsThemeClasses } from '../types';
 
-export const assignmentsThemeDefaults: ComponentThemeDefinition<AssignmentsThemeClasses> = {
-    classes: {
-        root: 'vc-assignments',
-        actions: 'vc-assignments-actions',
-    },
-};
+export const assignmentsThemeDefaults: ComponentThemeDefinition<AssignmentsThemeClasses> = { classes: { actions: 'vc-assignments-actions' } };
 
 export const assignDialogThemeDefaults: ComponentThemeDefinition<AssignDialogThemeClasses> = {
     classes: {

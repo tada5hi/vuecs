@@ -9,7 +9,7 @@
 ## 📦 Installation
 
 ```bash
-npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs/elements @vuecs/forms @vuecs/pagination @vuecs/overlays @vuecs/button
+npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs/elements @vuecs/forms @vuecs/pagination @vuecs/placeholder @vuecs/overlays @vuecs/button @vuecs/design
 ```
 
 ## ⚡ Usage

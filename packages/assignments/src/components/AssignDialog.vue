@@ -17,8 +17,6 @@ import type {
 import { VCButton } from '@vuecs/button';
 import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/core';
 import type { GenericComponentShape } from '@vuecs/core';
-import { defineDataCollection } from '@vuecs/data';
-import type { DataLoadOutcome, DataSourceMetaInput } from '@vuecs/data';
 import { VCEmptyState } from '@vuecs/elements';
 import { VCFormSwitch } from '@vuecs/forms';
 import type { FormSwitchLabelSlotProps } from '@vuecs/forms';
@@ -28,7 +26,6 @@ import {
     VCModalTitle,
     modalThemeDefaults,
 } from '@vuecs/overlays';
-import type { PaginationMeta } from '@vuecs/pagination';
 import { VCTableCard } from '@vuecs/table-card';
 import type {
     AssignDialogDefaults,
@@ -36,6 +33,7 @@ import type {
     AssignmentAdapter,
     AssignmentsCandidateSlotProps,
 } from '../types';
+import { useAssignmentSource } from './source';
 import { assignDialogThemeDefaults } from './theme';
 
 const assignDialogProps = {
@@ -135,14 +133,11 @@ const VCAssignDialog = defineComponent({
         const modalTheme = useComponentTheme('modal', {}, modalThemeDefaults);
         const defaults = useComponentDefaults('assignDialog', props, assignDialogBehavioralDefaults);
 
-        const search = ref('');
-        const offset = ref(0);
         // Selection survives paging and searching: keyed by `candidateKey`.
         const selection = shallowRef(new Map<string, unknown>());
         const assigning = ref(false);
 
-        const candidates = defineDataCollection<CandidateEntry, CandidateMeta>({
-            autoLoad: false,
+        const source = useAssignmentSource<CandidateEntry, CandidateMeta>({
             initialMeta: {
                 search: '',
                 offset: 0,
@@ -174,56 +169,57 @@ const VCAssignDialog = defineComponent({
                     total: page.total,
                 };
             },
+            onFailed: (error) => emit('failed', error),
+            searchDebounce: () => props.searchDebounce,
+            canSearch: () => props.canSearch,
         });
+        const { collection: candidates, run } = source;
 
-        const run = async (next: DataSourceMetaInput<CandidateMeta>) : Promise<DataLoadOutcome> => {
-            const outcome = await candidates.load(next);
+        const reload = () => run();
 
-            if (outcome.status === 'failed') {
-                emit('failed', outcome.error);
+        // A selected candidate a load resolves as assigned can't be assigned
+        // (nor deselected — its switch is disabled): drop it.
+        watch(candidates.data, (entries) => {
+            const next = new Map(selection.value);
+
+            entries.forEach((entry) => {
+                if (entry.assigned) {
+                    next.delete(entry.key);
+                }
+            });
+
+            if (next.size !== selection.value.size) {
+                selection.value = next;
             }
-
-            return outcome;
-        };
-
-        const reload = () => run({
-            search: search.value,
-            offset: offset.value,
-            limit: props.limit,
         });
 
         const setOpen = (value: boolean) => emit('update:open', value);
 
-        watch(() => props.open, (open) => {
-            if (!open) {
-                return;
-            }
-
-            search.value = '';
-            offset.value = 0;
+        const restart = () => {
+            source.search.value = '';
             selection.value = new Map();
-            reload();
+            run({
+                search: '',
+                offset: 0,
+                limit: props.limit,
+            });
+        };
+
+        watch(() => props.open, (open) => {
+            if (open) {
+                restart();
+            }
         }, { immediate: true });
 
+        // Another adapter is another record: its candidates and selection
+        // start over.
         watch(() => [props.adapter, props.limit], () => {
-            if (!props.open) {
-                return;
+            if (props.open) {
+                restart();
+            } else {
+                selection.value = new Map();
             }
-
-            offset.value = 0;
-            reload();
         });
-
-        const onSearch = (value: string) => {
-            search.value = value;
-            offset.value = 0;
-            reload();
-        };
-
-        const onPage = (meta: PaginationMeta) => {
-            offset.value = meta.offset;
-            reload();
-        };
 
         const toggle = (entry: CandidateEntry, value: boolean) => {
             const next = new Map(selection.value);
@@ -244,15 +240,25 @@ const VCAssignDialog = defineComponent({
 
             assigning.value = true;
 
+            // A submit finishes through the adapter it started with.
+            const { adapter } = props;
+
             try {
                 // Sequential on purpose: a backend may reject parallel writes to
                 // one relation, and a failure must not cancel the others.
                 for (const [key, candidate] of [...selection.value.entries()]) {
                     try {
-                        await candidates.mutate(() => props.adapter.assign(candidate));
+                        await adapter.assign(candidate);
                     } catch (error) {
                         emit('failed', error);
 
+                        continue;
+                    }
+
+                    emit('assigned', candidate);
+
+                    // Swapped meanwhile: selection and page belong to the new adapter.
+                    if (adapter !== props.adapter) {
                         continue;
                     }
 
@@ -266,8 +272,6 @@ const VCAssignDialog = defineComponent({
                         candidate,
                         assigned: true,
                     });
-
-                    emit('assigned', candidate);
                 }
             } finally {
                 assigning.value = false;
@@ -304,21 +308,9 @@ const VCAssignDialog = defineComponent({
             const count = selection.value.size;
 
             const card = h(VCTableCard as Component, {
+                ...source.cardProps(),
                 class: classes.card || undefined,
-                searchable: props.canSearch,
-                search: search.value,
-                searchDebounce: props.searchDebounce,
-                busy: candidates.loading.value,
-                filtered: search.value !== '',
-                data: candidates.data.value,
                 columns: [{ key: CANDIDATE_COLUMN, label: resolved.candidateLabel }],
-                total: candidates.total.value,
-                limit: props.limit,
-                offset: offset.value,
-                getRowKey: (entry: CandidateEntry) => entry.key,
-                'onUpdate:search': onSearch,
-                onPage,
-                onReset: () => onSearch(''),
             }, {
                 [`cell-${CANDIDATE_COLUMN}`]: ({ row }: { row: CandidateEntry }) => renderCandidate(row),
                 empty: () => h(VCEmptyState, { variant: 'empty', title: resolved.emptyTitle }),
@@ -351,7 +343,7 @@ const VCAssignDialog = defineComponent({
                                     loading: assigning.value,
                                     disabled: count === 0 || assigning.value,
                                     onClick: submit,
-                                }, { default: () => resolved.submitLabel }) :
+                                }, { default: () => (count > 0 ? `${resolved.submitLabel} (${count})` : resolved.submitLabel) }) :
                                 null,
                         ]),
                     ],

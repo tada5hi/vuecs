@@ -67,6 +67,42 @@ test('VCAssignments threads Row / Candidate into its handler props', () => {
     void props;
 });
 
+// Value-level handles for call-site inference: a template compiles to a call
+// of the component with NO type arguments, so `Row` / `Candidate` must come
+// from `:adapter` alone.
+declare const assignmentsComponent: typeof VCAssignments;
+declare const dialogComponent: typeof VCAssignDialog;
+
+test('VCAssignments infers Row / Candidate from :adapter at the call site', () => {
+    const vnode = assignmentsComponent({
+        adapter,
+        onUnassigned: (row) => {
+            expectTypeOf(row).toEqualTypeOf<RoleAssignment>();
+            // @ts-expect-error — `email` is not a `RoleAssignment` field.
+            void row.email;
+        },
+        onAssigned: (candidate) => expectTypeOf(candidate).toEqualTypeOf<Role>(),
+    });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<Slots['row']>>[0]['row']>().toEqualTypeOf<RoleAssignment>();
+    expectTypeOf<Parameters<NonNullable<Slots['candidate']>>[0]['candidate']>().toEqualTypeOf<Role>();
+});
+
+test('VCAssignDialog infers Candidate from :adapter at the call site', () => {
+    const vnode = dialogComponent({
+        adapter,
+        onAssigned: (candidate) => expectTypeOf(candidate).toEqualTypeOf<Role>(),
+    });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<Slots['candidate']>>[0]['candidate']>().toEqualTypeOf<Role>();
+});
+
 test('a wrong row field is rejected', () => {
     const props: AssignmentsP = {
         adapter,
