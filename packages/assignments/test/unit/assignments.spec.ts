@@ -7,7 +7,12 @@ import {
     it,
     vi,
 } from 'vitest';
-import { h, nextTick } from 'vue';
+import {
+    defineComponent, 
+    h, 
+    nextTick, 
+    reactive,
+} from 'vue';
 import type { Component } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
@@ -1084,6 +1089,80 @@ describe('<VCAssignments>', () => {
 
             expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
             expect(component.emitted('update:offset')).toEqual([[0]]);
+        });
+
+        it('round-trips through a parent that owns the state (v-model)', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            // The host's query state, e.g. mirrored from the route.
+            const query = reactive<{ q?: string; offset?: number }>({ q: 'Role', offset: 5 });
+            const Host = defineComponent({
+                setup: () => () => h(Assignments, {
+                    adapter,
+                    limit: 5,
+                    searchDebounce: 0,
+                    search: query.q,
+                    offset: query.offset,
+                    'onUpdate:search': (value: string) => {
+                        query.q = value; 
+                    },
+                    'onUpdate:offset': (value: number) => {
+                        query.offset = value; 
+                    },
+                }, rowSlot),
+            });
+
+            wrapper = mount(Host, { global: { plugins: [[vuecsAssignments, {}]] }, attachTo: document.body });
+            await flushPromises();
+
+            // Deep link: one load.
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(1);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role', 
+                offset: 5, 
+                limit: 5, 
+            });
+
+            // Paging: one load, the host follows.
+            card().vm.$emit('page', {
+                offset: 10, 
+                limit: 5, 
+                total: 12, 
+                page: 3,
+            });
+            await flushPromises();
+            expect(query.offset).toBe(10);
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+
+            // Typing: one load from the first page, the host follows.
+            await wrapper.find('input[type="search"]').setValue('Role 1');
+            await flushPromises();
+            expect(query).toEqual({ q: 'Role 1', offset: 0 });
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(3);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role 1', 
+                offset: 0, 
+                limit: 5, 
+            });
+
+            // Back navigation: both change at once, one load.
+            query.q = 'Role';
+            query.offset = 5;
+            await flushPromises();
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(4);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role', 
+                offset: 5, 
+                limit: 5, 
+            });
+            expect(query).toEqual({ q: 'Role', offset: 5 });
+
+            // Params removed: cleared, one load.
+            query.q = undefined;
+            query.offset = undefined;
+            await flushPromises();
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(5);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
         });
     });
 });

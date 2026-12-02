@@ -255,7 +255,7 @@ const VCAssignments = defineComponent({
             }
         });
 
-        const reload = () => run();
+        const reload = () => load();
 
         onMounted(() => {
             reload();
@@ -498,6 +498,7 @@ const VCAssignments = defineComponent({
 
             return h(VCTableCard as Component, {
                 ...source.cardProps(),
+                // Replaced so every load of this list passes through `load` (emits).
                 'onUpdate:search': onSearch,
                 onPage: (page: PaginationMeta) => load({ offset: page.offset }),
                 onReset: () => onSearch(''),

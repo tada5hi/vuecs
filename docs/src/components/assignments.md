@@ -227,6 +227,8 @@ Set `sort-key` to make the row column sortable; clicking its header sends `sort:
 - Changes made in the same tick (back / forward navigation setting `search` and `offset` together) load once, and an offset set alongside a search, sort or adapter change is kept instead of being reset.
 - A bound value that goes back to `undefined` (a removed query param) clears it: no search, offset `0`.
 
+`query` here is parsed state (`offset` a number, not the raw `route.query` string). One user action can emit more than one value (a search emits `update:search` and then `update:offset: 0`), so a host that writes them into the route must merge the writes of one tick into one navigation: two `router.replace` calls in a row each spread the not-yet-updated query, and the second undoes the first. The route store of [`@vuecs/filters`](/components/filters) batches its writes this way.
+
 The offset is in the same unit as `limit` and the adapter's `AssignmentQuery`; a host that shows a page number computes it (`offset / limit + 1`). Unbound, the component keeps its own search and offset, as before. `<VCAssignDialog>`'s search always stays internal.
 
 ## The dialog on its own
