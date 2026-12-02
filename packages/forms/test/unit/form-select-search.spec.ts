@@ -136,7 +136,10 @@ describe('VCFormSelectSearch', () => {
 
         const emitted = wrapper.emitted();
 
+        expect(vi.getTimerCount()).toBe(1);
         wrapper.unmount();
+        // the debounce timer is cleared, not merely ignored by Vue's emit
+        expect(vi.getTimerCount()).toBe(0);
         vi.runAllTimers();
 
         expect(emitted['update:search']).toBeUndefined();

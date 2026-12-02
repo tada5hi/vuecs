@@ -33,7 +33,7 @@ vuecs ships its components across separate packages — install only what you us
 | [DescriptionList](/components/description-list) | Read-only label / value pairs — semantic `<dl>`, auto-fill grid with a shared `minColumnWidth`, `value-<key>` / `label-<key>` slots |
 | [EmptyState](/components/empty-state) | Dashed placeholder card for an empty collection or a no-results search — `empty` / `noResults` variant, i18n-able default copy, `action` emit |
 | [Separator](/components/separator) | Horizontal / vertical divider with proper ARIA (Reka primitive) |
-| [StatCard](/components/stat-card) | Dashboard tile — label, figure, subtitle + relative timestamp; `to` links the whole tile through `VCLink` |
+| [StatCard](/components/stat-card) | Dashboard tile — label, figure, subtitle + a `#timestamp` slot; `as` renders the whole tile as a link (`VCLink`, `RouterLink`, `<a>`) |
 | [Tag](/components/tag) | Removable, value-bound chip + `<VCTags>` list helper |
 | [VisuallyHidden](/components/visually-hidden) | Screen-reader-only content (Reka primitive) |
 
