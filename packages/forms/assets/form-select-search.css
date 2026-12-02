@@ -82,6 +82,16 @@
     font-weight: 600;
 }
 
+/* Busy indicator (`busy` prop) — the first row of the dropdown while the
+   caller loads matches (remote mode). */
+.vc-form-select-search .vc-form-select-search-busy {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--vc-color-fg-muted, #6b7280);
+}
+
 .vc-form-select-search .vc-form-select-search-selected {
     margin-top: 0.5rem;
     display: flex;

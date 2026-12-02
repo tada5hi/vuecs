@@ -145,6 +145,7 @@ export default function bootstrapTheme(): Theme {
                     selected: 'd-flex flex-wrap gap-1 mt-2',
                     selectedItem: 'badge bg-secondary-subtle text-body border d-inline-flex align-items-center gap-1',
                     selectedItemRemove: 'fw-bold',
+                    busy: 'dropdown-item-text text-body-secondary',
                 },
                 variants: {
                     severity: {

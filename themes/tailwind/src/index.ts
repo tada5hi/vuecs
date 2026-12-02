@@ -224,6 +224,7 @@ export default function tailwindTheme(): Theme {
                     selected: 'mt-2 flex flex-wrap gap-1',
                     selectedItem: 'inline-flex items-center gap-1 rounded-sm border border-border bg-bg-muted px-2 py-0.5 text-xs text-fg hover:bg-bg-elevated',
                     selectedItemRemove: 'font-semibold leading-none text-fg-muted',
+                    busy: 'block px-3 py-2 text-sm text-fg-muted',
                 },
                 variants: {
                     severity: {

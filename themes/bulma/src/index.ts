@@ -245,6 +245,7 @@ export default function bulmaTheme(): Theme {
                     selected: 'is-flex is-flex-wrap-wrap mt-2',
                     selectedItem: 'tag is-light is-rounded',
                     selectedItemRemove: 'has-text-weight-bold',
+                    busy: 'dropdown-item has-text-grey',
                 },
                 variants: {
                     severity: {

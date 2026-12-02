@@ -1,6 +1,6 @@
 # FormSelectSearch
 
-Searchable select for long option lists — type to filter by `label`, pick one (or many) without scrolling through hundreds of items. Uses the same `FormOption` shape as [`<VCFormSelect>`](/components/form-select).
+Searchable select for long option lists — type to filter by `label`, pick one (or many) without scrolling through hundreds of items. Uses the same `FormOption` shape as [`<VCFormSelect>`](/components/form-select). For options behind a paginated API, switch to [remote search](#remote-search): the component emits the typed term and renders the matches you load.
 
 ```bash
 npm install @vuecs/forms
@@ -98,6 +98,57 @@ for (let i = 1; i <= 50; i++) {
   </template>
 </Demo>
 
+## Remote search
+
+When the options live behind a paginated API (thousands of users, a server-side `limit`), set `remote`. The component then emits the typed term through `update:search` (debounced by `searchDebounce`, 250ms by default), renders `options` exactly as given without filtering them, and shows a busy row while `busy` is `true`.
+
+<Demo name="form-select-search-remote">
+
+  <template #code>
+
+::: code-group
+
+```vue [Vue]
+<script setup lang="ts">
+import type { FormOption } from '@vuecs/forms';
+import { VCFormSelectSearch } from '@vuecs/forms';
+import { ref } from 'vue';
+
+const performer = ref<string | null>(null);
+const matches = ref<FormOption<string>[]>([]);
+const busy = ref(false);
+
+async function search(term: string) {
+    busy.value = true;
+    try {
+        const users = await api.users.getMany({ filter: { name: `~${term}` }, limit: 50 });
+        matches.value = users.map((user) => ({ value: user.id, label: user.name }));
+    } finally {
+        busy.value = false;
+    }
+}
+</script>
+
+<template>
+    <VCFormSelectSearch
+        v-model="performer"
+        :options="matches"
+        :busy="busy"
+        remote
+        @update:search="search"
+    />
+</template>
+```
+
+:::
+
+  </template>
+</Demo>
+
+The selected value stays rendered by its label when a new term replaces `options`: the component remembers the label of every option it has been given or that the user picked. A value set from outside resolves once an option with that value shows up in `options` (preload the selected option with the first batch of matches to render it immediately).
+
+`update:search` fires only for typed input, not when the component itself rewrites the input (showing the picked label, clearing it on focus). A pending emit is dropped when the component unmounts.
+
 ## When to use this vs FormSelect
 
 | Use | Component |
@@ -108,7 +159,7 @@ for (let i = 1; i <= 50; i++) {
 
 ## Search semantics
 
-Filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array).
+Without `remote`, filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array). `update:search` fires in this mode too, so a consumer can track the term (e.g. for analytics or to highlight matches) without taking over the filtering. With `remote`, no local filtering happens at all.
 
 ## Props
 
@@ -121,12 +172,17 @@ Filtering matches the `label` field with a case-insensitive `RegExp`. The option
 | `scrollDistance` | `number` | `10` | Scroll distance threshold for the next page |
 | `disabled` | `boolean` | `false` | Disable the input |
 | `closeOnSelect` | `boolean \| undefined` | `undefined` (mode-default) | Close the dropdown after a pick. Default: single closes, multi stays open. Set explicitly to override. |
+| `remote` | `boolean` | `false` | Skip local filtering; render `options` as given. The caller loads the matches for the term emitted via `update:search` |
+| `searchDebounce` | `number` | `250` | Debounce of `update:search`, in ms. `0` emits on every keystroke |
+| `busy` | `boolean` | `false` | Show the busy row in the dropdown and set `aria-busy` on the root |
+| `busyContent` | `string` | (defaults system) | Text of the busy row |
 
 ## Slots
 
 | Slot | Slot props | Description |
 |------|------------|-------------|
 | `selected` | `{ items, toggle }` | Custom selected-chips markup (rendered in multi-select mode only). `items` is the currently selected `FormOption[]`; invoke `toggle(option)` to deselect an option. Replaces the default removable chip buttons |
+| `busy` | `{ class }` | Custom busy-row markup while `busy` is `true`. `class` is the resolved `busy` theme class |
 
 ## Events
 
@@ -134,6 +190,13 @@ Filtering matches the `label` field with a case-insensitive `RegExp`. The option
 |-------|---------|-------------|
 | `update:modelValue` | single: `T \| null` &middot; multi: `T[]` | v-model update — emits values, not option objects |
 | `change` | same as above | Emitted whenever the selection changes |
+| `update:search` | `string` | The typed term, debounced by `searchDebounce`. Fires with and without `remote` |
+
+## Behavioral defaults
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `busyContent` | `'Loading...'` | Text of the busy row when neither the `busy-content` prop nor the `#busy` slot is provided |
 
 ## See also
 
