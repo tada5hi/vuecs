@@ -5,12 +5,12 @@
 ```
 vuecs/
   packages/           # Component + infrastructure packages (npm workspaces)
-    assignments/      # @vuecs/assignments — VCAssignments + VCAssignDialog over an adapter
+    assignments/      # @vuecs/assignments — adapter-driven assign list + dialog
     core/             # @vuecs/core — theme system, defaults manager, utilities
     countdown/        # @vuecs/countdown
     data/             # @vuecs/data — loader-backed data-source composables: defineDataCollection() (structural superset of ListState & ListMutators; binds to <VCList :state>) + defineDataRecord() (single entity) over one shared async core (counter-busy, token-guarded latest-wins, error ref, mutate(fn), dehydrate/hydrate, D12 mutator buffering). Pure composables — no components, no CSS, no Reka.
     design/           # @vuecs/design — CSS design tokens (concrete OKLCH defaults) + motion primitives (animations.css) + useColorMode + generic palette primitives (applyColorPaletteCss / bindColorPalette<T> / COLOR_PALETTE_STYLE_ELEMENT_ID) — theme-agnostic, no Tailwind dep. `/standalone` subpath additionally inlines the 22-palette Tailwind v4 catalog so setColorPalette() works for BS/Bulma consumers without Tailwind loaded. scripts/build-standalone.ts regenerates assets/palettes.css from upstream.
-    elements/         # @vuecs/elements — atomic, presentation-only UI elements (Separator, Tag/Tags, Avatar, AspectRatio, VisuallyHidden, Badge, EmptyState, StatCard, DescriptionList) + the Card compound + the Alert compound + the Collapse compound; thin Reka wrappers + pure-CSS chips. Peer deps @vuecs/link + @vuecs/timeago (StatCard)
+    elements/         # @vuecs/elements — atomic, presentation-only UI elements (Separator, Tag/Tags, Avatar, AspectRatio, VisuallyHidden, Badge, EmptyState, StatCard, DescriptionList) + the Card compound + the Alert compound + the Collapse compound; thin Reka wrappers + pure-CSS chips
     filters/          # @vuecs/filters — filter state (`useFilterState` over a memory or route-query store) + VCFilterLayout / Panel / Field / Search / Select / Choice; `/router` subpath holds the only vue-router import
     forms/            # @vuecs/forms (renamed from @vuecs/form-controls in 3.0; checkbox/switch on Reka primitives)
     gravatar/         # @vuecs/gravatar — composes <VCAvatar> from @vuecs/elements
