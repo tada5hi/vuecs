@@ -172,6 +172,30 @@ Enter picks only an item highlighted with the arrow keys: while a new term is de
 
 Without `remote`, filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array). With `remote`, no local filtering happens at all, and `update:search` fires (it does not fire without `remote`).
 
+## Clearing a single selection
+
+`clearable` lists an "unset" entry first (while no term is typed); picking it clears the selection and emits `null`. It suits a filter that needs an explicit "any" state. Its label comes from the `clearLabel` prop or the `formSelectSearch.clearLabel` behavioral default (`'None'`). Multi-select ignores it: its chips already remove single values.
+
+```vue
+<label for="actor">Actor</label>
+<VCFormSelectSearch
+    id="actor"
+    v-model="actorId"
+    :options="actors"
+    clearable
+    clear-label="Any"
+/>
+```
+
+## Accessibility
+
+The component follows the WAI-ARIA [editable combobox with list autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) pattern:
+
+- `class` and `style` go to the root; every other attribute (`id`, `name`, `aria-label`, `aria-labelledby`, `aria-describedby`, listeners) goes to the `<input>`, so `<label for>` and an accessible name reach the combobox.
+- The input carries `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the list) and `aria-activedescendant` (the highlighted entry). The list is a `role="listbox"` (`aria-multiselectable` in multi mode) of `role="option"` entries with `aria-selected`. The busy row is hidden from it; a live region announces the busy text.
+- Arrow keys move the highlight, Enter picks it. Escape closes an open list (without closing an enclosing dialog), and clears the typed term when the list is already closed; the selection stays.
+- An entry is picked on `click` (pointer, touch and assistive input); its `mousedown` only keeps the focus on the input.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -187,6 +211,8 @@ Without `remote`, filtering matches the `label` field with a case-insensitive `R
 | `searchDebounce` | `number` | `250` | Remote mode: debounce of `update:search`, in ms. `0` emits on every keystroke |
 | `busy` | `boolean` | `false` | Show the busy row in the dropdown and set `aria-busy` on the root |
 | `busyContent` | `string` | (defaults system) | Text of the busy row |
+| `clearable` | `boolean` | `false` | Single select: list an "unset" entry first that emits `null` |
+| `clearLabel` | `string` | (defaults system) | Label of the `clearable` entry |
 
 ## Slots
 
@@ -208,6 +234,7 @@ Without `remote`, filtering matches the `label` field with a case-insensitive `R
 | Key | Default | Description |
 |-----|---------|-------------|
 | `busyContent` | `'Loading...'` | Text of the busy row when neither the `busy-content` prop nor the `#busy` slot is provided |
+| `clearLabel` | `'None'` | Label of the `clearable` entry when the `clear-label` prop is unset |
 
 ## See also
 

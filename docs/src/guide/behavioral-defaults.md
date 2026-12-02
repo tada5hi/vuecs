@@ -85,7 +85,7 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | `VCFormRadio` (`formRadio`) | `labelContent` |
 | `VCFormSection` (`formSection`) | `layout`, `columns` |
 | `VCFormSelect` (`formSelect`) | `placeholder` |
-| `VCFormSelectSearch` (`formSelectSearch`) | `busyContent` |
+| `VCFormSelectSearch` (`formSelectSearch`) | `busyContent`, `clearLabel` |
 | `VCFormSwitch` (`formSwitch`) | `labelContent` |
 | `VCListEmpty` (`listEmpty`) | `content` |
 | `VCPagination` (`pagination`) | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel`, `label` |
