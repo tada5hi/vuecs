@@ -31,6 +31,7 @@ import type {
     AssignDialogDefaults,
     AssignDialogThemeClasses,
     AssignmentAdapter,
+    AssignmentsCandidateControlSlotProps,
     AssignmentsCandidateSlotProps,
 } from '../types';
 import { useAssignmentSource } from './source';
@@ -68,15 +69,20 @@ export type AssignDialogProps = ExtractPublicPropTypes<typeof assignDialogProps>
 
 /** Per-`Candidate` slot map of the generic facade. */
 // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public type name and declaration merging.
-export interface AssignDialogSlots<Candidate> {
+export interface AssignDialogSlots<Candidate, Payload = unknown> {
     /** Label of one candidate, next to its switch. */
     candidate?: (props: AssignmentsCandidateSlotProps<Candidate>) => unknown;
+    /**
+     * A candidate's own create control, in place of the switch. Given, the
+     * dialog renders no switches and no submit button.
+     */
+    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate, Payload>) => unknown;
 }
 
 /** Public props with the adapter typed and the emit handlers spliced back in. */
-export type AssignDialogPropsGeneric<Row, Candidate> = & Omit<AssignDialogProps, 'adapter'> &
+export type AssignDialogPropsGeneric<Row, Candidate, Payload = unknown> = & Omit<AssignDialogProps, 'adapter'> &
     {
-        adapter: AssignmentAdapter<Row, Candidate>;
+        adapter: AssignmentAdapter<Row, Candidate, Payload>;
         'onUpdate:open'?: (value: boolean) => void;
         onAssigned?: (candidate: Candidate) => void;
         onFailed?: (error: unknown) => void;
@@ -84,9 +90,9 @@ export type AssignDialogPropsGeneric<Row, Candidate> = & Omit<AssignDialogProps,
     PublicProps;
 
 /** Generic `<VCAssignDialog>` type — `Row` / `Candidate` are inferred from `:adapter`. */
-export type VCAssignDialogComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>>(
-    ...args: Parameters<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate>, AssignDialogSlots<Candidate>>>
-) => ReturnType<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate>, AssignDialogSlots<Candidate>>>;
+export type VCAssignDialogComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>, Payload = unknown>(
+    ...args: Parameters<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate, Payload>, AssignDialogSlots<Candidate, Payload>>>
+) => ReturnType<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate, Payload>, AssignDialogSlots<Candidate, Payload>>>;
 
 const assignDialogBehavioralDefaults: AssignDialogDefaults = {
     title: 'Assign',
@@ -110,6 +116,8 @@ type CandidateMeta = {
 };
 
 const CANDIDATE_COLUMN = 'candidate';
+// Prefixed like the actions column of `<VCAssignments>`.
+const CONTROL_COLUMN = '__control';
 
 /**
  * `<VCAssignDialog>` — pages and searches the candidates of an adapter,
@@ -123,6 +131,7 @@ const VCAssignDialog = defineComponent({
     emits: ['update:open', 'assigned', 'failed'],
     slots: Object as SlotsType<{
         candidate: AssignmentsCandidateSlotProps<unknown>;
+        'candidate-control': AssignmentsCandidateControlSlotProps<unknown>;
     }>,
     setup(props, {
         emit, 
@@ -233,60 +242,105 @@ const VCAssignDialog = defineComponent({
             selection.value = next;
         };
 
-        const submit = async () => {
+        /**
+         * The one place a candidate is assigned: through `adapter` (the one a
+         * run started with), emitting `failed` / `assigned` and marking it
+         * assigned on the page. A failed one stays selected for a retry.
+         */
+        const assignOne = async (
+            adapter: AssignmentAdapter<unknown, unknown>,
+            key: string,
+            candidate: unknown,
+            payload?: unknown,
+        ) : Promise<boolean> => {
+            try {
+                // A switch assigns the candidate alone; only a control's
+                // `assign(payload)` adds the second argument.
+                await (payload === undefined ? adapter.assign(candidate) : adapter.assign(candidate, payload));
+            } catch (error) {
+                emit('failed', error);
+
+                return false;
+            }
+
+            emit('assigned', candidate);
+
+            // Swapped meanwhile: selection and page belong to the new adapter.
+            if (adapter !== props.adapter) {
+                return true;
+            }
+
+            if (selection.value.has(key)) {
+                const next = new Map(selection.value);
+
+                next.delete(key);
+                selection.value = next;
+            }
+
+            candidates.update({
+                key,
+                candidate,
+                assigned: true,
+            });
+
+            return true;
+        };
+
+        /**
+         * Run `work` unless an assign is running already (one write at a
+         * time) or assigning is off; a skipped run resolves `false`.
+         */
+        const exclusive = async (work: (adapter: AssignmentAdapter<unknown, unknown>) => Promise<boolean>) : Promise<boolean> => {
             if (assigning.value || !props.canAssign) {
-                return;
+                return false;
             }
 
             assigning.value = true;
 
-            // A submit finishes through the adapter it started with.
-            const { adapter } = props;
-
             try {
-                // Sequential on purpose: a backend may reject parallel writes to
-                // one relation, and a failure must not cancel the others.
-                for (const [key, candidate] of [...selection.value.entries()]) {
-                    try {
-                        await adapter.assign(candidate);
-                    } catch (error) {
-                        emit('failed', error);
-
-                        continue;
-                    }
-
-                    emit('assigned', candidate);
-
-                    // Swapped meanwhile: selection and page belong to the new adapter.
-                    if (adapter !== props.adapter) {
-                        continue;
-                    }
-
-                    const next = new Map(selection.value);
-
-                    next.delete(key);
-                    selection.value = next;
-
-                    candidates.update({
-                        key,
-                        candidate,
-                        assigned: true,
-                    });
-                }
+                return await work(props.adapter);
             } finally {
                 assigning.value = false;
             }
         };
 
+        // Sequential on purpose: a backend may reject parallel writes to one
+        // relation, and a failure must not cancel the others.
+        const submit = () => exclusive(async (adapter) => {
+            for (const [key, candidate] of [...selection.value.entries()]) {
+                await assignOne(adapter, key, candidate);
+            }
+
+            return true;
+        });
+
         expose({ reload });
 
-        const renderCandidate = (entry: CandidateEntry) : VNodeChild => {
-            const selected = selection.value.has(entry.key);
-            const slotProps: AssignmentsCandidateSlotProps<unknown> = {
+        const renderLabel = (entry: CandidateEntry, selected: boolean) : VNodeChild => (slots.candidate ?
+            slots.candidate({
                 candidate: entry.candidate,
                 assigned: entry.assigned,
                 selected,
-            };
+            }) as VNodeChild :
+            entry.key);
+
+        const bindAssign = (origin: AssignmentAdapter<unknown, unknown>, entry: CandidateEntry) => (payload?: unknown) => (
+            origin === props.adapter ?
+                exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate, payload)) :
+                Promise.resolve(false)
+        );
+
+        const renderControl = (entry: CandidateEntry) : VNodeChild => slots['candidate-control']!({
+            candidate: entry.candidate,
+            assigned: entry.assigned,
+            disabled: assigning.value || !props.canAssign,
+            // Bound to the record it was rendered for: a control holding the
+            // callback across an adapter swap must not write to the new one.
+            assign: bindAssign(props.adapter, entry),
+        }) as VNodeChild;
+
+        const renderCandidate = (entry: CandidateEntry) : VNodeChild => {
+            const selected = selection.value.has(entry.key);
 
             return h(VCFormSwitch, {
                 modelValue: entry.assigned || selected,
@@ -296,7 +350,7 @@ const VCAssignDialog = defineComponent({
                 label: ({ class: labelClass, id }: FormSwitchLabelSlotProps) => h(
                     'label',
                     { class: labelClass || undefined, for: id },
-                    slots.candidate ? slots.candidate(slotProps) : entry.key,
+                    [renderLabel(entry, selected)],
                 ),
             });
         };
@@ -306,13 +360,30 @@ const VCAssignDialog = defineComponent({
             const modal = modalTheme.value;
             const resolved = defaults.value;
             const count = selection.value.size;
+            // The consumer's control creates each candidate: no switches, no
+            // selection, no submit button.
+            const controlled = !!slots['candidate-control'];
 
             const card = h(VCTableCard as Component, {
                 ...source.cardProps(),
                 class: classes.card || undefined,
-                columns: [{ key: CANDIDATE_COLUMN, label: resolved.candidateLabel }],
+                columns: [
+                    { key: CANDIDATE_COLUMN, label: resolved.candidateLabel },
+                    ...(controlled ?
+                        [{
+                            key: CONTROL_COLUMN,
+                            label: '',
+                            class: classes.control || undefined,
+                        }] :
+                        []),
+                ],
             }, {
-                [`cell-${CANDIDATE_COLUMN}`]: ({ row }: { row: CandidateEntry }) => renderCandidate(row),
+                [`cell-${CANDIDATE_COLUMN}`]: ({ row }: { row: CandidateEntry }) => (controlled ?
+                    renderLabel(row, false) :
+                    renderCandidate(row)),
+                ...(controlled ?
+                    { [`cell-${CONTROL_COLUMN}`]: ({ row }: { row: CandidateEntry }) => renderControl(row) } :
+                    {}),
                 empty: () => h(VCEmptyState, { variant: 'empty', title: resolved.emptyTitle }),
             });
 
@@ -337,7 +408,7 @@ const VCAssignDialog = defineComponent({
                                 variant: 'outline',
                                 onClick: () => setOpen(false),
                             }, { default: () => resolved.closeLabel }),
-                            props.canAssign ?
+                            props.canAssign && !controlled ?
                                 h(VCButton, {
                                     color: 'primary',
                                     loading: assigning.value,

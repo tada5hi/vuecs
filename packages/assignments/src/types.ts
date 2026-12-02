@@ -35,15 +35,18 @@ export type AssignmentPage<T> = {
  *
  * - `Row` — one assigned entry (often the junction record).
  * - `Candidate` — one entity that can be assigned.
+ * - `Payload` — settings a `candidate-control` creates the assignment with
+ *   (`assign(payload)`); the switches assign without one.
  */
-export type AssignmentAdapter<Row, Candidate> = {
+export type AssignmentAdapter<Row, Candidate, Payload = unknown> = {
     /** One page of the rows assigned to the record. */
     listAssigned: (query: AssignmentQuery) => Promise<AssignmentPage<Row>>;
     /** One page of the entities that could be assigned. */
     listCandidates: (query: AssignmentQuery) => Promise<AssignmentPage<Candidate>>;
     /** Which of the candidates on a page are assigned already (their `candidateKey`s). */
     resolveAssigned: (candidates: Candidate[]) => Promise<Set<string>>;
-    assign: (candidate: Candidate) => Promise<void>;
+    /** `payload` is what a `candidate-control` passed to `assign(payload)`; absent for a switch. */
+    assign: (candidate: Candidate, payload?: Payload) => Promise<void>;
     unassign: (row: Row) => Promise<void>;
     /** Stable identity of a candidate. */
     candidateKey: (candidate: Candidate) => string;
@@ -63,9 +66,39 @@ export type AssignmentsCandidateSlotProps<Candidate> = {
     selected: boolean;
 };
 
+/** An extra column of `<VCAssignments>`, next to the row column. */
+export type AssignmentsColumn = {
+    /** Field of the row, and the name of its `cell-<key>` slot. */
+    key: string;
+    /** Column header. */
+    label: string;
+    /** Sort key sent to `listAssigned`; unset, the column is not sortable. */
+    sortKey?: string;
+};
+
+export type AssignmentsCandidateControlSlotProps<Candidate, Payload = unknown> = {
+    candidate: Candidate;
+    /** The candidate is assigned already. */
+    assigned: boolean;
+    /**
+     * `assign` is unavailable: another assign of the dialog runs, or
+     * `canAssign` is off. Calling it anyway resolves `false`.
+     */
+    disabled: boolean;
+    /**
+     * Invoke to assign the candidate through the dialog (`assigned` /
+     * `failed` events, list reload); `payload` reaches `adapter.assign`.
+     * Resolves `true` once assigned, `false` when it failed or was skipped.
+     * It does not check `assigned`: guard the control yourself.
+     */
+    assign: (payload?: Payload) => Promise<boolean>;
+};
+
 export type AssignmentsThemeClasses = {
     /** The actions column (`<th>` + `<td>`) holding the remove button. */
     actions: string;
+    /** Wrapper of the `row-actions` slot and the remove button inside an actions cell. */
+    rowActions: string;
 };
 
 export type AssignmentsDefaults = {
@@ -84,6 +117,8 @@ export type AssignDialogThemeClasses = {
     content: string;
     /** The `<VCTableCard>` listing the candidates. */
     card: string;
+    /** The control column (`<th>` + `<td>`) of the `candidate-control` slot. */
+    control: string;
 };
 
 export type AssignDialogDefaults = {

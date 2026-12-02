@@ -154,3 +154,66 @@ test('the generic facade types stay nameable by consumers (#1704)', () => {
     expectTypeOf<AssignDialogPropsGeneric<RoleAssignment, Role>>().not.toBeAny();
     expectTypeOf<VCAssignDialogComponent>().toEqualTypeOf<typeof VCAssignDialog>();
 });
+
+test('the #1833 additions carry Row / Candidate at the call site', () => {
+    const vnode = assignmentsComponent({
+        adapter,
+        columns: [{
+            key: 'createdAt', 
+            label: 'Created at', 
+            sortKey: 'created_at', 
+        }],
+        confirmUnassign: (row) => {
+            expectTypeOf(row).toEqualTypeOf<RoleAssignment>();
+
+            return Promise.resolve(true);
+        },
+    });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<Slots['row-actions']>>[0]['row']>().toEqualTypeOf<RoleAssignment>();
+    expectTypeOf<Parameters<NonNullable<Slots['cell-createdAt']>>[0]['row']>().toEqualTypeOf<RoleAssignment>();
+
+    type Control = Parameters<NonNullable<Slots['candidate-control']>>[0];
+    expectTypeOf<Control['candidate']>().toEqualTypeOf<Role>();
+    expectTypeOf<Control['assign']>().toEqualTypeOf<(payload?: unknown) => Promise<boolean>>();
+});
+
+type Binding = { policyId: string; realmId: string };
+declare const bindingAdapter: AssignmentAdapter<RoleAssignment, Role, Binding>;
+
+test('the candidate-control payload type comes from the adapter', () => {
+    expectTypeOf(bindingAdapter.assign).parameter(1).toEqualTypeOf<Binding | undefined>();
+
+    const vnode = assignmentsComponent({ adapter: bindingAdapter });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    type Control = Parameters<NonNullable<Slots['candidate-control']>>[0];
+    expectTypeOf<Control['assign']>().toEqualTypeOf<(payload?: Binding) => Promise<boolean>>();
+
+    const dialog = dialogComponent({ adapter: bindingAdapter });
+
+    expectTypeOf(dialog).not.toBeAny();
+
+    type DialogSlots = NonNullable<NonNullable<typeof dialog['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<DialogSlots['candidate-control']>>[0]['assign']>()
+        .toEqualTypeOf<(payload?: Binding) => Promise<boolean>>();
+
+    // @ts-expect-error — a payload of the wrong shape is rejected.
+    void bindingAdapter.assign({ id: 'r1', name: 'Role 1' }, { policyId: 1 });
+});
+
+test('confirmUnassign may answer synchronously; a column needs a label', () => {
+    const props: AssignmentsP = {
+        adapter,
+        confirmUnassign: () => false,
+        // @ts-expect-error — an extra column needs a label.
+        columns: [{ key: 'createdAt' }],
+    };
+
+    void props;
+});
