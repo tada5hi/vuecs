@@ -35,15 +35,18 @@ export type AssignmentPage<T> = {
  *
  * - `Row` — one assigned entry (often the junction record).
  * - `Candidate` — one entity that can be assigned.
+ * - `Payload` — settings a `candidate-control` creates the assignment with
+ *   (`assign(payload)`); the switches assign without one.
  */
-export type AssignmentAdapter<Row, Candidate> = {
+export type AssignmentAdapter<Row, Candidate, Payload = unknown> = {
     /** One page of the rows assigned to the record. */
     listAssigned: (query: AssignmentQuery) => Promise<AssignmentPage<Row>>;
     /** One page of the entities that could be assigned. */
     listCandidates: (query: AssignmentQuery) => Promise<AssignmentPage<Candidate>>;
     /** Which of the candidates on a page are assigned already (their `candidateKey`s). */
     resolveAssigned: (candidates: Candidate[]) => Promise<Set<string>>;
-    assign: (candidate: Candidate) => Promise<void>;
+    /** `payload` is what a `candidate-control` passed to `assign(payload)`; absent for a switch. */
+    assign: (candidate: Candidate, payload?: Payload) => Promise<void>;
     unassign: (row: Row) => Promise<void>;
     /** Stable identity of a candidate. */
     candidateKey: (candidate: Candidate) => string;
@@ -73,14 +76,17 @@ export type AssignmentsColumn = {
     sortKey?: string;
 };
 
-export type AssignmentsCandidateControlSlotProps<Candidate> = {
+export type AssignmentsCandidateControlSlotProps<Candidate, Payload = unknown> = {
     candidate: Candidate;
     /** The candidate is assigned already. */
     assigned: boolean;
     /** An assign of the dialog is running; `assign` does nothing meanwhile. */
     busy: boolean;
-    /** Invoke to assign the candidate through the dialog (busy state, `assigned` event, list reload). */
-    assign: () => Promise<void>;
+    /**
+     * Invoke to assign the candidate through the dialog (busy state,
+     * `assigned` event, list reload); `payload` reaches `adapter.assign`.
+     */
+    assign: (payload?: Payload) => Promise<void>;
 };
 
 export type AssignmentsThemeClasses = {

@@ -69,20 +69,20 @@ export type AssignDialogProps = ExtractPublicPropTypes<typeof assignDialogProps>
 
 /** Per-`Candidate` slot map of the generic facade. */
 // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public type name and declaration merging.
-export interface AssignDialogSlots<Candidate> {
+export interface AssignDialogSlots<Candidate, Payload = unknown> {
     /** Label of one candidate, next to its switch. */
     candidate?: (props: AssignmentsCandidateSlotProps<Candidate>) => unknown;
     /**
      * A candidate's own create control, in place of the switch. Given, the
      * dialog renders no switches and no submit button.
      */
-    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate>) => unknown;
+    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate, Payload>) => unknown;
 }
 
 /** Public props with the adapter typed and the emit handlers spliced back in. */
-export type AssignDialogPropsGeneric<Row, Candidate> = & Omit<AssignDialogProps, 'adapter'> &
+export type AssignDialogPropsGeneric<Row, Candidate, Payload = unknown> = & Omit<AssignDialogProps, 'adapter'> &
     {
-        adapter: AssignmentAdapter<Row, Candidate>;
+        adapter: AssignmentAdapter<Row, Candidate, Payload>;
         'onUpdate:open'?: (value: boolean) => void;
         onAssigned?: (candidate: Candidate) => void;
         onFailed?: (error: unknown) => void;
@@ -90,9 +90,9 @@ export type AssignDialogPropsGeneric<Row, Candidate> = & Omit<AssignDialogProps,
     PublicProps;
 
 /** Generic `<VCAssignDialog>` type — `Row` / `Candidate` are inferred from `:adapter`. */
-export type VCAssignDialogComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>>(
-    ...args: Parameters<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate>, AssignDialogSlots<Candidate>>>
-) => ReturnType<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate>, AssignDialogSlots<Candidate>>>;
+export type VCAssignDialogComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>, Payload = unknown>(
+    ...args: Parameters<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate, Payload>, AssignDialogSlots<Candidate, Payload>>>
+) => ReturnType<GenericComponentShape<AssignDialogPropsGeneric<Row, Candidate, Payload>, AssignDialogSlots<Candidate, Payload>>>;
 
 const assignDialogBehavioralDefaults: AssignDialogDefaults = {
     title: 'Assign',
@@ -247,9 +247,16 @@ const VCAssignDialog = defineComponent({
          * run started with), emitting `failed` / `assigned` and marking it
          * assigned on the page. A failed one stays selected for a retry.
          */
-        const assignOne = async (adapter: AssignmentAdapter<unknown, unknown>, key: string, candidate: unknown) => {
+        const assignOne = async (
+            adapter: AssignmentAdapter<unknown, unknown>,
+            key: string,
+            candidate: unknown,
+            payload?: unknown,
+        ) => {
             try {
-                await adapter.assign(candidate);
+                // A switch assigns the candidate alone; only a control's
+                // `assign(payload)` adds the second argument.
+                await (payload === undefined ? adapter.assign(candidate) : adapter.assign(candidate, payload));
             } catch (error) {
                 emit('failed', error);
 
@@ -314,7 +321,7 @@ const VCAssignDialog = defineComponent({
             candidate: entry.candidate,
             assigned: entry.assigned,
             busy: assigning.value,
-            assign: () => exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate)),
+            assign: (payload?: unknown) => exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate, payload)),
         }) as VNodeChild;
 
         const renderCandidate = (entry: CandidateEntry) : VNodeChild => {

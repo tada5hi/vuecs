@@ -88,13 +88,13 @@ export type AssignmentsProps = ExtractPublicPropTypes<typeof assignmentsProps>;
 
 /** Per-`Row` / per-`Candidate` slot map of the generic facade. */
 // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public type name and declaration merging.
-export interface AssignmentsSlots<Row, Candidate> {
+export interface AssignmentsSlots<Row, Candidate, Payload = unknown> {
     /** Content of one assigned row. */
     row?: (props: AssignmentsRowSlotProps<Row>) => unknown;
     /** Label of one candidate in the assign dialog. */
     candidate?: (props: AssignmentsCandidateSlotProps<Candidate>) => unknown;
     /** A candidate's own create control in the assign dialog, in place of the switch. */
-    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate>) => unknown;
+    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate, Payload>) => unknown;
     /** Per-row actions, before the remove button. */
     'row-actions'?: (props: AssignmentsRowSlotProps<Row>) => unknown;
     /** Extra header actions, after the assign button. */
@@ -104,9 +104,9 @@ export interface AssignmentsSlots<Row, Candidate> {
 }
 
 /** Public props with the adapter typed and the emit handlers spliced back in. */
-export type AssignmentsPropsGeneric<Row, Candidate> = & Omit<AssignmentsProps, 'adapter' | 'confirmUnassign'> &
+export type AssignmentsPropsGeneric<Row, Candidate, Payload = unknown> = & Omit<AssignmentsProps, 'adapter' | 'confirmUnassign'> &
     {
-        adapter: AssignmentAdapter<Row, Candidate>;
+        adapter: AssignmentAdapter<Row, Candidate, Payload>;
         confirmUnassign?: (row: Row) => boolean | Promise<boolean>;
         'onUpdate:sort'?: (value: AssignmentSort[]) => void;
         onAssigned?: (candidate: Candidate) => void;
@@ -116,9 +116,9 @@ export type AssignmentsPropsGeneric<Row, Candidate> = & Omit<AssignmentsProps, '
     PublicProps;
 
 /** Generic `<VCAssignments>` type — `Row` / `Candidate` are inferred from `:adapter`. */
-export type VCAssignmentsComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>>(
-    ...args: Parameters<GenericComponentShape<AssignmentsPropsGeneric<Row, Candidate>, AssignmentsSlots<Row, Candidate>>>
-) => ReturnType<GenericComponentShape<AssignmentsPropsGeneric<Row, Candidate>, AssignmentsSlots<Row, Candidate>>>;
+export type VCAssignmentsComponent = <Row = Record<string, unknown>, Candidate = Record<string, unknown>, Payload = unknown>(
+    ...args: Parameters<GenericComponentShape<AssignmentsPropsGeneric<Row, Candidate, Payload>, AssignmentsSlots<Row, Candidate, Payload>>>
+) => ReturnType<GenericComponentShape<AssignmentsPropsGeneric<Row, Candidate, Payload>, AssignmentsSlots<Row, Candidate, Payload>>>;
 
 const assignmentsBehavioralDefaults: AssignmentsDefaults = {
     rowLabel: 'Name',

@@ -178,7 +178,33 @@ test('the #1833 additions carry Row / Candidate at the call site', () => {
 
     type Control = Parameters<NonNullable<Slots['candidate-control']>>[0];
     expectTypeOf<Control['candidate']>().toEqualTypeOf<Role>();
-    expectTypeOf<Control['assign']>().toEqualTypeOf<() => Promise<void>>();
+    expectTypeOf<Control['assign']>().toEqualTypeOf<(payload?: unknown) => Promise<void>>();
+});
+
+type Binding = { policyId: string; realmId: string };
+declare const bindingAdapter: AssignmentAdapter<RoleAssignment, Role, Binding>;
+
+test('the candidate-control payload type comes from the adapter', () => {
+    expectTypeOf(bindingAdapter.assign).parameter(1).toEqualTypeOf<Binding | undefined>();
+
+    const vnode = assignmentsComponent({ adapter: bindingAdapter });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    type Control = Parameters<NonNullable<Slots['candidate-control']>>[0];
+    expectTypeOf<Control['assign']>().toEqualTypeOf<(payload?: Binding) => Promise<void>>();
+
+    const dialog = dialogComponent({ adapter: bindingAdapter });
+
+    expectTypeOf(dialog).not.toBeAny();
+
+    type DialogSlots = NonNullable<NonNullable<typeof dialog['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<DialogSlots['candidate-control']>>[0]['assign']>()
+        .toEqualTypeOf<(payload?: Binding) => Promise<void>>();
+
+    // @ts-expect-error — a payload of the wrong shape is rejected.
+    void bindingAdapter.assign({ id: 'r1', name: 'Role 1' }, { policyId: 1 });
 });
 
 test('confirmUnassign may answer synchronously; a column needs a label', () => {

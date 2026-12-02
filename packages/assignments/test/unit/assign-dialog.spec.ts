@@ -235,6 +235,20 @@ describe('<VCAssignDialog>', () => {
         expect(switchOf('r5').disabled).toBe(true);
     });
 
+    it('assigns a switched candidate without a payload argument', async () => {
+        const { adapter } = createAdapter();
+
+        mountDialog({ adapter }, candidateSlot);
+        await flushPromises();
+
+        switchOf('r4').click();
+        await nextTick();
+        buttonByText('Assign selected (1)')!.click();
+        await flushPromises();
+
+        expect(adapter.assign.mock.calls).toEqual([[{ id: 'r4', name: 'Role 4' }]]);
+    });
+
     it('deselects a candidate when its switch is turned off again', async () => {
         const { adapter } = createAdapter();
 
@@ -524,6 +538,35 @@ describe('<VCAssignDialog>', () => {
 
             expect(control.textContent).toBe('Created');
             expect(control.disabled).toBe(true);
+        });
+
+        it('forwards the payload of `assign(payload)` to `adapter.assign`', async () => {
+            const { adapter } = createAdapter();
+
+            mountDialog({ adapter }, {
+                'candidate-control': ({ candidate, assign }: AssignmentsCandidateControlSlotProps<Role, { realm: string }>) => h('button', {
+                    'data-control': candidate.id,
+                    onClick: () => assign({ realm: 'master' }),
+                }, 'Create'),
+            });
+            await flushPromises();
+
+            document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.click();
+            await flushPromises();
+
+            expect(adapter.assign).toHaveBeenCalledWith({ id: 'r4', name: 'Role 4' }, { realm: 'master' });
+        });
+
+        it('calls `adapter.assign` with the candidate alone without a payload', async () => {
+            const { adapter } = createAdapter();
+
+            mountDialog({ adapter }, controlSlot);
+            await flushPromises();
+
+            document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.click();
+            await flushPromises();
+
+            expect(adapter.assign.mock.calls[0]).toEqual([{ id: 'r4', name: 'Role 4' }]);
         });
 
         it('emits `failed` and keeps the candidate unassigned when the assign fails', async () => {

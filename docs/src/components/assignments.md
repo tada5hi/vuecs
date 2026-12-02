@@ -85,12 +85,13 @@ type AssignmentQuery = {
     limit: number,
 };
 
-type AssignmentAdapter<Row, Candidate> = {
+type AssignmentAdapter<Row, Candidate, Payload = unknown> = {
     listAssigned(query: AssignmentQuery): Promise<{ data: Row[], total: number }>,
     listCandidates(query: AssignmentQuery): Promise<{ data: Candidate[], total: number }>,
     /** Which of the candidates on a page are assigned already. */
     resolveAssigned(candidates: Candidate[]): Promise<Set<string>>,
-    assign(candidate: Candidate): Promise<void>,
+    /** `payload`: what a `candidate-control` passed to `assign(payload)`. */
+    assign(candidate: Candidate, payload?: Payload): Promise<void>,
     unassign(row: Row): Promise<void>,
     candidateKey(candidate: Candidate): string,
     rowKey(row: Row): string,
@@ -122,7 +123,7 @@ The dialog keeps its selection across pages and searches; the Assign button show
 
 ### A create control per candidate
 
-Some assignments are created together with their settings, never as a bare row. Give the `candidate-control` slot and each candidate renders your control instead of a switch; the dialog then has no selection and no **Assign selected** button. Call `assign()` from the control: it runs `adapter.assign(candidate)` through the dialog, so `busy`, `assigned` / `failed` and the list reload behave as above. While one assign runs, `busy` is `true` and `assign()` does nothing.
+Some assignments are created together with their settings, never as a bare row. Give the `candidate-control` slot and each candidate renders your control instead of a switch; the dialog then has no selection and no **Assign selected** button. Call `assign(payload)` from the control: it runs `adapter.assign(candidate, payload)` through the dialog, so `busy`, `assigned` / `failed` and the list reload behave as above. The payload carries the settings the assignment is created with, in the same request; its type is the adapter's third type parameter (`AssignmentAdapter<Row, Candidate, Payload>`). A switch never passes one. While one assign runs, `busy` is `true` and `assign()` does nothing.
 
 ```vue
 <VCAssignments :adapter="adapter">
@@ -132,7 +133,7 @@ Some assignments are created together with their settings, never as a bare row. 
         <PolicyBindingButton
             :permission="candidate"
             :disabled="assigned || busy"
-            @save="(binding) => { pending.set(candidate.id, binding); assign(); }"
+            @save="(binding) => assign(binding)"
         />
     </template>
 </VCAssignments>
@@ -290,7 +291,7 @@ app.use(vuecs, {
 |---|---|---|
 | `row` | `{ row }` | Content of one assigned row. Defaults to its `rowKey`. |
 | `candidate` | `{ candidate, assigned, selected }` | Label of one candidate in the dialog. Defaults to its `candidateKey`. |
-| `candidate-control` | `{ candidate, assigned, busy, assign }` | A candidate's own create control in the dialog, in place of the switch. |
+| `candidate-control` | `{ candidate, assigned, busy, assign }` | A candidate's own create control in the dialog, in place of the switch. `assign(payload?)` forwards `payload` to `adapter.assign`. |
 | `row-actions` | `{ row }` | Per-row actions before the Remove button. |
 | `cell-<key>` | `{ row }` | Cell of an extra column from `columns`. |
 | `actions` | — | Extra header actions after the Assign button. |
