@@ -14,7 +14,11 @@ The components reload only when the adapter object changes (or `limit`, or an in
 
 ## Writes
 
-`assign` runs sequentially over the selection, one candidate at a time, through the adapter the submit started with, and a failure does not stop the run. A failed candidate stays selected for a retry; a selected candidate that a load resolves as assigned leaves the selection. Writes call the adapter directly. A successful `unassign` hides the row and reloads the page (stepping back one page when it held the last row), so later rows move up.
+Every assign goes through one path in the dialog (`assignOne` inside `exclusive`): one write at a time, through the adapter the run started with, emitting `assigned` / `failed` and marking the candidate assigned on the page. The submit runs it sequentially over the selection, and a failure does not stop the run; the `candidate-control` slot's `assign()` runs it for one candidate and does nothing while another write runs. Do not add a second write path. With the `candidate-control` slot the dialog renders no switches and no submit button (slot presence, no `selectable` prop). A failed candidate stays selected for a retry; a selected candidate that a load resolves as assigned leaves the selection. Writes call the adapter directly.
+
+`confirmUnassign` is awaited inside the remove path while the row's key is in `removing`, so the button stays disabled during the question; `false` stops, a rejection emits `failed`. A successful `unassign` hides the row and reloads the page (stepping back one page when it held the last row), so later rows move up.
+
+Extra `columns` are keyed in the table by their `sortKey` (else `__column-<key>`), so the sort state reaching `listAssigned` already carries the backend key; their cells forward to the consumer's `cell-<key>` slot.
 
 ## Errors and permissions
 
