@@ -1,0 +1,244 @@
+# Assignments
+
+"Show what is assigned to a record, and assign more" is the same screen for every many-to-many relation — the roles of a user, the nodes of a project, the members of a team. `<VCAssignments>` lists the assigned rows (searchable, sortable, paged) with a Remove action per row, and an Assign button that opens `<VCAssignDialog>`: a paged, searchable list of candidates with a switch each, the already assigned ones switched on and disabled.
+
+Neither component knows your backend. Every read and write goes through an **adapter** you write once per relation, so one design serves every relation in every app.
+
+```bash
+npm install @vuecs/assignments @vuecs/data @vuecs/table-card @vuecs/table @vuecs/elements @vuecs/forms @vuecs/pagination @vuecs/overlays @vuecs/button
+```
+
+<Playground name="assignments" component="VCAssignments">
+  <template #code>
+
+::: code-group
+
+```vue [Vue]
+<script setup lang="ts">
+import { VCAssignments } from '@vuecs/assignments';
+import type { AssignmentAdapter } from '@vuecs/assignments';
+
+const props = defineProps<{ userId: string }>();
+
+const adapter: AssignmentAdapter<UserRole, Role> = {
+    listAssigned: (query) => api.userRoles.list({ userId: props.userId, ...query }),
+    listCandidates: (query) => api.roles.list(query),
+    resolveAssigned: async (roles) => {
+        const { data } = await api.userRoles.list({
+            userId: props.userId,
+            roleIds: roles.map((role) => role.id),
+        });
+
+        return new Set(data.map((row) => row.roleId));
+    },
+    assign: (role) => api.userRoles.create({ userId: props.userId, roleId: role.id }),
+    unassign: (row) => api.userRoles.delete(row.id),
+    candidateKey: (role) => role.id,
+    rowKey: (row) => row.id,
+};
+</script>
+
+<template>
+    <VCAssignments
+        :adapter="adapter"
+        title="Roles"
+        sort-key="name"
+        @failed="(error) => toast.add({ title: String(error) })"
+    >
+        <template #row="{ row }">{{ row.role.name }}</template>
+        <template #candidate="{ candidate }">{{ candidate.name }}</template>
+    </VCAssignments>
+</template>
+```
+
+```css [CSS]
+@import "tailwindcss";
+@import "@vuecs/design";
+@import "@vuecs/elements";
+@import "@vuecs/forms";
+@import "@vuecs/pagination";
+@import "@vuecs/placeholder";
+@import "@vuecs/table";
+
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+:::
+
+  </template>
+</Playground>
+
+`@vuecs/assignments` ships no stylesheet of its own; import the structural CSS of the packages it composes. The components are compositions: the list is a [`<VCTableCard>`](/components/table-card), the dialog a [`<VCModal>`](/components/modal) around another one, the switches [`<VCFormSwitch>`](/components/form-switch), the buttons [`<VCButton>`](/components/button).
+
+## The adapter
+
+```ts
+type AssignmentQuery = {
+    search?: string,
+    sort?: { key: string, direction: 'asc' | 'desc' }[],
+    offset: number,
+    limit: number,
+};
+
+type AssignmentAdapter<Row, Candidate> = {
+    listAssigned(query: AssignmentQuery): Promise<{ data: Row[], total: number }>,
+    listCandidates(query: AssignmentQuery): Promise<{ data: Candidate[], total: number }>,
+    /** Which of the candidates on a page are assigned already. */
+    resolveAssigned(candidates: Candidate[]): Promise<Set<string>>,
+    assign(candidate: Candidate): Promise<void>,
+    unassign(row: Row): Promise<void>,
+    candidateKey(candidate: Candidate): string,
+    rowKey(row: Row): string,
+};
+```
+
+- `Row` is one assigned entry — often the junction record (`UserRole`), not the entity itself.
+- `Candidate` is one entity that can be assigned (`Role`).
+- `resolveAssigned` returns the `candidateKey`s of the candidates on a page that are assigned already. It runs once per candidate page, so a backend can answer it with one request.
+- `search` and `sort` are left out of the query when empty.
+
+Both components are generic over `Row` and `Candidate`: they are inferred from `:adapter`, so the `#row` / `#candidate` slot props and the `assigned` / `unassigned` payloads are typed.
+
+## Loading
+
+Each list is a [`defineDataCollection()`](/guide/data-source) source, so loading is **latest-wins**: when the user types faster than the backend answers, a superseded search never overwrites a newer one. The table shows skeleton rows while the newest load runs. In the dialog, the candidates and their assigned state resolve inside one load, so a page is never paired with another page's state.
+
+## Assigning
+
+The dialog keeps its selection across pages and searches. **Assign selected** calls `adapter.assign()` for each selected candidate **one by one**. A candidate that succeeds is switched on and disabled and `assigned` fires; one that fails stays selected — the user can retry — and `failed` fires with the error. The dialog stays open; `<VCAssignments>` reloads its list after each assigned candidate.
+
+## Removing
+
+The Remove button calls `adapter.unassign(row)`. On success the row leaves the list and `unassigned` fires; when that empties a page past the first, the list steps back a page. On failure the row stays and `failed` fires.
+
+## Errors
+
+The components never display an error. Both emit `failed` — for a failed load as well as a failed write — and you decide how to show it (a toast, an alert, a log).
+
+## Permissions
+
+Permissions stay with you; pass what the current user may do:
+
+| Prop | `false` hides |
+|---|---|
+| `canAssign` | The Assign button and the dialog (on `<VCAssignDialog>`: turns it read-only). |
+| `canUnassign` | The Remove column. |
+| `canSearch` | The search inputs of the list and the dialog. |
+
+## Sorting
+
+Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. `v-model:sort` binds the state; unbound, the component keeps its own.
+
+## The dialog on its own
+
+`<VCAssignDialog>` works without the list — for an "Add members" button somewhere else:
+
+```vue
+<VCButton @click="open = true">Add members</VCButton>
+<VCAssignDialog
+    v-model:open="open"
+    :adapter="adapter"
+    @assigned="members.refresh()"
+    @failed="notify"
+>
+    <template #candidate="{ candidate }">{{ candidate.email }}</template>
+</VCAssignDialog>
+```
+
+It loads the first candidate page each time it opens and resets its search and selection.
+
+## Translations
+
+Every visible string is a [behavioral default](/guide/behavioral-defaults), overridable per instance through the prop of the same name or app-wide:
+
+```ts
+app.use(vuecs, {
+    defaults: {
+        assignments: {
+            rowLabel: 'Name',
+            assignLabel: 'Zuweisen',
+            unassignLabel: 'Entfernen',
+            emptyTitle: 'Noch nichts zugewiesen',
+        },
+        assignDialog: {
+            title: 'Zuweisen',
+            candidateLabel: 'Name',
+            submitLabel: 'Auswahl zuweisen',
+            closeLabel: 'Schließen',
+            emptyTitle: 'Nichts zuzuweisen',
+        },
+        // The search placeholder and the no-results copy belong to the
+        // composed components.
+        tableCard: { searchPlaceholder: 'Suchen…' },
+    },
+});
+```
+
+## API
+
+### `<VCAssignments>` props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `adapter` | `AssignmentAdapter<Row, Candidate>` | — (required) | Backend seam. |
+| `title` | `string` | — | Card heading. |
+| `description` | `string` | — | Secondary text under the heading. |
+| `limit` | `number` | `10` | Rows per page (also the dialog's page size). |
+| `canAssign` | `boolean` | `true` | Show the Assign button and dialog. |
+| `canUnassign` | `boolean` | `true` | Show the Remove column. |
+| `canSearch` | `boolean` | `true` | Show the search inputs. |
+| `searchDebounce` | `number` | `300` | Debounce window (ms) of the search inputs. |
+| `sortKey` | `string` | — | Sort key sent for the row column; unset, the column is not sortable. |
+| `sort` | `AssignmentSort[]` | — | Sort state. Use `v-model:sort`. |
+| `rowLabel` | `string` | `'Name'` | Row column header (behavioral default). |
+| `assignLabel` | `string` | `'Assign'` | Assign button label (behavioral default). |
+| `unassignLabel` | `string` | `'Remove'` | Remove button label (behavioral default). |
+| `emptyTitle` | `string` | `'Nothing assigned yet'` | Empty-state title (behavioral default). |
+| `themeClass` | `Partial<AssignmentsThemeClasses>` | — | Per-instance class overrides. |
+| `themeVariant` | `VariantValues` | — | Per-instance variant values. |
+
+### `<VCAssignments>` events
+
+| Event | Payload | Description |
+|---|---|---|
+| `assigned` | `Candidate` | A candidate was assigned in the dialog. |
+| `unassigned` | `Row` | A row was removed. |
+| `failed` | `unknown` | A load, assign or unassign failed. |
+| `update:sort` | `AssignmentSort[]` | The row column header was clicked. |
+
+### `<VCAssignments>` slots
+
+| Slot | Props | Description |
+|---|---|---|
+| `row` | `{ row }` | Content of one assigned row. Defaults to its `rowKey`. |
+| `candidate` | `{ candidate, assigned, selected }` | Label of one candidate in the dialog. Defaults to its `candidateKey`. |
+| `actions` | — | Extra header actions after the Assign button. |
+
+### `<VCAssignDialog>` props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `adapter` | `AssignmentAdapter<Row, Candidate>` | — (required) | Backend seam. |
+| `open` | `boolean` | `false` | Open state. Use `v-model:open`. |
+| `limit` | `number` | `10` | Candidates per page. |
+| `canAssign` | `boolean` | `true` | `false` disables the switches and hides the Assign button. |
+| `canSearch` | `boolean` | `true` | Show the search input. |
+| `searchDebounce` | `number` | `300` | Debounce window (ms) of the search input. |
+| `title` | `string` | `'Assign'` | Heading (behavioral default). |
+| `candidateLabel` | `string` | `'Name'` | Candidate column header (behavioral default). |
+| `submitLabel` | `string` | `'Assign selected'` | Assign button label (behavioral default). |
+| `closeLabel` | `string` | `'Close'` | Close button label (behavioral default). |
+| `emptyTitle` | `string` | `'Nothing to assign'` | Empty-state title (behavioral default). |
+| `inline` | `boolean` | `false` | Render in place instead of through a portal. |
+| `themeClass` | `Partial<AssignDialogThemeClasses>` | — | Per-instance class overrides. |
+| `themeVariant` | `VariantValues` | — | Per-instance variant values. |
+
+Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`). Slot: `candidate` (`{ candidate, assigned, selected }`).
+
+### Theme keys
+
+`assignments` — `root`, `actions`. `assignDialog` — `content`, `card`. The dialog's header, body and footer use the `modal` theme's `header` / `body` / `footer` classes.
+
+### Behavioral defaults
+
+`assignments` — `rowLabel`, `assignLabel`, `unassignLabel`, `emptyTitle`. `assignDialog` — `title`, `candidateLabel`, `submitLabel`, `closeLabel`, `emptyTitle`.

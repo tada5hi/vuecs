@@ -4,6 +4,7 @@ import {
     formatAuditResult,
     isAuditClean,
 } from '@vuecs/core';
+import { assignDialogThemeDefaults, assignmentsThemeDefaults } from '@vuecs/assignments';
 import { buttonThemeDefaults } from '@vuecs/button';
 import { countdownThemeDefaults } from '@vuecs/countdown';
 import {
@@ -133,6 +134,8 @@ const expectedCatalog = {
     alert: alertThemeDefaults,
     alertDescription: alertDescriptionThemeDefaults,
     alertTitle: alertTitleThemeDefaults,
+    assignDialog: assignDialogThemeDefaults,
+    assignments: assignmentsThemeDefaults,
     aspectRatio: aspectRatioThemeDefaults,
     avatar: avatarThemeDefaults,
     badge: badgeThemeDefaults,

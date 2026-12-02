@@ -842,6 +842,8 @@ export default function bootstrapTheme(): Theme {
             // Collection card (#1783). Bootstrap has no `min-width: 0` or
             // responsive width utility, so the main / aside flex sizing
             // lives in the bridge CSS (`.vc-table-card-main` / `-aside`).
+            assignments: { classes: { actions: 'text-end text-nowrap' } },
+            assignDialog: { classes: { content: 'mh-100 overflow-auto' } },
             tableCard: {
                 classes: {
                     header: 'd-flex flex-row flex-wrap align-items-center justify-content-between gap-3',

@@ -874,6 +874,9 @@ export default function bulmaTheme(): Theme {
             // Collection card (#1783). Bulma has no `min-width: 0`, width or
             // responsive flex-basis helper, so the main / aside sizing and
             // the search input width live in the bridge CSS.
+            assignments: { classes: { actions: 'has-text-right' } },
+            // The candidate card is a `.box` inside the modal: drop its shadow.
+            assignDialog: { classes: { card: 'is-shadowless' } },
             tableCard: {
                 classes: {
                     header: 'is-flex is-flex-direction-row is-flex-wrap-wrap is-align-items-center is-justify-content-space-between is-gap-3',

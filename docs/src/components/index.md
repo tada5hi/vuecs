@@ -2,6 +2,12 @@
 
 vuecs ships its components across separate packages — install only what you use. Each package is also a Vue plugin (`app.use(formControls)`) for global registration.
 
+## @vuecs/assignments
+
+| Component | Notes |
+|-----------|-------|
+| [Assignments](/components/assignments) | Assigned rows of a many-to-many relation (search, sort, pages, Remove) + `VCAssignDialog` to assign candidates; backend-agnostic through an adapter, generic over row and candidate |
+
 ## @vuecs/button
 
 | Component | Notes |

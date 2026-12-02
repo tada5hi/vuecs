@@ -5,6 +5,7 @@
 ```
 vuecs/
   packages/           # Component + infrastructure packages (npm workspaces)
+    assignments/      # @vuecs/assignments — VCAssignments + VCAssignDialog over an adapter
     core/             # @vuecs/core — theme system, defaults manager, utilities
     countdown/        # @vuecs/countdown
     data/             # @vuecs/data — loader-backed data-source composables: defineDataCollection() (structural superset of ListState & ListMutators; binds to <VCList :state>) + defineDataRecord() (single entity) over one shared async core (counter-busy, token-guarded latest-wins, error ref, mutate(fn), dehydrate/hydrate, D12 mutator buffering). Pure composables — no components, no CSS, no Reka.

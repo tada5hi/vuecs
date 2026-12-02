@@ -104,6 +104,12 @@ export default defineConfig({
                     ],
                 },
                 {
+                    text: '@vuecs/assignments',
+                    items: [
+                        { text: 'Assignments', link: '/components/assignments' },
+                    ],
+                },
+                {
                     text: '@vuecs/countdown',
                     items: [
                         { text: 'Countdown', link: '/components/countdown' },

@@ -1,0 +1,430 @@
+// @vitest-environment jsdom
+import {
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+} from 'vitest';
+import { h, nextTick } from 'vue';
+import type { Component } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import type { VueWrapper } from '@vue/test-utils';
+import vuecsAssignments, { VCAssignments } from '../../src';
+import type { AssignmentPage, AssignmentsRowSlotProps } from '../../src';
+import { createAdapter, defer } from './adapter';
+import type { RoleAssignment } from './adapter';
+
+const Assignments = VCAssignments as unknown as Component;
+
+let wrapper: VueWrapper | undefined;
+
+const rowSlot = { row: ({ row }: AssignmentsRowSlotProps<RoleAssignment>) => h('span', { 'data-row': row.role.id }, row.role.name) };
+
+const mountAssignments = (props: Record<string, unknown>, slots: Record<string, unknown> = rowSlot) => {
+    wrapper = mount(Assignments, {
+        props: {
+            searchDebounce: 0,
+            limit: 5,
+            ...props,
+        },
+        slots: slots as never,
+        global: { plugins: [[vuecsAssignments, {}]] },
+        attachTo: document.body,
+    });
+
+    return wrapper;
+};
+
+const rowIds = () => [...document.querySelectorAll('[data-row]')].map((el) => el.getAttribute('data-row'));
+
+const buttonsByText = (text: string) => [...document.querySelectorAll('button')]
+    .filter((button) => button.textContent?.trim() === text);
+
+describe('<VCAssignments>', () => {
+    beforeAll(() => {
+        if (typeof Element === 'undefined' || Element.prototype.hasPointerCapture) {
+            return;
+        }
+
+        Element.prototype.hasPointerCapture = () => false;
+        Element.prototype.setPointerCapture = () => {};
+        Element.prototype.releasePointerCapture = () => {};
+        Element.prototype.scrollIntoView = () => {};
+    });
+
+    afterEach(async () => {
+        wrapper?.unmount();
+        wrapper = undefined;
+        await nextTick();
+        document.body.innerHTML = '';
+    });
+
+    it('loads and renders the first page of assigned rows on mount', async () => {
+        const { adapter } = createAdapter({ assignedCount: 7 });
+        const component = mountAssignments({ adapter, title: 'Roles' });
+
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenCalledWith({ offset: 0, limit: 5 });
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+        expect(component.text()).toContain('Roles');
+        expect(component.classes()).toContain('vc-assignments');
+        // 7 rows, 5 per page: the pagination renders.
+        expect(component.findComponent({ name: 'VCPagination' }).exists()).toBe(true);
+    });
+
+    it('falls back to the row key without a `row` slot', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter }, {});
+
+        await flushPromises();
+
+        expect(component.text()).toContain('a-r1');
+    });
+
+    it('searches the assigned rows', async () => {
+        const { adapter } = createAdapter({ assignedCount: 12 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        const input = component.find('input[type="search"]');
+
+        await input.setValue('Role 1');
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+            search: 'Role 1',
+            offset: 0,
+            limit: 5,
+        });
+        expect(rowIds()).toEqual(['r1', 'r10', 'r11', 'r12']);
+    });
+
+    it('pages the assigned rows', async () => {
+        const { adapter } = createAdapter({ assignedCount: 7 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        component.findComponent({ name: 'VCTableCard' }).vm.$emit('page', {
+            offset: 5,
+            limit: 5,
+            total: 7,
+            page: 2,
+        });
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 5, limit: 5 });
+        expect(rowIds()).toEqual(['r6', 'r7']);
+    });
+
+    it('sorts by `sortKey` and emits `update:sort`', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter, sortKey: 'name' });
+
+        await flushPromises();
+
+        const header = component.find('th[aria-sort]');
+
+        expect(header.exists()).toBe(true);
+
+        const sort = [{ key: 'name', direction: 'desc' as const }];
+
+        component.findComponent({ name: 'VCTableCard' }).vm.$emit('update:sort', sort);
+        await flushPromises();
+
+        expect(component.emitted('update:sort')).toEqual([[sort]]);
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+            sort,
+            offset: 0,
+            limit: 5,
+        });
+        expect(rowIds()).toEqual(['r3', 'r2', 'r1']);
+    });
+
+    it('follows a bound `sort`', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter, sortKey: 'name' });
+
+        await flushPromises();
+
+        await component.setProps({ sort: [{ key: 'name', direction: 'asc' }] });
+
+        expect(component.findComponent({ name: 'VCTableCard' }).props('sort'))
+            .toEqual([{ key: 'name', direction: 'asc' }]);
+    });
+
+    it('unassigns a row', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(adapter.unassign).toHaveBeenCalledWith({ id: 'a-r1', role: { id: 'r1', name: 'Role 1' } });
+        expect(component.emitted('unassigned')).toEqual([[{ id: 'a-r1', role: { id: 'r1', name: 'Role 1' } }]]);
+        expect(rowIds()).toEqual(['r2', 'r3']);
+    });
+
+    it('ignores a second remove click while the first is in flight', async () => {
+        const { adapter } = createAdapter();
+        const pending = defer<void>();
+
+        adapter.unassign.mockImplementationOnce(() => pending.promise);
+
+        mountAssignments({ adapter });
+        await flushPromises();
+
+        const button = buttonsByText('Remove')[0]!;
+
+        button.click();
+        await nextTick();
+        expect(button.disabled).toBe(true);
+        button.click();
+
+        pending.resolve();
+        await flushPromises();
+
+        expect(adapter.unassign).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the row and emits `failed` when unassigning fails', async () => {
+        const { adapter } = createAdapter();
+        const failure = new Error('forbidden');
+
+        adapter.unassign.mockRejectedValueOnce(failure);
+
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(component.emitted('failed')).toEqual([[failure]]);
+        expect(component.emitted('unassigned')).toBeUndefined();
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+        expect(buttonsByText('Remove')[0]!.disabled).toBe(false);
+    });
+
+    it('steps back a page when the last row of a page is removed', async () => {
+        const { adapter } = createAdapter({ assignedCount: 6 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        component.findComponent({ name: 'VCTableCard' }).vm.$emit('page', {
+            offset: 5,
+            limit: 5,
+            total: 6,
+            page: 2,
+        });
+        await flushPromises();
+        expect(rowIds()).toEqual(['r6']);
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4', 'r5']);
+    });
+
+    it('keeps the newest search when an older one resolves last', async () => {
+        const { adapter, assigned } = createAdapter({ assignedCount: 12 });
+        const slow = defer<AssignmentPage<RoleAssignment>>();
+
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        adapter.listAssigned.mockImplementationOnce(() => slow.promise);
+
+        const card = component.findComponent({ name: 'VCTableCard' });
+
+        card.vm.$emit('update:search', 'Role 1');
+        await nextTick();
+        card.vm.$emit('update:search', 'Role 2');
+        await flushPromises();
+
+        expect(rowIds()).toEqual(['r2']);
+
+        slow.resolve({ data: [assigned.get('r10') as RoleAssignment], total: 1 });
+        await flushPromises();
+
+        expect(rowIds()).toEqual(['r2']);
+    });
+
+    it('emits `failed` when a load fails', async () => {
+        const { adapter } = createAdapter();
+        const failure = new Error('offline');
+
+        adapter.listAssigned.mockRejectedValueOnce(failure);
+
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        expect(component.emitted('failed')).toEqual([[failure]]);
+    });
+
+    it('renders the empty state with the default title', async () => {
+        const { adapter } = createAdapter({ assignedCount: 0 });
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        expect(component.text()).toContain('Nothing assigned yet');
+    });
+
+    it('resets the search through the no-results action', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        const card = component.findComponent({ name: 'VCTableCard' });
+
+        card.vm.$emit('update:search', 'zzz');
+        await flushPromises();
+        expect(rowIds()).toEqual([]);
+
+        card.vm.$emit('reset');
+        await flushPromises();
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+    });
+
+    it('reloads when the adapter changes', async () => {
+        const first = createAdapter();
+        const second = createAdapter({ assignedCount: 1 });
+        const component = mountAssignments({ adapter: first.adapter });
+
+        await flushPromises();
+
+        await component.setProps({ adapter: second.adapter });
+        await flushPromises();
+
+        expect(rowIds()).toEqual(['r1']);
+        expect(second.adapter.listAssigned).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens the dialog, re-emits its events and reloads after an assign', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter });
+
+        await flushPromises();
+
+        buttonsByText('Assign')[0]!.click();
+        await flushPromises();
+
+        const dialog = component.findComponent({ name: 'VCAssignDialog' });
+
+        expect(dialog.props('open')).toBe(true);
+        expect(adapter.listCandidates).toHaveBeenCalledTimes(1);
+
+        const candidate = { id: 'r4', name: 'Role 4' };
+
+        await adapter.assign(candidate);
+        dialog.vm.$emit('assigned', candidate);
+        await flushPromises();
+
+        expect(component.emitted('assigned')).toEqual([[candidate]]);
+        expect(rowIds()).toEqual(['r1', 'r2', 'r3', 'r4']);
+
+        const failure = new Error('nope');
+
+        dialog.vm.$emit('failed', failure);
+        expect(component.emitted('failed')).toEqual([[failure]]);
+
+        dialog.vm.$emit('update:open', false);
+        await nextTick();
+        expect(dialog.props('open')).toBe(false);
+    });
+
+    it('forwards the `candidate` slot to the dialog', async () => {
+        const { adapter } = createAdapter();
+
+        mountAssignments({ adapter }, {
+            ...rowSlot,
+            candidate: ({ candidate }: { candidate: { id: string } }) => h('em', { 'data-candidate': candidate.id }),
+        });
+        await flushPromises();
+
+        buttonsByText('Assign')[0]!.click();
+        await flushPromises();
+
+        expect(document.querySelector('[data-candidate="r4"]')).not.toBeNull();
+    });
+
+    it('renders the `actions` slot next to the assign button', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter }, { ...rowSlot, actions: () => h('a', { 'data-extra': '' }, 'Export') });
+
+        await flushPromises();
+
+        expect(component.find('[data-extra]').exists()).toBe(true);
+    });
+
+    describe('permissions', () => {
+        it('hides the assign button and dialog without `canAssign`', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({ adapter, canAssign: false });
+
+            await flushPromises();
+
+            expect(buttonsByText('Assign')).toHaveLength(0);
+            expect(component.findComponent({ name: 'VCAssignDialog' }).exists()).toBe(false);
+        });
+
+        it('hides the remove buttons without `canUnassign`', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({ adapter, canUnassign: false });
+            await flushPromises();
+
+            expect(buttonsByText('Remove')).toHaveLength(0);
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+        });
+
+        it('hides the search without `canSearch`', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({ adapter, canSearch: false });
+
+            await flushPromises();
+
+            expect(component.find('input[type="search"]').exists()).toBe(false);
+        });
+    });
+
+    it('takes labels from props over the behavioral defaults', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({
+            adapter,
+            assignLabel: 'Add role',
+            unassignLabel: 'Drop',
+            rowLabel: 'Role',
+        });
+
+        await flushPromises();
+
+        expect(buttonsByText('Add role')).toHaveLength(1);
+        expect(buttonsByText('Drop')).toHaveLength(3);
+        expect(component.find('th').text()).toBe('Role');
+    });
+
+    it('takes labels from app-level defaults', async () => {
+        const { adapter } = createAdapter({ assignedCount: 0 });
+
+        wrapper = mount(Assignments, {
+            props: { adapter },
+            global: { plugins: [[vuecsAssignments, { defaults: { assignments: { emptyTitle: 'Keine Rollen' } } }]] },
+            attachTo: document.body,
+        });
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Keine Rollen');
+    });
+});
