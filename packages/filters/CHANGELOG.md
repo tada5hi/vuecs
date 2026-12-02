@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.3](https://github.com/tada5hi/vuecs/compare/filters-v0.1.2...filters-v0.1.3) (2026-12-02)
+
+
+### Features
+
+* bind assignments search and offset, size form-section columns, type slot props ([#1838](https://github.com/tada5hi/vuecs/issues/1838)) ([ffc5e22](https://github.com/tada5hi/vuecs/commit/ffc5e224bbb02982100f1c787c666d975f052874)), closes [#1837](https://github.com/tada5hi/vuecs/issues/1837)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/forms bumped from ^5.7.0 to ^5.8.0
+    * @vuecs/overlays bumped from ^1.4.1 to ^1.5.0
+  * peerDependencies
+    * @vuecs/forms bumped from ^5.7.0 to ^5.8.0
+    * @vuecs/overlays bumped from ^1.4.1 to ^1.5.0
+
 ## [0.1.2](https://github.com/tada5hi/vuecs/compare/filters-v0.1.1...filters-v0.1.2) (2026-12-02)
 
 

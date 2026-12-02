@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.10.1](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.10.0...theme-tailwind-v6.10.1) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/elements bumped from ^1.8.0 to ^1.9.0
+    * @vuecs/forms bumped from ^5.7.0 to ^5.8.0
+    * @vuecs/gravatar bumped from ^2.1.7 to ^2.1.8
+    * @vuecs/overlays bumped from ^1.4.1 to ^1.5.0
+
 ## [6.10.0](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.9.1...theme-tailwind-v6.10.0) (2026-12-02)
 
 
