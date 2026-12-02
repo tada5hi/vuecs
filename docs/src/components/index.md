@@ -49,6 +49,7 @@ vuecs ships its components across separate packages — install only what you us
 | [FormSelectSearch](/components/form-select-search) | Searchable select for long option lists |
 | [FormCheckbox](/components/form-checkbox) | Checkbox + group (Reka primitive); supports tri-state |
 | [FormSwitch](/components/form-switch) | Toggle switch (Reka primitive) |
+| [FormSection](/components/form-section) | Titled field group with container-query layout + `VCFormSwitchRow` for boolean settings |
 | [FormRadio](/components/form-radio) | Radio + group with single v-model (Reka primitive) |
 | [FormSlider](/components/form-slider) | Single-thumb or range slider; thumb count derives from v-model shape |
 | [FormTags](/components/form-tags) | Multi-value chip input (Reka primitive) |

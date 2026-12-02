@@ -1,0 +1,107 @@
+/*
+ * Structural layout for VCFormSection + VCFormSwitchRow.
+ *
+ * The section root is its own size container, so the layout follows the
+ * width the section gets (a narrow card, a side panel), not the viewport.
+ * A container query only styles descendants of the container, which is
+ * why the head/body grid sits on the inner `.vc-form-section-inner`
+ * wrapper rather than on the root. Child combinators keep the rules of an
+ * outer section from reaching a nested one.
+ *
+ *   data-layout="aside"   heading beside the fields from 48rem of section width
+ *   data-layout="stacked" heading always above the fields
+ *   data-columns="2"      two field columns from 32rem of section width
+ *   data-columns="1"      never splits
+ *
+ * `.vc-form-section-full` (and every VCFormSwitchRow) spans all columns.
+ *
+ * Unlayered: see form-checkbox.css — framework reboots are unlayered too.
+ */
+.vc-form-section {
+    container-type: inline-size;
+}
+
+.vc-form-section > .vc-form-section-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.vc-form-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.vc-form-section-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    color: var(--vc-color-fg, #111827);
+}
+
+.vc-form-section-description {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--vc-color-fg-muted, #6b7280);
+}
+
+.vc-form-section-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+}
+
+.vc-form-section-full {
+    grid-column: 1 / -1;
+}
+
+@container (min-width: 32rem) {
+    .vc-form-section[data-columns="2"] > .vc-form-section-inner > .vc-form-section-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 48rem) {
+    .vc-form-section[data-layout="aside"] > .vc-form-section-inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 2rem;
+    }
+}
+
+/* VCFormSwitchRow: label + hint on the left, the switch on the right. */
+.vc-form-switch-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "label control"
+        "hint control";
+    align-items: center;
+    column-gap: 1rem;
+}
+
+.vc-form-switch-row > .vc-form-switch-row-label {
+    grid-area: label;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--vc-color-fg, #111827);
+}
+
+.vc-form-switch-row > .vc-form-switch-row-hint {
+    grid-area: hint;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--vc-color-fg-muted, #6b7280);
+}
+
+.vc-form-switch-row > .vc-form-switch {
+    grid-area: control;
+}

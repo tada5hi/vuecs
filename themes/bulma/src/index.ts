@@ -161,6 +161,20 @@ export default function bulmaTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            // Layout (container queries, columns, full-width spans) lives in
+            // the structural `form-section.css`; the theme carries typography.
+            formSection: {
+                classes: {
+                    title: 'title is-6 mb-0',
+                    description: 'help mt-0',
+                },
+            },
+            formSwitchRow: {
+                classes: {
+                    label: 'label mb-0',
+                    hint: 'help mt-0',
+                },
+            },
             formRadio: {
                 classes: {
                     root: 'has-background-white',

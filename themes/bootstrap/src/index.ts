@@ -97,6 +97,20 @@ export default function bootstrapTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            // Layout (container queries, columns, full-width spans) lives in
+            // the structural `form-section.css`; the theme carries typography.
+            formSection: {
+                classes: {
+                    title: 'fs-6 fw-semibold mb-0',
+                    description: 'small text-body-secondary mb-0',
+                },
+            },
+            formSwitchRow: {
+                classes: {
+                    label: 'form-label mb-0',
+                    hint: 'form-text mt-0',
+                },
+            },
             formSelect: {
                 classes: {
                     // Bootstrap's `.form-select` ships the chevron via background-image —

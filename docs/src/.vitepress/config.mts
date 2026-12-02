@@ -149,6 +149,7 @@ export default defineConfig({
                         { text: 'FormSelectSearch', link: '/components/form-select-search' },
                         { text: 'FormCheckbox', link: '/components/form-checkbox' },
                         { text: 'FormSwitch', link: '/components/form-switch' },
+                        { text: 'FormSection', link: '/components/form-section' },
                         { text: 'FormRadio', link: '/components/form-radio' },
                         { text: 'FormSlider', link: '/components/form-slider' },
                         { text: 'FormTags', link: '/components/form-tags' },

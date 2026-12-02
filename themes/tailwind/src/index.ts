@@ -183,6 +183,21 @@ export default function tailwindTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            // Layout (container queries, columns, full-width spans) lives in
+            // the structural `form-section.css`; the theme carries typography.
+            formSection: {
+                classes: {
+                    head: 'flex flex-col gap-1',
+                    title: 'm-0 text-base font-semibold text-fg',
+                    description: 'm-0 text-sm text-fg-muted',
+                },
+            },
+            formSwitchRow: {
+                classes: {
+                    label: 'text-sm font-medium text-fg cursor-pointer select-none',
+                    hint: 'text-xs text-fg-muted',
+                },
+            },
             formSelect: {
                 classes: {
                     trigger: 'flex w-full items-center justify-between gap-2 rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-ring data-[disabled]:cursor-not-allowed data-[disabled]:bg-bg-muted data-[placeholder]:text-fg-muted',
