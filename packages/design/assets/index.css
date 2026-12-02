@@ -71,6 +71,10 @@
 @layer vuecs {
 
 :root {
+    /* Native controls (date-picker icon, search clear button,
+       scrollbars, autofill) follow the color mode (#1818). */
+    color-scheme: light;
+
     /* -------------------------------------------------------------
        Semantic scales — references onto the Tailwind palette catalog.
 
@@ -209,6 +213,8 @@
    ----------------------------------------------------------------- */
 
 .dark {
+    color-scheme: dark;
+
     /* Shade choices mirror Nuxt UI: bg=900 (softer than 950),
        fg=200 (softer than pure 100), muted bg=800. Reduces the
        harsh white-on-black contrast while staying clearly dark. */
