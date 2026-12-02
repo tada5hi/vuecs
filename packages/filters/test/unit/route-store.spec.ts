@@ -134,6 +134,42 @@ describe('createRouteFilterStore', () => {
         expect(router.currentRoute.value.query).toEqual({});
     });
 
+    it('should keep dropping writes when a superseded navigation settles before the newer one', async () => {
+        const gates: Record<string, PromiseWithResolvers<void>> = {
+            '/b': Promise.withResolvers<void>(),
+            '/c': Promise.withResolvers<void>(),
+        };
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: ['/a', '/b', '/c'].map((path) => ({ path, component: { template: '<div />' } })),
+        });
+
+        router.beforeResolve((to) => gates[to.path]?.promise);
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+        const toB = router.push('/b');
+
+        await flushMicrotasks();
+
+        const toC = router.push('/c');
+
+        await flushMicrotasks();
+
+        // the navigation to /b settles (cancelled) while /c still loads
+        gates['/b'].resolve();
+        await toB;
+
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+        gates['/c'].resolve();
+        await toC;
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.path).toEqual('/c');
+        expect(router.currentRoute.value.query).toEqual({});
+    });
+
     it('should accept writes again once a navigation to another page was aborted', async () => {
         let block = false;
         const router = createRouter({

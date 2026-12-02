@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import type { LocationQueryRaw, Router } from 'vue-router';
+import type { LocationQueryRaw, RouteLocationNormalized, Router } from 'vue-router';
 import { START_LOCATION } from 'vue-router';
 import type { FilterStore, FilterStorePatch } from '../types';
 
@@ -13,12 +13,12 @@ const pendingPatches = new WeakMap<Router, FilterStorePatch>();
 const requestedQueries = new WeakMap<Router, { path: string, query: LocationQueryRaw }>();
 
 /**
- * Routers on which a navigation to another path is in flight. A write
+ * The navigation to another path in flight on a router, if any. A write
  * flushed then would replace the outgoing route and cancel the navigation
  * the visitor asked for, and it has no reader on the next page anyway, so
  * it is dropped (#1819).
  */
-const leavingRouters = new WeakSet<Router>();
+const leavingNavigations = new WeakMap<Router, RouteLocationNormalized>();
 
 /** Routers whose navigation guards are registered, once per router. */
 const trackedRouters = new WeakSet<Router>();
@@ -39,15 +39,19 @@ function trackNavigation(router: Router): void {
     router.beforeEach((to, from) => {
         // The initial navigation leaves no page the visitor is on.
         if (from !== START_LOCATION && to.path !== from.path) {
-            leavingRouters.add(router);
+            leavingNavigations.set(router, to);
         } else {
-            leavingRouters.delete(router);
+            leavingNavigations.delete(router);
         }
     });
 
-    // Runs for completed, aborted and cancelled navigations alike.
-    router.afterEach(() => {
-        leavingRouters.delete(router);
+    // Runs for completed, aborted and cancelled navigations alike. Only
+    // the navigation that set the mark clears it: a superseded navigation
+    // settles (cancelled) while the newer one may still be in flight.
+    router.afterEach((to) => {
+        if (leavingNavigations.get(router) === to) {
+            leavingNavigations.delete(router);
+        }
     });
 }
 
@@ -56,7 +60,7 @@ function flush(router: Router): void {
 
     pendingPatches.delete(router);
 
-    if (leavingRouters.has(router)) {
+    if (leavingNavigations.has(router)) {
         return;
     }
 
@@ -97,7 +101,7 @@ function flush(router: Router): void {
  * the query they read, and the second drops the first one's key.
  */
 function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
-    if (leavingRouters.has(router)) {
+    if (leavingNavigations.has(router)) {
         return;
     }
 
