@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/tada5hi/vuecs/compare/elements-v1.7.2...elements-v1.8.0) (2026-12-02)
+
+
+### Features
+
+* work off open issues (elements, forms, assignments, fixes) ([#1828](https://github.com/tada5hi/vuecs/issues/1828)) ([e4d5962](https://github.com/tada5hi/vuecs/commit/e4d596247ef563a69e6a037077cd4f5afed27672))
+
 ## [1.7.2](https://github.com/tada5hi/vuecs/compare/elements-v1.7.1...elements-v1.7.2) (2026-12-01)
 
 

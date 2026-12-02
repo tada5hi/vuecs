@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.6.2](https://github.com/tada5hi/vuecs/compare/navigation-v4.6.1...navigation-v4.6.2) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/link bumped from ^2.1.4 to ^2.2.0
+  * peerDependencies
+    * @vuecs/link bumped from ^2.1.4 to ^2.2.0
+
 ## [4.6.1](https://github.com/tada5hi/vuecs/compare/navigation-v4.6.0...navigation-v4.6.1) (2026-12-01)
 
 

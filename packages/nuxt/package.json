@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/nuxt",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "type": "module",
     "description": "Nuxt module for vuecs — auto-imports @vuecs/design tokens and ships SSR-safe color-mode, palette, and locale plugins. Theme-agnostic; dispatches palette/colorMode runtime hooks through whichever themes the consumer installs.",
     "exports": {
@@ -42,7 +42,7 @@
         "@nuxt/kit": "^4.7.0",
         "@vueuse/core": "^15.1.0",
         "@vuecs/core": "^3.7.1",
-        "@vuecs/design": "^1.2.4",
+        "@vuecs/design": "^1.3.0",
         "@vuecs/locale": "^1.2.2"
     },
     "devDependencies": {

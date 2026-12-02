@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.2](https://github.com/tada5hi/vuecs/compare/filters-v0.1.1...filters-v0.1.2) (2026-12-02)
+
+
+### Features
+
+* work off open issues (elements, forms, assignments, fixes) ([#1828](https://github.com/tada5hi/vuecs/issues/1828)) ([e4d5962](https://github.com/tada5hi/vuecs/commit/e4d596247ef563a69e6a037077cd4f5afed27672))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/forms bumped from ^5.6.1 to ^5.7.0
+  * peerDependencies
+    * @vuecs/forms bumped from ^5.6.1 to ^5.7.0
+
 ## [0.1.1](https://github.com/tada5hi/vuecs/compare/filters-v0.1.0...filters-v0.1.1) (2026-12-01)
 
 
