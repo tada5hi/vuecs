@@ -192,6 +192,39 @@ describe('<VCAssignments>', () => {
         expect(adapter.unassign).toHaveBeenCalledTimes(1);
     });
 
+    it('hides a row removed while an earlier removal still reloads', async () => {
+        const { adapter } = createAdapter({ assignedCount: 4 });
+        const reload = defer<void>();
+
+        mountAssignments({ adapter });
+        await flushPromises();
+
+        // every reload after a removal stays pending until released
+        const listAssigned = adapter.listAssigned.getMockImplementation()!;
+
+        adapter.listAssigned.mockImplementation(async (query) => {
+            await reload.promise;
+
+            return listAssigned(query);
+        });
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+        expect(rowIds()).toEqual(['r2', 'r3', 'r4']);
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        // r2's unassign succeeded: it is gone and cannot be removed twice
+        expect(rowIds()).toEqual(['r3', 'r4']);
+        expect(adapter.unassign).toHaveBeenCalledTimes(2);
+
+        reload.resolve();
+        await flushPromises();
+
+        expect(rowIds()).toEqual(['r3', 'r4']);
+    });
+
     it('keeps the row and emits `failed` when unassigning fails', async () => {
         const { adapter } = createAdapter();
         const failure = new Error('forbidden');

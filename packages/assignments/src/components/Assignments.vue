@@ -140,6 +140,10 @@ const VCAssignments = defineComponent({
         const dialogOpen = ref(false);
         // Rows whose unassign is in flight — their remove button is disabled.
         const removing = shallowRef(new Set<string>());
+        // Rows unassigned on the server but still in the loaded page: a write
+        // made while a load is in flight is buffered by the collection, so
+        // they are hidden here until a load comes back without them.
+        const removed = shallowRef(new Set<string>());
         // Last sort asked for (header click or bound prop) — what an incoming
         // `sort` prop is compared against, so the parent's echo of our own
         // `update:sort` does not load twice.
@@ -164,6 +168,24 @@ const VCAssignments = defineComponent({
             canSearch: () => props.canSearch,
         });
         const { collection: rows, run } = source;
+
+        const visibleRows = () => (removed.value.size === 0 ?
+            rows.data.value :
+            rows.data.value.filter((row) => !removed.value.has(props.adapter.rowKey(row))));
+
+        // A key stays hidden only while the loaded page still carries it.
+        watch(() => rows.data.value, (data) => {
+            if (removed.value.size === 0) {
+                return;
+            }
+
+            const present = new Set(data.map((row) => props.adapter.rowKey(row)));
+            const next = new Set([...removed.value].filter((key) => present.has(key)));
+
+            if (next.size !== removed.value.size) {
+                removed.value = next;
+            }
+        });
 
         const reload = () => run();
 
@@ -226,12 +248,12 @@ const VCAssignments = defineComponent({
             // last row of a page steps back one page. Latest-wins covers a
             // load already in flight.
             const { offset, limit } = rows.meta;
-            const patch = rows.data.value.length <= 1 && offset > 0 ?
+            const patch = visibleRows().length <= 1 && offset > 0 ?
                 { offset: Math.max(0, offset - limit) } :
                 {};
 
             // Hide the row right away (no second click on it meanwhile).
-            rows.delete(row);
+            removed.value = new Set(removed.value).add(key);
             run(patch, true);
         };
 
@@ -292,6 +314,8 @@ const VCAssignments = defineComponent({
 
             return h(VCTableCard as Component, {
                 ...source.cardProps(),
+                data: visibleRows(),
+                total: Math.max(0, rows.total.value - removed.value.size),
                 title: props.title,
                 description: props.description,
                 columns,
