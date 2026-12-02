@@ -1,0 +1,39 @@
+/*
+ * @vuecs/elements StatCard — structural defaults.
+ *
+ * Owns the cross-theme layout only: a column of label / value /
+ * subtitle, and a one-line subtitle whose text truncates while the
+ * relative time keeps its width. Themes paint surface, typography and
+ * the link hover state (theme variant `interactive`) — including the
+ * link color / underline reset, which stays out of this unlayered file
+ * so layered theme utilities (Tailwind) can still set the text color.
+ */
+
+.vc-stat-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vc-stat-card-subtitle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.vc-stat-card-subtitle-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vc-stat-card-timestamp {
+    flex-shrink: 0;
+}
+
+.vc-stat-card-subtitle-text + .vc-stat-card-timestamp::before {
+    content: "·";
+    margin-inline-end: 0.25rem;
+}

@@ -3,7 +3,9 @@
 Atomic, presentation-only UI elements. Each component is small (≤150
 LOC), wraps zero or one Reka primitive, ships its own theme key, and
 has no relationships with other vuecs packages beyond `@vuecs/core` for
-the theme system.
+the theme system — except `VCStatCard`, which composes `VCLink`
+(`@vuecs/link`) and `VCTimeago` (`@vuecs/timeago`), both Layer-0 peer
+dependencies.
 
 ```text
 @vuecs/elements/
@@ -27,6 +29,13 @@ the theme system.
       empty-state/      <- VCEmptyState (pure CSS) — `empty` / `noResults` variant (also a theme variant).
                            Collection-page composites (#1783) bind its prop / `action` emit / slot names (#1780).
                            `noResults` copy comes from `useComponentDefaults('emptyState')`; `empty` has none.
+      stat-card/        <- VCStatCard (pure CSS) — label / value / subtitle + VCTimeago timestamp.
+                           `to` renders the root through VCLink and folds `interactive: true` into
+                           the theme variants (link hover state); `value` undefined/null -> placeholder
+                           (`statCard.placeholder` default, `–`).
+      description-list/ <- VCDescriptionList (pure CSS) — `<dl>`, one `<div>` per `<dt>`/`<dd>` pair,
+                           `value-<key>` / `label-<key>` slots, `hidden` items skipped; empty values ->
+                           placeholder (`descriptionList.placeholder` default, `–`).
     vue.ts              <- GlobalComponents augmentation
     index.ts            <- install() (themes, defaults; registers all VC* components)
   assets/
@@ -39,6 +48,10 @@ the theme system.
     alert.css           <- alert flex layout + absolute corner-close positioning
     collapse.css        <- chevron rotation tied to [data-state="open"]
     empty-state.css     <- centered flex column + gap; themes own border / padding / action
+    stat-card.css       <- column layout + one-line truncating subtitle; NO link color reset
+                           (unlayered — would beat Tailwind's layered text color; themes reset it)
+    description-list.css <- auto-fill grid; column minimum from --vc-description-list-min-column-width
+                           (set by `minColumnWidth`, fallback 12rem)
 ```
 
 ### Card compound

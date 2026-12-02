@@ -709,6 +709,21 @@ export default function bulmaTheme(): Theme {
                 },
                 defaultVariants: { variant: 'empty' },
             },
+            // Dashboard / overview tile (#1824). `.box` paints the surface
+            // and sets `display: block`, so the (important) flex helpers keep
+            // the structural column. A link card renders as `a.box`, which
+            // Bulma already gives a hover / focus shadow.
+            statCard: {
+                classes: {
+                    root: 'box is-flex is-flex-direction-column mb-0',
+                    label: 'is-size-7 has-text-weight-medium has-text-grey',
+                    value: 'is-size-3 has-text-weight-semibold',
+                    subtitle: 'is-size-7 has-text-grey',
+                },
+            },
+            // Label / value pairs (#1826). The auto-fill grid comes from the
+            // structural `.vc-description-list` CSS.
+            descriptionList: { classes: { term: 'is-size-7 has-text-weight-medium has-text-grey' } },
             // Bulma has NO core `.badge` class. Use `.tag` as the host
             // (consistent with how Bulma docs recommend chip-style badges)
             // plus the same color × variant matrix structure as button.

@@ -972,6 +972,26 @@ export default function tailwindTheme(): Theme {
                 },
                 defaultVariants: { variant: 'empty' },
             },
+            // Dashboard / overview tile (#1824). Layout (flex column,
+            // one-line truncating subtitle) comes from the structural
+            // `.vc-stat-card` CSS; `interactive` is folded in from `to`.
+            statCard: {
+                classes: {
+                    root: 'gap-1 rounded-lg border border-border bg-bg p-4 text-fg no-underline',
+                    label: 'text-sm font-medium text-fg-muted',
+                    value: 'text-2xl font-semibold leading-tight tabular-nums text-fg',
+                    subtitle: 'text-xs text-fg-muted',
+                },
+                variants: { interactive: { true: { root: 'cursor-pointer transition-colors hover:border-primary-500 hover:bg-bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' } } },
+            },
+            // Label / value pairs (#1826). The auto-fill grid comes from the
+            // structural `.vc-description-list` CSS.
+            descriptionList: {
+                classes: {
+                    term: 'text-xs font-medium text-fg-muted',
+                    description: 'text-sm text-fg',
+                },
+            },
             badge: {
                 classes: { root: 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium leading-tight' },
                 // Size variants use the `!` suffix to override the unlayered

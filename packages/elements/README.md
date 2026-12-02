@@ -17,6 +17,8 @@
 - 🖼️ **`<VCAspectRatio>`** — fixed-ratio container.
 - 🙈 **`<VCVisuallyHidden>`** — screen-reader-only content.
 - 📭 **`<VCEmptyState>`** — dashed placeholder card for an empty collection (`empty`) or a search with no hits (`noResults`, with translatable default copy); emits `action`.
+- 📊 **`<VCStatCard>`** — dashboard tile: label, figure (with a translatable `–` placeholder), subtitle + relative timestamp; `to` turns the whole tile into a `<VCLink>`.
+- 📋 **`<VCDescriptionList>`** — read-only label / value pairs as a semantic `<dl>` in an auto-fill grid, with `value-<key>` / `label-<key>` slots.
 
 **Compounds**
 
@@ -48,7 +50,7 @@ npm install @vuecs/elements
 
 One page per element on **[vuecs.dev](https://vuecs.dev/components/)**:
 
-[Badge](https://vuecs.dev/components/badge) · [Tag & Tags](https://vuecs.dev/components/tag) · [Avatar](https://vuecs.dev/components/avatar) · [Separator](https://vuecs.dev/components/separator) · [AspectRatio](https://vuecs.dev/components/aspect-ratio) · [VisuallyHidden](https://vuecs.dev/components/visually-hidden) · [Card](https://vuecs.dev/components/card) · [Alert](https://vuecs.dev/components/alert) · [Collapse](https://vuecs.dev/components/collapse)
+[Badge](https://vuecs.dev/components/badge) · [Tag & Tags](https://vuecs.dev/components/tag) · [Avatar](https://vuecs.dev/components/avatar) · [Separator](https://vuecs.dev/components/separator) · [AspectRatio](https://vuecs.dev/components/aspect-ratio) · [VisuallyHidden](https://vuecs.dev/components/visually-hidden) · [Card](https://vuecs.dev/components/card) · [Alert](https://vuecs.dev/components/alert) · [Collapse](https://vuecs.dev/components/collapse) · [EmptyState](https://vuecs.dev/components/empty-state) · [StatCard](https://vuecs.dev/components/stat-card) · [DescriptionList](https://vuecs.dev/components/description-list)
 
 ## License
 
