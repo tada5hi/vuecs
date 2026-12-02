@@ -4,6 +4,7 @@ import {
     formatAuditResult,
     isAuditClean,
 } from '@vuecs/core';
+import { assignDialogThemeDefaults, assignmentsThemeDefaults } from '@vuecs/assignments';
 import { buttonThemeDefaults } from '@vuecs/button';
 import { countdownThemeDefaults } from '@vuecs/countdown';
 import {
@@ -23,8 +24,10 @@ import {
     collapseContentThemeDefaults,
     collapseThemeDefaults,
     collapseTriggerThemeDefaults,
+    descriptionListThemeDefaults,
     emptyStateThemeDefaults,
     separatorThemeDefaults,
+    statCardThemeDefaults,
     tagThemeDefaults,
     tagsThemeDefaults,
 } from '@vuecs/elements';
@@ -38,9 +41,11 @@ import {
     formPinThemeDefaults,
     formRadioGroupThemeDefaults,
     formRadioThemeDefaults,
+    formSectionThemeDefaults,
     formSelectSearchThemeDefaults,
     formSelectThemeDefaults,
     formSliderThemeDefaults,
+    formSwitchRowThemeDefaults,
     formSwitchThemeDefaults,
     formTagsThemeDefaults,
     formTextareaThemeDefaults,
@@ -132,6 +137,8 @@ const expectedCatalog = {
     alert: alertThemeDefaults,
     alertDescription: alertDescriptionThemeDefaults,
     alertTitle: alertTitleThemeDefaults,
+    assignDialog: assignDialogThemeDefaults,
+    assignments: assignmentsThemeDefaults,
     aspectRatio: aspectRatioThemeDefaults,
     avatar: avatarThemeDefaults,
     badge: badgeThemeDefaults,
@@ -150,6 +157,8 @@ const expectedCatalog = {
     collapseContent: collapseContentThemeDefaults,
     collapseTrigger: collapseTriggerThemeDefaults,
     emptyState: emptyStateThemeDefaults,
+    descriptionList: descriptionListThemeDefaults,
+    statCard: statCardThemeDefaults,
     contextMenu: contextMenuThemeDefaults,
     countdown: countdownThemeDefaults,
     dropdownMenu: dropdownMenuThemeDefaults,
@@ -163,9 +172,11 @@ const expectedCatalog = {
     formDateRange: formDateRangeThemeDefaults,
     formRadioGroup: formRadioGroupThemeDefaults,
     formSelect: formSelectThemeDefaults,
+    formSection: formSectionThemeDefaults,
     formSelectSearch: formSelectSearchThemeDefaults,
     formSlider: formSliderThemeDefaults,
     formSwitch: formSwitchThemeDefaults,
+    formSwitchRow: formSwitchRowThemeDefaults,
     formTags: formTagsThemeDefaults,
     formTextarea: formTextareaThemeDefaults,
     drawer: drawerThemeDefaults,

@@ -4,6 +4,7 @@
     "bump-minor-pre-major": true,
     "bump-patch-for-minor-pre-major": true,
     "packages": {
+        "packages/assignments": {"component": "assignments", "initial-version": "0.1.0" },
         "packages/button": {"component": "button" },
         "packages/core": {"component": "core" },
         "packages/countdown": {"component": "countdown" },

@@ -48,7 +48,7 @@ import { VCLink } from '@vuecs/link';
 `<VCLink>` runtime-resolves which underlying component to render via Vue's `resolveDynamicComponent`:
 
 1. If `to` is set AND `RouterLink` is registered → if `NuxtLink` is also registered, render `<NuxtLink>`; otherwise render `<RouterLink>`.
-2. Otherwise (no `to`, or no router), render a plain `<a>` with `href` and `target` set.
+2. Otherwise (no `to`, or no router), render a plain `<a>` with `href` and `target` set. Without a router a string `to` becomes the `href` when `href` is not set, so `<VCLink to="/users/1">` stays a working link in an app or test without vue-router. An object `to` has nothing to resolve it there and renders no `href`.
 
 For external links, set `href` directly and leave `to` empty — the component renders an `<a>` with your `target` value (defaults to `_self`; pass `target="_blank"` for new-tab links).
 
@@ -57,7 +57,7 @@ For external links, set `href` directly and leave `to` empty — the component r
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `to` | `string \| Record<string, any>` | — | vue-router target. Triggers `<RouterLink>` / `<NuxtLink>` rendering when set; the object form is a vue-router `RouteLocationRaw`-compatible location |
-| `href` | `string` | — | Plain anchor URL — used when no `to` is provided, or appended with `query` |
+| `href` | `string` | — | Plain anchor URL — used on the plain-`<a>` path (falls back to a string `to` when no router is registered), appended with `query` |
 | `target` | `string` | `'_self'` | Anchor target — applied only on the plain-`<a>` render path |
 | `prefetch` | `boolean` | `true` | Forwarded to `<NuxtLink>` |
 | `active` | `boolean` | `false` | Adds an `active` class to the rendered element |

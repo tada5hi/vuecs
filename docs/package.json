@@ -30,6 +30,7 @@
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
         "@vuecs-examples/shared": "*",
+        "@vuecs/assignments": "*",
         "@vuecs/button": "*",
         "@vuecs/core": "*",
         "@vuecs/countdown": "*",

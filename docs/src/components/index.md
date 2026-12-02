@@ -2,6 +2,12 @@
 
 vuecs ships its components across separate packages — install only what you use. Each package is also a Vue plugin (`app.use(formControls)`) for global registration.
 
+## @vuecs/assignments
+
+| Component | Notes |
+|-----------|-------|
+| [Assignments](/components/assignments) | Assigned rows of a many-to-many relation (search, sort, pages, Remove) + `VCAssignDialog` to assign candidates; backend-agnostic through an adapter, generic over row and candidate |
+
 ## @vuecs/button
 
 | Component | Notes |
@@ -24,8 +30,10 @@ vuecs ships its components across separate packages — install only what you us
 | [Badge](/components/badge) | Status pill — `solid` / `soft` / `outline` × semantic color matrix |
 | [Card](/components/card) | Compound surface — `<VCCard>` outer + Header / Title / Description / Body / Footer parts; variant + padding via context |
 | [Collapse](/components/collapse) | Reka `Collapsible` wrapper — `v-model:open`, auto-chevron, height transition; composes with Alert for dismiss animation |
+| [DescriptionList](/components/description-list) | Read-only label / value pairs — semantic `<dl>`, auto-fill grid with a shared `minColumnWidth`, `value-<key>` / `label-<key>` slots |
 | [EmptyState](/components/empty-state) | Dashed placeholder card for an empty collection or a no-results search — `empty` / `noResults` variant, i18n-able default copy, `action` emit |
 | [Separator](/components/separator) | Horizontal / vertical divider with proper ARIA (Reka primitive) |
+| [StatCard](/components/stat-card) | Dashboard tile — label, figure, subtitle + a `#timestamp` slot; `as` renders the whole tile as a link (`VCLink`, `RouterLink`, `<a>`) |
 | [Tag](/components/tag) | Removable, value-bound chip + `<VCTags>` list helper |
 | [VisuallyHidden](/components/visually-hidden) | Screen-reader-only content (Reka primitive) |
 
@@ -47,6 +55,7 @@ vuecs ships its components across separate packages — install only what you us
 | [FormSelectSearch](/components/form-select-search) | Searchable select for long option lists |
 | [FormCheckbox](/components/form-checkbox) | Checkbox + group (Reka primitive); supports tri-state |
 | [FormSwitch](/components/form-switch) | Toggle switch (Reka primitive) |
+| [FormSection](/components/form-section) | Titled field group with container-query layout + `VCFormSwitchRow` for boolean settings |
 | [FormRadio](/components/form-radio) | Radio + group with single v-model (Reka primitive) |
 | [FormSlider](/components/form-slider) | Single-thumb or range slider; thumb count derives from v-model shape |
 | [FormTags](/components/form-tags) | Multi-value chip input (Reka primitive) |

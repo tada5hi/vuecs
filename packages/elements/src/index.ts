@@ -9,8 +9,10 @@ import '../assets/avatar.css';
 import '../assets/badge.css';
 import '../assets/card.css';
 import '../assets/collapse.css';
+import '../assets/description-list.css';
 import '../assets/empty-state.css';
 import '../assets/separator.css';
+import '../assets/stat-card.css';
 import '../assets/tag.css';
 import './vue';
 
@@ -32,8 +34,10 @@ import {
     VCCollapse,
     VCCollapseContent,
     VCCollapseTrigger,
+    VCDescriptionList,
     VCEmptyState,
     VCSeparator,
+    VCStatCard,
     VCTag,
     VCTags,
     VCVisuallyHidden,
@@ -68,6 +72,8 @@ export function install(app: App, options: Options = {}): void {
         VCAlertDescription,
         VCAlertClose,
         VCEmptyState,
+        VCStatCard,
+        VCDescriptionList,
     }).forEach(([name, component]) => {
         app.component(name, component);
     });

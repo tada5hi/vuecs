@@ -102,7 +102,7 @@ describe('<VCFilterSearch>', () => {
         await wrapper.setProps({ defaultFieldLabel: 'Name and email' });
         expect(labels()[0]).toBe('Name and email');
 
-        select.vm.$emit('update:modelValue', 'name');
+        await select.emit('update:modelValue', 'name');
         expect(wrapper.emitted('update:field')).toEqual([['name']]);
     });
 

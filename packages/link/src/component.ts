@@ -20,9 +20,9 @@ export const VCLink = defineComponent({
         const routerLink = resolveDynamicComponent('RouterLink');
         const nuxtLink = resolveDynamicComponent('NuxtLink');
 
-        const computedTag = computed(() => {
-            const hasRouter = typeof routerLink !== 'string';
+        const hasRouter = typeof routerLink !== 'string';
 
+        const computedTag = computed(() => {
             if (!hasRouter || props.disabled || !props.to) {
                 return 'a';
             }
@@ -76,16 +76,31 @@ export const VCLink = defineComponent({
 
         const isRouterLink = computed(() => computedTag.value !== 'a');
 
-        const computedHref = computed(() => {
+        // Without a router nothing resolves `to`, so a string `to` is the
+        // anchor's href (#1823). An object `to` has nothing to resolve it.
+        // A disabled link stays hrefless, as it does with a router.
+        const sourceHref = computed<string | undefined>(() => {
             if (props.href) {
+                return props.href;
+            }
+
+            if (!hasRouter && !props.disabled && typeof props.to === 'string' && props.to) {
+                return props.to;
+            }
+
+            return undefined;
+        });
+
+        const computedHref = computed(() => {
+            if (sourceHref.value) {
                 if (
                     props.query &&
                     query.value
                 ) {
-                    return extendLinkWithQuery(props.href, query.value);
+                    return extendLinkWithQuery(sourceHref.value, query.value);
                 }
 
-                return props.href;
+                return sourceHref.value;
             }
 
             if (isRouterLink.value) {
@@ -132,10 +147,10 @@ export const VCLink = defineComponent({
             // query-extended href was computed and then thrown away, so
             // `:query` silently did nothing on the plain-`<a>` path — it only
             // ever reached the DOM via `computedProps.to` in router mode.
-            // Keep the `props.href` guard so an hrefless `<VCLink>` still
+            // Keep the `sourceHref` guard so an hrefless `<VCLink>` still
             // renders no `href` at all; `computedHref`'s `'#'` is a
             // click-suppression sentinel and must not leak into the DOM.
-            ...(props.href ? { href: computedHref.value } : {}),
+            ...(sourceHref.value ? { href: computedHref.value } : {}),
             ...(isRouterLink.value ? {} : { target: props.target }),
         }));
 

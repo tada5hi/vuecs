@@ -2,7 +2,7 @@
     "name": "@vuecs/elements",
     "version": "1.7.2",
     "type": "module",
-    "description": "Atomic, presentation-only UI elements for vuecs (Separator, Tag, Tags, Avatar, AspectRatio, VisuallyHidden, Badge).",
+    "description": "Atomic, presentation-only UI elements for vuecs (Separator, Tag, Tags, Avatar, AspectRatio, VisuallyHidden, Badge, Card, Alert, Collapse, EmptyState, StatCard, DescriptionList).",
     "exports": {
         "./package.json": "./package.json",
         ".": {

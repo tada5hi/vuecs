@@ -104,6 +104,12 @@ export default defineConfig({
                     ],
                 },
                 {
+                    text: '@vuecs/assignments',
+                    items: [
+                        { text: 'Assignments', link: '/components/assignments' },
+                    ],
+                },
+                {
                     text: '@vuecs/countdown',
                     items: [
                         { text: 'Countdown', link: '/components/countdown' },
@@ -124,8 +130,10 @@ export default defineConfig({
                         { text: 'Badge', link: '/components/badge' },
                         { text: 'Card', link: '/components/card' },
                         { text: 'Collapse', link: '/components/collapse' },
+                        { text: 'DescriptionList', link: '/components/description-list' },
                         { text: 'EmptyState', link: '/components/empty-state' },
                         { text: 'Separator', link: '/components/separator' },
+                        { text: 'StatCard', link: '/components/stat-card' },
                         { text: 'Tag', link: '/components/tag' },
                         { text: 'VisuallyHidden', link: '/components/visually-hidden' },
                     ],
@@ -147,6 +155,7 @@ export default defineConfig({
                         { text: 'FormSelectSearch', link: '/components/form-select-search' },
                         { text: 'FormCheckbox', link: '/components/form-checkbox' },
                         { text: 'FormSwitch', link: '/components/form-switch' },
+                        { text: 'FormSection', link: '/components/form-section' },
                         { text: 'FormRadio', link: '/components/form-radio' },
                         { text: 'FormSlider', link: '/components/form-slider' },
                         { text: 'FormTags', link: '/components/form-tags' },

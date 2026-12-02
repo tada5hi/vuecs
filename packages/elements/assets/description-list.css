@@ -1,0 +1,31 @@
+/*
+ * @vuecs/elements DescriptionList — structural defaults.
+ *
+ * Owns the grid: auto-fill columns with a minimum width read from
+ * `--vc-description-list-min-column-width` (set by the `minColumnWidth`
+ * prop), so separate lists with the same minimum line up. Each pair is
+ * one grid cell. Themes paint the term / description typography.
+ */
+
+.vc-description-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--vc-description-list-min-column-width, 12rem), 100%), 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.vc-description-list-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.vc-description-list-term,
+.vc-description-list-description {
+    margin: 0;
+}
+
+.vc-description-list-description {
+    overflow-wrap: anywhere;
+}

@@ -154,4 +154,45 @@ describe('VCLink', () => {
 
         expect(wrapper.attributes('href')).toBeUndefined();
     });
+    describe('string `to` without a router (#1823)', () => {
+        it('renders the string `to` as the href', () => {
+            const wrapper = mount(VCLink, { props: { to: '/users/1' } });
+
+            expect(wrapper.element.tagName).toBe('A');
+            expect(wrapper.attributes('href')).toBe('/users/1');
+        });
+
+        it('applies the query to the derived href', () => {
+            const wrapper = mount(VCLink, { props: { to: '/users#top', query: { ref: 'x' } } });
+
+            expect(wrapper.attributes('href')).toBe('/users?ref=x#top');
+        });
+
+        it('prefers an explicit href over `to`', () => {
+            const wrapper = mount(VCLink, { props: { to: '/users/1', href: '/other' } });
+
+            expect(wrapper.attributes('href')).toBe('/other');
+        });
+
+        it('lets a click on the derived href through', async () => {
+            const wrapper = mount(VCLink, { props: { to: '/users/1' } });
+            const event = new MouseEvent('click', { cancelable: true });
+
+            wrapper.element.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('renders no href for an object `to`', () => {
+            const wrapper = mount(VCLink, { props: { to: { name: 'users' } } });
+
+            expect(wrapper.attributes('href')).toBeUndefined();
+        });
+
+        it('renders no href while disabled', () => {
+            const wrapper = mount(VCLink, { props: { to: '/users/1', disabled: true } });
+
+            expect(wrapper.attributes('href')).toBeUndefined();
+        });
+    });
 });

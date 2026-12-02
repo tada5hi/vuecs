@@ -132,7 +132,7 @@ const filters = useFilterState(store, ['q', 'role'], { extra: ['sort'] });
 
 ### Route query
 
-Writes to a route store made in one tick become one `router.replace`, and a write made while a navigation is pending builds on it. Stores created for the same router share that batch, so a filter store and [`useTableSort`](/components/table#sort-in-the-url) over the same router never drop each other's keys. Do not write the same query with `router.replace` yourself while a route store is in use.
+Writes to a route store made in one tick become one `router.replace`, and a write made while a navigation is pending builds on it. Stores created for the same router share that batch, so a filter store and [`useTableSort`](/components/table#sort-in-the-url) over the same router never drop each other's keys. While a navigation to another path is in flight, the store drops writes: a debounced search that fires after the visitor clicked a link would otherwise replace the outgoing route and cancel that navigation. It accepts writes again once the navigation completes, is aborted, is cancelled or fails with an error. To see the last case, the store registers a `router.onError` listener; vue-router only prints unexpected navigation errors to the console while no such listener exists, so register your own `router.onError` to report them. Do not write the same query with `router.replace` yourself while a route store is in use.
 
 ## Layout
 

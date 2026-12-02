@@ -97,6 +97,20 @@ export default function bootstrapTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            // Layout (container queries, columns, full-width spans) lives in
+            // the structural `form-section.css`; the theme carries typography.
+            formSection: {
+                classes: {
+                    title: 'fs-6 fw-semibold mb-0',
+                    description: 'small text-body-secondary mb-0',
+                },
+            },
+            formSwitchRow: {
+                classes: {
+                    label: 'form-label mb-0',
+                    hint: 'form-text mt-0',
+                },
+            },
             formSelect: {
                 classes: {
                     // Bootstrap's `.form-select` ships the chevron via background-image —
@@ -145,6 +159,7 @@ export default function bootstrapTheme(): Theme {
                     selected: 'd-flex flex-wrap gap-1 mt-2',
                     selectedItem: 'badge bg-secondary-subtle text-body border d-inline-flex align-items-center gap-1',
                     selectedItemRemove: 'fw-bold',
+                    busy: 'dropdown-item-text text-body-secondary',
                 },
                 variants: {
                     severity: {
@@ -672,6 +687,21 @@ export default function bootstrapTheme(): Theme {
                 },
                 defaultVariants: { variant: 'empty' },
             },
+            // Dashboard / overview tile (#1824). `.card` paints the surface
+            // and resets the link color; `interactive` (a `to` / `href` attr)
+            // adds Bootstrap's `.focus-ring` and the bridge's hover border.
+            statCard: {
+                classes: {
+                    root: 'card p-3 gap-1 text-decoration-none',
+                    label: 'small fw-medium text-body-secondary',
+                    value: 'fs-3 fw-semibold lh-sm',
+                    subtitle: 'small text-body-secondary',
+                },
+                variants: { interactive: { true: { root: 'vc-stat-card-interactive focus-ring' } } },
+            },
+            // Label / value pairs (#1826). The auto-fill grid comes from the
+            // structural `.vc-description-list` CSS.
+            descriptionList: { classes: { term: 'small fw-medium text-body-secondary' } },
             badge: {
                 classes: { root: 'badge rounded-pill' },
                 variants: {
@@ -806,6 +836,8 @@ export default function bootstrapTheme(): Theme {
             // Collection card (#1783). Bootstrap has no `min-width: 0` or
             // responsive width utility, so the main / aside flex sizing
             // lives in the bridge CSS (`.vc-table-card-main` / `-aside`).
+            assignments: { classes: { actions: 'text-end text-nowrap' } },
+            assignDialog: { classes: { content: 'mh-100 overflow-auto' } },
             tableCard: {
                 classes: {
                     header: 'd-flex flex-row flex-wrap align-items-center justify-content-between gap-3',

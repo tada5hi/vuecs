@@ -8,6 +8,7 @@ import '../assets/form-input.css';
 import '../assets/form-number.css';
 import '../assets/form-pin.css';
 import '../assets/form-radio.css';
+import '../assets/form-section.css';
 import '../assets/form-select.css';
 import '../assets/form-select-search.css';
 import '../assets/form-slider.css';
@@ -26,10 +27,12 @@ import {
     VCFormPin,
     VCFormRadio,
     VCFormRadioGroup,
+    VCFormSection,
     VCFormSelect,
     VCFormSelectSearch,
     VCFormSlider,
     VCFormSwitch,
+    VCFormSwitchRow,
     VCFormTags,
     VCFormTextarea,
 } from './components';
@@ -54,10 +57,12 @@ export function install(instance: App, options: Options = {}): void {
         VCFormPin,
         VCFormRadio,
         VCFormRadioGroup,
+        VCFormSection,
         VCFormSelect,
         VCFormSelectSearch,
         VCFormSlider,
         VCFormSwitch,
+        VCFormSwitchRow,
         VCFormTags,
         VCFormTextarea,
     }).forEach(([componentName, component]) => {

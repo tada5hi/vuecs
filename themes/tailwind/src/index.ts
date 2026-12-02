@@ -183,6 +183,20 @@ export default function tailwindTheme(): Theme {
                 },
                 defaultVariants: { size: 'md' },
             },
+            // Layout (container queries, columns, full-width spans) lives in
+            // the structural `form-section.css`; the theme carries typography.
+            formSection: {
+                classes: {
+                    title: 'text-base font-semibold text-fg',
+                    description: 'text-sm text-fg-muted',
+                },
+            },
+            formSwitchRow: {
+                classes: {
+                    label: 'text-sm font-medium text-fg cursor-pointer select-none',
+                    hint: 'text-xs text-fg-muted',
+                },
+            },
             formSelect: {
                 classes: {
                     trigger: 'flex w-full items-center justify-between gap-2 rounded-md border border-border bg-bg px-3 py-2 text-sm text-fg shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-ring data-[disabled]:cursor-not-allowed data-[disabled]:bg-bg-muted data-[placeholder]:text-fg-muted',
@@ -224,6 +238,7 @@ export default function tailwindTheme(): Theme {
                     selected: 'mt-2 flex flex-wrap gap-1',
                     selectedItem: 'inline-flex items-center gap-1 rounded-sm border border-border bg-bg-muted px-2 py-0.5 text-xs text-fg hover:bg-bg-elevated',
                     selectedItemRemove: 'font-semibold leading-none text-fg-muted',
+                    busy: 'block px-3 py-2 text-sm text-fg-muted',
                 },
                 variants: {
                     severity: {
@@ -662,6 +677,9 @@ export default function tailwindTheme(): Theme {
             // under `md`. The `!` suffix is load-bearing: `.vc-card-header`
             // / `.vc-card-body` set `display` / `flex-direction` / `gap` in
             // unlayered structural CSS, which beats layered utilities.
+            assignments: { classes: { actions: 'w-px whitespace-nowrap text-right' } },
+            // Ten candidates + search + pagination can outgrow a short viewport.
+            assignDialog: { classes: { content: 'max-h-[90vh] overflow-y-auto' } },
             tableCard: {
                 classes: {
                     header: 'sm:flex-row! sm:flex-wrap sm:items-center sm:justify-between sm:gap-3!',
@@ -971,6 +989,26 @@ export default function tailwindTheme(): Theme {
                     },
                 },
                 defaultVariants: { variant: 'empty' },
+            },
+            // Dashboard / overview tile (#1824). Layout (flex column,
+            // one-line truncating subtitle) comes from the structural
+            // `.vc-stat-card` CSS; `interactive` is set by a `to` / `href` attr.
+            statCard: {
+                classes: {
+                    root: 'gap-1 rounded-lg border border-border bg-bg p-4 text-fg no-underline',
+                    label: 'text-sm font-medium text-fg-muted',
+                    value: 'text-2xl font-semibold leading-tight tabular-nums text-fg',
+                    subtitle: 'text-xs text-fg-muted',
+                },
+                variants: { interactive: { true: { root: 'cursor-pointer transition-colors hover:border-primary-500 hover:bg-bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' } } },
+            },
+            // Label / value pairs (#1826). The auto-fill grid comes from the
+            // structural `.vc-description-list` CSS.
+            descriptionList: {
+                classes: {
+                    term: 'text-xs font-medium text-fg-muted',
+                    description: 'text-sm text-fg',
+                },
             },
             badge: {
                 classes: { root: 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium leading-tight' },

@@ -83,7 +83,9 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | `VCCollapseTrigger` (`collapseTrigger`) | `chevronIcon` |
 | `VCFormCheckbox` (`formCheckbox`) | `labelContent` |
 | `VCFormRadio` (`formRadio`) | `labelContent` |
+| `VCFormSection` (`formSection`) | `layout`, `columns` |
 | `VCFormSelect` (`formSelect`) | `placeholder` |
+| `VCFormSelectSearch` (`formSelectSearch`) | `busyContent` |
 | `VCFormSwitch` (`formSwitch`) | `labelContent` |
 | `VCListEmpty` (`listEmpty`) | `content` |
 | `VCPagination` (`pagination`) | `firstIcon`, `prevIcon`, `nextIcon`, `lastIcon`, `firstLabel`, `prevLabel`, `nextLabel`, `lastLabel`, `pageLabel`, `label` |

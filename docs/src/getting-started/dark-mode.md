@@ -8,6 +8,7 @@ In `assets/index.css`:
 
 ```css
 :root {
+    color-scheme: light;
     --vc-color-bg:           var(--color-white);
     --vc-color-fg:           var(--vc-color-neutral-900);
     --vc-color-border:       var(--vc-color-neutral-200);
@@ -15,6 +16,7 @@ In `assets/index.css`:
 }
 
 .dark {
+    color-scheme: dark;
     --vc-color-bg:           var(--vc-color-neutral-900);
     --vc-color-fg:           var(--vc-color-neutral-200);
     --vc-color-border:       var(--vc-color-neutral-800);
@@ -24,7 +26,7 @@ In `assets/index.css`:
 
 Only the **semantic aliases** flip. The numeric scales (`--vc-color-primary-500`, etc.) stay the same — your primary blue is the same blue in both modes.
 
-Components use `bg-bg`, `text-fg`, `border-border` (and their tokenized equivalents in non-Tailwind themes), so they all flip together.
+Components use `bg-bg`, `text-fg`, `border-border` (and their tokenized equivalents in non-Tailwind themes), so they all flip together. The same blocks set `color-scheme`, so the browser draws its native controls (the date-picker icon of `<input type="date">`, the clear button of `type="search"`, scrollbars, autofill) for the active mode.
 
 ## Configuring the variant
 

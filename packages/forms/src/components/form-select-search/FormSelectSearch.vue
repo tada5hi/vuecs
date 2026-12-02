@@ -1,7 +1,8 @@
 <script lang="ts">
-import { useComponentTheme } from '@vuecs/core';
+import { useComponentDefaults, useComponentTheme } from '@vuecs/core';
 import { useFormInputThemeProps } from '../form-group/context';
 import type {
+    ComponentDefaultValues,
     ComponentThemeDefinition,
     ThemeClassesOverride,
     ThemeElementDefinition,
@@ -12,16 +13,22 @@ import {
     useInfiniteScroll,
 } from '@vueuse/core';
 import type { AcceptableValue } from 'reka-ui';
-import type { ExtractPublicPropTypes, PropType } from 'vue';
+import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
 import {
     computed,
     defineComponent,
+    onBeforeUnmount,
     ref,
     toRef,
     watch,
 } from 'vue';
 import type { FormOption } from '../../types/types';
 import FormSelectSearchEntry from './FormSelectSearchEntry.vue';
+import type {
+    FormSelectSearchBusySlotProps,
+    FormSelectSearchDefaults,
+    FormSelectSearchSelectedSlotProps,
+} from './types';
 
 export type FormSelectSearchThemeClasses = {
     root: string;
@@ -34,12 +41,17 @@ export type FormSelectSearchThemeClasses = {
     selected: string;
     selectedItem: string;
     selectedItemRemove: string;
+    busy: string;
 };
 
 declare module '@vuecs/core' {
     // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public type name and declaration merging.
     interface ThemeElements {
         formSelectSearch?: ThemeElementDefinition<FormSelectSearchThemeClasses>;
+    }
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public type name and declaration merging.
+    interface ComponentDefaults {
+        formSelectSearch?: ComponentDefaultValues<FormSelectSearchDefaults>;
     }
 }
 
@@ -55,8 +67,24 @@ export const formSelectSearchThemeDefaults: ComponentThemeDefinition<FormSelectS
         selected: 'vc-form-select-search-selected',
         selectedItem: 'vc-form-select-search-selected-item',
         selectedItemRemove: 'vc-form-select-search-selected-item-remove',
+        busy: 'vc-form-select-search-busy',
     },
 };
+
+const behavioralDefaults: FormSelectSearchDefaults = { busyContent: 'Loading...' };
+
+// Inline, so the live region stays hidden without the package stylesheet.
+const visuallyHidden = {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: '0',
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    border: '0',
+} as const;
 
 const formSelectSearchProps = {
     /** Controlled selected value(s) — single value or array for multi-select. */
@@ -106,6 +134,29 @@ const formSelectSearchProps = {
         type: Boolean as PropType<boolean | undefined>,
         default: undefined,
     },
+    /**
+     * Remote mode: skip local filtering and render `options` as given. The
+     * caller loads the matches for the term emitted via `update:search`.
+     */
+    remote: {
+        type: Boolean,
+        default: false,
+    },
+    /** Remote mode: debounce of `update:search`, in ms. `0` (or less) emits on every keystroke. */
+    searchDebounce: {
+        type: Number,
+        default: 250,
+    },
+    /** When `true`, shows a busy indicator in the dropdown (e.g. while the caller loads matches). */
+    busy: {
+        type: Boolean,
+        default: false,
+    },
+    /** Text of the busy indicator (resolved through DefaultsManager; `formSelectSearch.busyContent`). */
+    busyContent: {
+        type: String,
+        default: undefined,
+    },
     /** Theme-class overrides for this component instance. */
     themeClass: {
         type: Object as PropType<ThemeClassesOverride<FormSelectSearchThemeClasses>>,
@@ -123,9 +174,19 @@ export type FormSelectSearchProps = ExtractPublicPropTypes<typeof formSelectSear
 export default defineComponent({
     components: { FormSelectSearchEntry },
     props: formSelectSearchProps,
-    emits: ['update:modelValue', 'change'],
+    emits: {
+        'update:modelValue': (value: AcceptableValue | AcceptableValue[] | null) => typeof value !== 'undefined',
+        change: (value: AcceptableValue | AcceptableValue[] | null) => typeof value !== 'undefined',
+        /** Remote mode: the typed search term, debounced by `searchDebounce`; `''` at once when focus clears the input. */
+        'update:search': (term: string) => typeof term === 'string',
+    },
+    slots: Object as SlotsType<{
+        selected: FormSelectSearchSelectedSlotProps;
+        busy: FormSelectSearchBusySlotProps;
+    }>,
     setup(props, { emit }) {
         const theme = useComponentTheme('formSelectSearch', useFormInputThemeProps(props), formSelectSearchThemeDefaults);
+        const defaults = useComponentDefaults('formSelectSearch', props, behavioralDefaults);
 
         const listElement = ref<globalThis.HTMLElement | null>(null);
         const inputElement = ref<globalThis.HTMLElement | null>(null);
@@ -137,11 +198,61 @@ export default defineComponent({
 
         const modelValue = toRef(props, 'modelValue');
 
+        const modelValues = (): AcceptableValue[] => {
+            if (Array.isArray(props.modelValue)) {
+                return props.modelValue;
+            }
+
+            if (typeof props.modelValue === 'undefined' || props.modelValue === null) {
+                return [];
+            }
+
+            return [props.modelValue];
+        };
+
+        // Remote mode only: labels of picked options and of the values in
+        // `modelValue`, keyed by value. Remote mode replaces `options` with
+        // each new term's matches, so the selection must not depend on the
+        // current list to render its label. Values leaving `modelValue` are
+        // pruned.
+        const labels = new Map<AcceptableValue, FormOption>();
+        const remember = (option: FormOption) => {
+            if (props.remote) {
+                labels.set(option.value, option);
+            }
+        };
+        const syncLabels = () => {
+            if (!props.remote) {
+                labels.clear();
+
+                return;
+            }
+
+            const values = modelValues();
+
+            labels.forEach((_option, value) => {
+                if (!values.includes(value)) {
+                    labels.delete(value);
+                }
+            });
+
+            props.options
+                .filter((option) => values.includes(option.value))
+                .forEach(remember);
+        };
+
         const findOption = (value: AcceptableValue): FormOption | undefined => props.options.find(
             (option) => option.value === value,
-        );
+        ) ?? (props.remote ? labels.get(value) : undefined);
 
-        const reset = () => {
+        const isDisplayed = ref(false);
+
+        // Label of the single selected value, as last resolved by `reset()`.
+        let resolvedLabel = '';
+
+        // `syncQuery: false` keeps the input text untouched — used when only
+        // the option list changed.
+        const reset = (syncQuery = true) => {
             if (Array.isArray(props.modelValue)) {
                 selected.value = props.modelValue
                     .map((value) => findOption(value))
@@ -150,34 +261,78 @@ export default defineComponent({
                 return;
             }
 
-            if (typeof props.modelValue === 'undefined' || props.modelValue === null) {
-                selected.value = [];
-                q.value = '';
+            const [value] = modelValues();
+            const found = typeof value === 'undefined' ? undefined : findOption(value);
+
+            selected.value = found ? [found] : [];
+            resolvedLabel = found ? found.label : '';
+
+            if (syncQuery) {
+                q.value = resolvedLabel;
+            }
+        };
+
+        syncLabels();
+        reset();
+
+        watch(modelValue, () => {
+            syncLabels();
+            reset();
+        }, { deep: true });
+
+        // An option list arriving late (async load, a new remote term) can
+        // resolve a selected value that had no label yet. Only then is the
+        // input text resynced: a new array with the same labels (an inline
+        // `:options="list.map(…)"`) leaves typed text alone.
+        watch(() => props.options, () => {
+            syncLabels();
+
+            const previous = resolvedLabel;
+
+            reset(false);
+
+            if (!isDisplayed.value && resolvedLabel !== previous) {
+                q.value = resolvedLabel;
+            }
+        });
+
+        let searchTimer: ReturnType<typeof setTimeout> | undefined;
+        const clearSearchTimer = () => {
+            if (!(typeof searchTimer !== 'undefined')) {
+                return;
+            }
+
+            clearTimeout(searchTimer);
+            searchTimer = undefined;
+        };
+
+        const onInput = () => {
+            clearSearchTimer();
+
+            if (!props.remote) {
+                return;
+            }
+
+            const term = q.value;
+
+            if (props.searchDebounce <= 0) {
+                emit('update:search', term);
 
                 return;
             }
 
-            const found = findOption(props.modelValue);
-
-            if (found) {
-                selected.value = [found];
-                q.value = found.label;
-            } else {
-                selected.value = [];
-                q.value = '';
-            }
+            searchTimer = setTimeout(() => {
+                searchTimer = undefined;
+                emit('update:search', term);
+            }, props.searchDebounce);
         };
 
-        reset();
-
-        watch(modelValue, () => {
-            reset();
-        }, { deep: true });
+        onBeforeUnmount(clearSearchTimer);
 
         const isMulti = computed(() => Array.isArray(modelValue.value));
 
         const items = computed(() => {
-            if (!q.value || q.value.length < 1) {
+            if (props.remote || !q.value || q.value.length < 1) {
                 return props.options;
             }
 
@@ -223,10 +378,26 @@ export default defineComponent({
         //
         // Reset currentIndex to -1 (no item highlighted) instead of 0 — the
         // visual "current" highlight should only appear after the user
-        // explicitly arrow-keys. The Enter handler still falls back to the
-        // first item when nothing is highlighted (see selected.length === 0
-        // branch), so keyboard-first selection still works.
-        watch(items, () => {
+        // explicitly arrow-keys. Outside remote mode the Enter handler still
+        // falls back to the first item when nothing is highlighted (see
+        // selected.length === 0 branch), so keyboard-first selection still
+        // works.
+        //
+        // A new array with the same entries (an inline `:options` mapped on
+        // every parent render) keeps the highlight and the loaded page.
+        const isSameList = (a: FormOption[], b: FormOption[]) => a.length === b.length && a.every(
+            (option, index) => option.value === b[index].value &&
+                option.label === b[index].label &&
+                option.description === b[index].description,
+        );
+
+        watch(items, (next, previous) => {
+            if (isSameList(next, previous)) {
+                itemsDisplayed.value = next.slice(0, itemsDisplayed.value.length);
+
+                return;
+            }
+
             currentIndex.value = -1;
             setItemsDisplayed();
         });
@@ -238,8 +409,6 @@ export default defineComponent({
                 return itemsDisplayed.value.length < items.value.length;
             },
         });
-
-        const isDisplayed = ref(false);
 
         // `closeOnSelect === undefined` falls back to the mode-default:
         // single-select closes, multi stays open.
@@ -256,6 +425,8 @@ export default defineComponent({
             if (props.disabled) {
                 return;
             }
+
+            remember(option);
 
             if (isMulti.value) {
                 const index = selected.value.findIndex((el) => el.value === option.value);
@@ -334,6 +505,13 @@ export default defineComponent({
         }, { ignore: () => [inputElement.value] });
 
         const onFocus = () => {
+            // Remote mode: the caller's matches belong to the term being
+            // cleared, so tell it at once and drop a pending emit.
+            if (props.remote && (q.value !== '' || typeof searchTimer !== 'undefined')) {
+                clearSearchTimer();
+                emit('update:search', '');
+            }
+
             q.value = '';
             display();
         };
@@ -366,7 +544,10 @@ export default defineComponent({
                     return;
                 }
 
-                if (itemsDisplayed.value.length === 1) {
+                // Remote mode: the listed matches may still belong to the
+                // previous term (debounce / load window), so only an
+                // explicitly highlighted item is picked.
+                if (!props.remote && itemsDisplayed.value.length === 1) {
                     toggle(itemsDisplayed.value[0]);
 
                     return;
@@ -381,7 +562,7 @@ export default defineComponent({
                     return;
                 }
 
-                if (selected.value.length === 0) {
+                if (!props.remote && selected.value.length === 0) {
                     if (itemsDisplayed.value[0]) {
                         toggle(itemsDisplayed.value[0]);
                     }
@@ -401,6 +582,8 @@ export default defineComponent({
 
         return {
             theme,
+            defaults,
+            onInput,
             listElement,
             inputElement,
 
@@ -415,28 +598,49 @@ export default defineComponent({
             onKeyUp,
             onKeyDown,
             isDisplayed,
+            visuallyHidden,
         };
     },
 });
 </script>
 <template>
-    <div :class="theme.root">
+    <div
+        :class="theme.root"
+        :aria-busy="busy ? 'true' : undefined"
+    >
         <input
             ref="inputElement"
             v-model="q"
             :class="theme.input"
             :disabled="disabled"
             :placeholder="placeholder"
+            @input="onInput"
             @focus="onFocus"
             @keyup="onKeyUp"
             @keydown="onKeyDown"
         >
+
+        <!-- Always rendered (outside the hidden dropdown) so screen readers announce the busy text. -->
+        <span
+            role="status"
+            aria-live="polite"
+            :style="visuallyHidden"
+        >{{ busy ? defaults.busyContent : '' }}</span>
 
         <div
             v-show="isDisplayed"
             ref="listElement"
             :class="theme.content"
         >
+            <slot
+                v-if="busy"
+                name="busy"
+                :class="theme.busy"
+            >
+                <div :class="theme.busy">
+                    {{ defaults.busyContent }}
+                </div>
+            </slot>
             <template
                 v-for="(option, index) in items"
                 :key="String(option.value)"

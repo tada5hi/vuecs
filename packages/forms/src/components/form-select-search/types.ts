@@ -9,3 +9,13 @@ export type FormSelectSearchEntrySlotProps = {
     entry: FormOption;
     active: boolean;
 };
+
+export type FormSelectSearchBusySlotProps = {
+    /** Resolved `busy` theme class. */
+    class: string;
+};
+
+export type FormSelectSearchDefaults = {
+    /** Text of the busy indicator. */
+    busyContent: string;
+};

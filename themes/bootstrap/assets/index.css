@@ -677,6 +677,18 @@
 }
 
 /* ────────────────────────────────────────────────────────────────────────
+ * StatCard (#1824) — link-card hover.
+ *
+ * Bootstrap's `.card` has no hover state. A link `<VCStatCard to>` carries
+ * `vc-stat-card-interactive`; re-point the card's own border variable on
+ * hover instead of overriding the resolved `border-color`.
+ * ──────────────────────────────────────────────────────────────────────── */
+
+.card.vc-stat-card-interactive:hover {
+    --bs-card-border-color: var(--bs-primary);
+}
+
+/* ────────────────────────────────────────────────────────────────────────
  * TableCard (#1783) — main / aside sizing.
  *
  * Gap-fill: Bootstrap 5 ships no `min-width: 0` or responsive width
