@@ -170,6 +170,34 @@ describe('createRouteFilterStore', () => {
         expect(router.currentRoute.value.query).toEqual({});
     });
 
+    it('should accept writes again once a navigation to another page failed with an error', async () => {
+        let fail = false;
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: ['/a', '/b'].map((path) => ({ path, component: { template: '<div />' } })),
+        });
+
+        router.beforeResolve(() => {
+            if (fail) {
+                throw new Error('chunk failed');
+            }
+        });
+        router.onError(() => {});
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+
+        fail = true;
+        await router.push('/b').catch(() => {});
+        fail = false;
+
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.path).toEqual('/a');
+        expect(router.currentRoute.value.query).toEqual({ q: 'john' });
+    });
+
     it('should accept writes again once a navigation to another page was aborted', async () => {
         let block = false;
         const router = createRouter({

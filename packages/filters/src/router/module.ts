@@ -48,11 +48,17 @@ function trackNavigation(router: Router): void {
     // Runs for completed, aborted and cancelled navigations alike. Only
     // the navigation that set the mark clears it: a superseded navigation
     // settles (cancelled) while the newer one may still be in flight.
-    router.afterEach((to) => {
+    const settle = (to: RouteLocationNormalized) => {
         if (leavingNavigations.get(router) === to) {
             leavingNavigations.delete(router);
         }
-    });
+    };
+
+    router.afterEach(settle);
+    // An unexpected error (a thrown guard, a rejected lazy component)
+    // skips `afterEach` and settles through `onError` instead. Any
+    // listener there ends vue-router's own console report of such errors.
+    router.onError((_error, to) => settle(to));
 }
 
 function flush(router: Router): void {
