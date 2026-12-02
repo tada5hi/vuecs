@@ -26,12 +26,12 @@ describe('<VCFilterSelect>', () => {
         expect(mountSelect({ modelValue: 'admin' }).getComponent(VCFormSelect).props('modelValue')).toBe('admin');
     });
 
-    it('emits an empty string when any is picked', () => {
+    it('emits an empty string when any is picked', async () => {
         const wrapper = mountSelect({ modelValue: 'admin' });
         const select = wrapper.getComponent(VCFormSelect);
 
-        select.vm.$emit('update:modelValue', FILTER_ANY_VALUE);
-        select.vm.$emit('update:modelValue', 'admin');
+        await select.emit('update:modelValue', FILTER_ANY_VALUE);
+        await select.emit('update:modelValue', 'admin');
 
         expect(wrapper.emitted('update:modelValue')).toEqual([[''], ['admin']]);
     });
@@ -59,7 +59,7 @@ describe('<VCFilterSelect>', () => {
         });
         const select = wrapper.getComponent(VCFormSelect);
 
-        select.vm.$emit('update:modelValue', '1');
+        await select.emit('update:modelValue', '1');
         expect(wrapper.emitted('update:modelValue')).toEqual([['1']]);
 
         await wrapper.setProps({ modelValue: '1' });
