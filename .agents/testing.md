@@ -44,7 +44,6 @@ packages/link/test/types/link-props.test-d.ts          # LinkProps surface + no 
 packages/data/test/types/list-compat.test-d.ts         # DataCollection assignable to <VCList :state> (ListState & ListMutators)
 packages/table-card/test/types/generic-row.test-d.ts   # <VCTableCard> Row inference + handler props
 packages/table-card/test/types/data-compat.test-d.ts   # DataCollection data/loading/total bind to <VCTableCard>
-packages/assignments/test/types/generic.test-d.ts      # Row + Candidate inference
 ```
 
 The generic-component guards additionally pin that the facade types

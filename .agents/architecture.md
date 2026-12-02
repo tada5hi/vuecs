@@ -43,6 +43,5 @@ Read these on demand before changing the corresponding behavior. Topic files are
 - [Placeholder skeletons (@vuecs/placeholder, issue #1476)](topics/placeholder.md)
 - [Table compound](topics/table.md)
 - [Filters](topics/filters.md)
-- [Assignments](topics/assignments.md)
 - [Tree](topics/tree.md)
 - [Visual regression CI](topics/visual-regression.md)
