@@ -18,7 +18,7 @@ Every assign goes through one path in the dialog (`assignOne` inside `exclusive`
 
 `confirmUnassign` is awaited inside the remove path while the row's key is in `removing`, so the button stays disabled during the question; `false` stops, a rejection emits `failed`. A successful `unassign` hides the row and reloads the page (stepping back one page when it held the last row), so later rows move up.
 
-Extra `columns` are keyed in the table as `__column-<key>`, never by their `sortKey` (it may equal the row column's or another's); `onSort` and the card's `sort` translate between table keys and `sortKey`s, so `listAssigned` and `v-model:sort` only see `sortKey`s. Their cells forward to the consumer's `cell-<key>` slot. `remove` captures the adapter before the confirmation: after a swap it neither calls the new adapter nor touches the new list.
+Extra `columns` are keyed in the table as `__column-<key>`, never by their `sortKey` (it may equal the row column's or another's); `onSort` and the card's `sort` translate between table keys and `sortKey`s, so `listAssigned` and `v-model:sort` only see `sortKey`s. Their cells forward to the consumer's `cell-<key>` slot. `remove` captures the adapter before the confirmation: after a swap it neither calls the new adapter nor touches the new list. Likewise a control's `assign` is bound to the adapter it was rendered for and resolves `false` after a swap. When headers share a `sortKey`, the header that started a sort keeps it (`sortOrigins`), so its next click cycles the direction.
 
 ## Errors and permissions
 
