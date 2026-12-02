@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.1.1](https://github.com/tada5hi/vuecs/compare/assignments-v0.1.0...assignments-v0.1.1) (2026-12-02)
+
+
+### Features
+
+* bind assignments search and offset, size form-section columns, type slot props ([#1838](https://github.com/tada5hi/vuecs/issues/1838)) ([ffc5e22](https://github.com/tada5hi/vuecs/commit/ffc5e224bbb02982100f1c787c666d975f052874)), closes [#1837](https://github.com/tada5hi/vuecs/issues/1837)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/elements bumped from ^1.8.0 to ^1.9.0
+    * @vuecs/forms bumped from ^5.7.0 to ^5.8.0
+    * @vuecs/overlays bumped from ^1.4.1 to ^1.5.0
+    * @vuecs/table-card bumped from ^0.1.4 to ^0.1.5
+  * peerDependencies
+    * @vuecs/elements bumped from ^1.8.0 to ^1.9.0
+    * @vuecs/forms bumped from ^5.7.0 to ^5.8.0
+    * @vuecs/overlays bumped from ^1.4.1 to ^1.5.0
+    * @vuecs/table-card bumped from ^0.1.4 to ^0.1.5
+
 ## 0.1.0 (2026-12-02)
 
 
