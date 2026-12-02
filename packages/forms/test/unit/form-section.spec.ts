@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import type { DefaultsManagerOptions } from '@vuecs/core';
@@ -98,6 +100,32 @@ describe('VCFormSection', () => {
         });
 
         expect(wrapper.find('.my-body').exists()).toBe(true);
+    });
+
+    it('lets a consumer aria-labelledby win over the title id', () => {
+        const wrapper = mount(VCFormSection, {
+            props: { title: 'General' },
+            attrs: { 'aria-labelledby': 'outer-heading' },
+            global: { plugins: [plugin()] },
+        });
+
+        expect(wrapper.find('.vc-form-section').attributes('aria-labelledby')).toBe('outer-heading');
+    });
+});
+
+describe('form-section.css', () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../../assets/form-section.css'), 'utf8')
+        .replaceAll(/\/\*[\s\S]*?\*\//g, '');
+
+    it('leaves typography to the themes', () => {
+        expect(css).not.toMatch(/\b(font-size|font-weight|line-height|color)\s*:/);
+    });
+
+    it('lets the body grid gap own the spacing between fields', () => {
+        // Beats framework margins such as Bulma's `.field:not(:last-child)` (0,2,0).
+        const rule = /\.vc-form-section\s*>\s*\.vc-form-section-inner\s*>\s*\.vc-form-section-body\s*>\s*\*\s*\{([^}]*)\}/.exec(css);
+
+        expect(rule?.[1]).toMatch(/margin-block\s*:\s*0\s*;/);
     });
 });
 

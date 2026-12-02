@@ -114,12 +114,13 @@ export default defineComponent({
 
             return h(
                 'section',
-                mergeProps(attrs, {
+                // Consumer attrs come last so their `aria-labelledby` wins.
+                mergeProps({
                     class: classes.root || undefined,
                     'aria-labelledby': titleId,
                     'data-layout': resolved.layout,
                     'data-columns': String(resolved.columns),
-                }),
+                }, attrs),
                 // The inner wrapper carries the head/body grid: a container
                 // query only styles descendants of the container, so the
                 // root (the container) cannot lay out its own children.

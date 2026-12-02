@@ -187,9 +187,8 @@ export default function tailwindTheme(): Theme {
             // the structural `form-section.css`; the theme carries typography.
             formSection: {
                 classes: {
-                    head: 'flex flex-col gap-1',
-                    title: 'm-0 text-base font-semibold text-fg',
-                    description: 'm-0 text-sm text-fg-muted',
+                    title: 'text-base font-semibold text-fg',
+                    description: 'text-sm text-fg-muted',
                 },
             },
             formSwitchRow: {

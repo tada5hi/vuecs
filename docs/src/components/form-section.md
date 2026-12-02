@@ -71,7 +71,7 @@ const active = ref(true);
 
 ## Layout
 
-The section is its own size container (`container-type: inline-size`), so the layout follows the width the section gets — a narrow card, a side panel — not the viewport.
+The section is its own size container (`container-type: inline-size`), so the layout follows the width the section gets — a narrow card, a side panel — not the viewport. A size container takes no width from its content, so give it a definite width: inside a shrink-to-fit parent (an inline-block, a `width: max-content` box, a flex item that does not stretch) it collapses. Since the root is a `<section>` labelled by its heading, it is a region landmark.
 
 | `layout` | Behaviour |
 |---|---|
@@ -85,7 +85,7 @@ The section is its own size container (`container-type: inline-size`), so the la
 
 Add the `vc-form-section-full` class to a field to span every column. `<VCFormSwitchRow>` always spans every column.
 
-The root carries the resolved values as `data-layout` / `data-columns`, so a theme or a test can key off them. The layout lives in the structural stylesheet (`@import "@vuecs/forms"`); the theme packages only style the heading typography.
+The root carries the resolved values as `data-layout` / `data-columns`, so a theme or a test can key off them. The layout lives in the structural stylesheet (`@import "@vuecs/forms"`); the typography (heading and hint size, weight, colour) comes only from the theme packages, so a `themeClass` such as `{ title: 'text-xl' }` takes effect. The grid gaps own the spacing: the stylesheet zeroes the block margins of the fields directly in the section body (e.g. Bulma's `.field` bottom margin).
 
 ## App-wide layout
 

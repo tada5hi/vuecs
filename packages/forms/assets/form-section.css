@@ -15,6 +15,14 @@
  *
  * `.vc-form-section-full` (and every VCFormSwitchRow) spans all columns.
  *
+ * Layout only: typography (font size / weight, colour) comes from the
+ * themes. Tailwind utilities are layered and lose to any unlayered rule,
+ * so a typography rule here would override a theme's `text-xl`.
+ *
+ * The grid gaps own the spacing: block margins of the body's direct
+ * children are zeroed (beats framework rules such as Bulma's
+ * `.field:not(:last-child) { margin-bottom }`).
+ *
  * Unlayered: see form-checkbox.css — framework reboots are unlayered too.
  */
 .vc-form-section {
@@ -34,19 +42,9 @@
     min-width: 0;
 }
 
-.vc-form-section-title {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.5rem;
-    color: var(--vc-color-fg, #111827);
-}
-
+.vc-form-section-title,
 .vc-form-section-description {
     margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--vc-color-fg-muted, #6b7280);
 }
 
 .vc-form-section-body {
@@ -54,6 +52,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     min-width: 0;
+}
+
+.vc-form-section > .vc-form-section-inner > .vc-form-section-body > * {
+    margin-block: 0;
 }
 
 .vc-form-section-full {
@@ -89,17 +91,10 @@
     grid-area: label;
     cursor: pointer;
     user-select: none;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-    color: var(--vc-color-fg, #111827);
 }
 
 .vc-form-switch-row > .vc-form-switch-row-hint {
     grid-area: hint;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: var(--vc-color-fg-muted, #6b7280);
 }
 
 .vc-form-switch-row > .vc-form-switch {
