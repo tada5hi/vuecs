@@ -209,15 +209,8 @@ export default defineComponent({
         const defaults = useComponentDefaults('formSelectSearch', props, behavioralDefaults);
 
         // Read during render, so attribute changes re-render as usual.
-        const inputAttrs = () => {
-            const {
-                class: _class, 
-                style: _style, 
-                ...rest 
-            } = attrs;
-
-            return rest;
-        };
+        const inputAttrs = () => Object.fromEntries(Object.entries(attrs)
+            .filter(([key]) => key !== 'class' && key !== 'style'));
 
         const listId = useId(undefined, 'vc-form-select-search');
         const optionId = (index: number) => `${listId}-option-${index}`;
@@ -533,13 +526,17 @@ export default defineComponent({
             emit('change', option.value);
         };
 
+        // Nothing chosen: neither a picked option nor a bound value (whose
+        // label may not have loaded yet, e.g. in remote mode).
+        const isUnset = computed(() => selected.value.length === 0 && modelValues().length === 0);
+
         /** The `clearable` entry: unset the single selection. */
         const clear = () => {
             if (props.disabled) {
                 return;
             }
 
-            const hadSelection = selected.value.length > 0;
+            const hadSelection = !isUnset.value;
 
             q.value = '';
             selected.value = [];
@@ -593,6 +590,15 @@ export default defineComponent({
             display();
         };
 
+        // A pick keeps the focus on the input (`mousedown.prevent`), so a
+        // click into it fires no second `focus`: reopen from here. A click
+        // that focuses the input finds the list already open.
+        const onClick = () => {
+            if (!isDisplayed.value) {
+                onFocus();
+            }
+        };
+
         const onKeyUp = (ev: globalThis.KeyboardEvent) => {
             // Handled on keydown; reopening here would undo it.
             if (ev.key === 'Escape') {
@@ -626,17 +632,19 @@ export default defineComponent({
                     return;
                 }
 
+                // An explicitly highlighted row (the `clearable` entry
+                // included) wins over the shortcuts below.
+                if (currentIndex.value >= 0 && currentIndex.value < rows.value.length) {
+                    pick(rows.value[currentIndex.value]);
+
+                    return;
+                }
+
                 // Remote mode: the listed matches may still belong to the
                 // previous term (debounce / load window), so only an
                 // explicitly highlighted item is picked.
                 if (!props.remote && itemsDisplayed.value.length === 1) {
                     toggle(itemsDisplayed.value[0]);
-
-                    return;
-                }
-
-                if (currentIndex.value >= 0 && currentIndex.value < rows.value.length) {
-                    pick(rows.value[currentIndex.value]);
 
                     return;
                 }
@@ -699,6 +707,8 @@ export default defineComponent({
             activeDescendant,
             display,
             onFocus,
+            onClick,
+            isUnset,
             onKeyUp,
             onKeyDown,
             isDisplayed,
@@ -727,6 +737,7 @@ export default defineComponent({
             :aria-activedescendant="activeDescendant"
             @input="onInput"
             @focus="onFocus"
+            @click="onClick"
             @keyup="onKeyUp"
             @keydown="onKeyDown"
         >
@@ -769,11 +780,11 @@ export default defineComponent({
                     v-if="option === null"
                     :id="optionId(index)"
                     role="option"
-                    :aria-selected="selected.length === 0 ? 'true' : 'false'"
+                    :aria-selected="isUnset ? 'true' : 'false'"
                     :class="[
                         theme.item,
                         {
-                            [theme.itemActive]: selected.length === 0,
+                            [theme.itemActive]: isUnset,
                             [theme.itemCurrent]: index === currentIndex,
                         },
                     ]"

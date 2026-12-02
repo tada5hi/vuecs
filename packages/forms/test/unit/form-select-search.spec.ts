@@ -563,6 +563,22 @@ describe('VCFormSelectSearch', () => {
             expect(wrapper.emitted('update:modelValue')).toEqual([['bob']]);
         });
 
+        it('reopens on a click into the still-focused input after a pick', async () => {
+            const wrapper = mountSearch({ modelValue: null });
+            const input = wrapper.find('input');
+
+            await input.trigger('focus');
+            await wrapper.findAll('[role="option"]')[1]!.trigger('click');
+            expect(input.attributes('aria-expanded')).toBe('false');
+
+            // The pick kept the focus, so no second `focus` event fires.
+            await input.trigger('click');
+            expect(input.attributes('aria-expanded')).toBe('true');
+
+            await wrapper.findAll('[role="option"]')[2]!.trigger('click');
+            expect(wrapper.emitted('update:modelValue')).toEqual([['bob'], ['carol']]);
+        });
+
         describe('clearable', () => {
             it('renders an unset entry first that emits `null`', async () => {
                 const wrapper = mountSearch({ modelValue: 'bob', clearable: true });
@@ -609,6 +625,39 @@ describe('VCFormSelectSearch', () => {
 
                 await multi.find('input').trigger('focus');
                 expect(itemLabels(multi)).toEqual(['Alice', 'Bob', 'Carol']);
+            });
+
+            it('gives a highlighted unset entry precedence over the single-match Enter shortcut', async () => {
+                const wrapper = mountSearch({
+                    modelValue: 'bob', 
+                    clearable: true, 
+                    maxItems: 1,
+                });
+                const input = wrapper.find('input');
+
+                await input.trigger('focus');
+                await input.trigger('keyup', { key: 'ArrowDown' });
+                await input.trigger('keydown', { key: 'Enter' });
+
+                expect(wrapper.emitted('update:modelValue')).toEqual([[null]]);
+            });
+
+            it('clears a bound value whose label has not loaded yet', async () => {
+                const wrapper = mountSearch({
+                    modelValue: 'bob', 
+                    remote: true, 
+                    options: [], 
+                    clearable: true,
+                });
+
+                await wrapper.find('input').trigger('focus');
+
+                const unset = wrapper.findAll('[role="option"]')[0]!;
+
+                expect(unset.attributes('aria-selected')).toBe('false');
+
+                await unset.trigger('click');
+                expect(wrapper.emitted('update:modelValue')).toEqual([[null]]);
             });
 
             it('takes its label from the prop over the defaults manager', async () => {
