@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import type { LocationQueryRaw, Router } from 'vue-router';
+import { START_LOCATION } from 'vue-router';
 import type { FilterStore, FilterStorePatch } from '../types';
 
 /** The writes waiting for the next navigation, one batch per router. */
@@ -11,10 +12,53 @@ const pendingPatches = new WeakMap<Router, FilterStorePatch>();
  */
 const requestedQueries = new WeakMap<Router, { path: string, query: LocationQueryRaw }>();
 
+/**
+ * Routers on which a navigation to another path is in flight. A write
+ * flushed then would replace the outgoing route and cancel the navigation
+ * the visitor asked for, and it has no reader on the next page anyway, so
+ * it is dropped (#1819).
+ */
+const leavingRouters = new WeakSet<Router>();
+
+/** Routers whose navigation guards are registered, once per router. */
+const trackedRouters = new WeakSet<Router>();
+
+/**
+ * Marks a navigation as leaving from its `beforeEach` turn on. Guards run
+ * in registration order, so an async `beforeEach` registered before the
+ * first store delays the mark until it resolves; the lazy loading of the
+ * next page's components runs after every `beforeEach` and is covered.
+ */
+function trackNavigation(router: Router): void {
+    if (trackedRouters.has(router)) {
+        return;
+    }
+
+    trackedRouters.add(router);
+
+    router.beforeEach((to, from) => {
+        // The initial navigation leaves no page the visitor is on.
+        if (from !== START_LOCATION && to.path !== from.path) {
+            leavingRouters.add(router);
+        } else {
+            leavingRouters.delete(router);
+        }
+    });
+
+    // Runs for completed, aborted and cancelled navigations alike.
+    router.afterEach(() => {
+        leavingRouters.delete(router);
+    });
+}
+
 function flush(router: Router): void {
     const patch = pendingPatches.get(router) ?? {};
 
     pendingPatches.delete(router);
+
+    if (leavingRouters.has(router)) {
+        return;
+    }
 
     // Build on the query still on its way, not on the current route: the
     // route only changes once a navigation passed its guards, and a write
@@ -53,6 +97,10 @@ function flush(router: Router): void {
  * the query they read, and the second drops the first one's key.
  */
 function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
+    if (leavingRouters.has(router)) {
+        return;
+    }
+
     let pending = pendingPatches.get(router);
 
     if (!pending) {
@@ -69,6 +117,8 @@ function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
  * share one write batch.
  */
 export function createRouteFilterStore(router: Router): FilterStore {
+    trackNavigation(router);
+
     const values = computed<Record<string, string>>(() => {
         const record: Record<string, string> = Object.create(null);
 
