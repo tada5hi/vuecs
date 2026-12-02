@@ -118,13 +118,22 @@ const performer = ref<string | null>(null);
 const matches = ref<FormOption<string>[]>([]);
 const busy = ref(false);
 
+// Latest wins: a slow response for an older term must not overwrite
+// the matches of the term typed after it.
+let request = 0;
+
 async function search(term: string) {
+    const current = ++request;
     busy.value = true;
     try {
         const users = await api.users.getMany({ filter: { name: `~${term}` }, limit: 50 });
-        matches.value = users.map((user) => ({ value: user.id, label: user.name }));
+        if (current === request) {
+            matches.value = users.map((user) => ({ value: user.id, label: user.name }));
+        }
     } finally {
-        busy.value = false;
+        if (current === request) {
+            busy.value = false;
+        }
     }
 }
 </script>
@@ -145,9 +154,11 @@ async function search(term: string) {
   </template>
 </Demo>
 
-The selected value stays rendered by its label when a new term replaces `options`: the component remembers the label of every option it has been given or that the user picked. A value set from outside resolves once an option with that value shows up in `options` (preload the selected option with the first batch of matches to render it immediately).
+The selected value stays rendered by its label when a new term replaces `options`: the component remembers the labels of the options the user picked and of the values in `v-model` (and forgets them once they leave `v-model`). A value set from outside resolves once an option with that value shows up in `options` (preload the selected option with the first batch of matches to render it immediately).
 
-`update:search` fires only for typed input, not when the component itself rewrites the input (showing the picked label, clearing it on focus). A pending emit is dropped when the component unmounts.
+`update:search` fires for typed input, and with `''` at once when focusing the input clears its text, so the dropdown never lists the previous term's matches under an empty input. It does not fire when the component shows the picked label. A pending emit is dropped when focus clears the input or the component unmounts.
+
+Enter picks only an item highlighted with the arrow keys: while a new term is debounced or loading, the listed matches still belong to the previous term. The busy text is announced through a visually hidden live region, also with a custom `#busy` slot.
 
 ## When to use this vs FormSelect
 
@@ -159,7 +170,7 @@ The selected value stays rendered by its label when a new term replaces `options
 
 ## Search semantics
 
-Without `remote`, filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array). `update:search` fires in this mode too, so a consumer can track the term (e.g. for analytics or to highlight matches) without taking over the filtering. With `remote`, no local filtering happens at all.
+Without `remote`, filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array). With `remote`, no local filtering happens at all, and `update:search` fires (it does not fire without `remote`).
 
 ## Props
 
@@ -173,7 +184,7 @@ Without `remote`, filtering matches the `label` field with a case-insensitive `R
 | `disabled` | `boolean` | `false` | Disable the input |
 | `closeOnSelect` | `boolean \| undefined` | `undefined` (mode-default) | Close the dropdown after a pick. Default: single closes, multi stays open. Set explicitly to override. |
 | `remote` | `boolean` | `false` | Skip local filtering; render `options` as given. The caller loads the matches for the term emitted via `update:search` |
-| `searchDebounce` | `number` | `250` | Debounce of `update:search`, in ms. `0` emits on every keystroke |
+| `searchDebounce` | `number` | `250` | Remote mode: debounce of `update:search`, in ms. `0` emits on every keystroke |
 | `busy` | `boolean` | `false` | Show the busy row in the dropdown and set `aria-busy` on the root |
 | `busyContent` | `string` | (defaults system) | Text of the busy row |
 
@@ -190,7 +201,7 @@ Without `remote`, filtering matches the `label` field with a case-insensitive `R
 |-------|---------|-------------|
 | `update:modelValue` | single: `T \| null` &middot; multi: `T[]` | v-model update — emits values, not option objects |
 | `change` | same as above | Emitted whenever the selection changes |
-| `update:search` | `string` | The typed term, debounced by `searchDebounce`. Fires with and without `remote` |
+| `update:search` | `string` | Remote mode only: the typed term, debounced by `searchDebounce`; `''` at once when focus clears the input |
 
 ## Behavioral defaults
 

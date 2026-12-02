@@ -73,6 +73,19 @@ export const formSelectSearchThemeDefaults: ComponentThemeDefinition<FormSelectS
 
 const behavioralDefaults: FormSelectSearchDefaults = { busyContent: 'Loading...' };
 
+// Inline, so the live region stays hidden without the package stylesheet.
+const visuallyHidden = {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: '0',
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    border: '0',
+} as const;
+
 const formSelectSearchProps = {
     /** Controlled selected value(s) — single value or array for multi-select. */
     modelValue: {
@@ -129,7 +142,7 @@ const formSelectSearchProps = {
         type: Boolean,
         default: false,
     },
-    /** Debounce of `update:search`, in ms. `0` (or less) emits on every keystroke. */
+    /** Remote mode: debounce of `update:search`, in ms. `0` (or less) emits on every keystroke. */
     searchDebounce: {
         type: Number,
         default: 250,
@@ -164,7 +177,7 @@ export default defineComponent({
     emits: {
         'update:modelValue': (value: AcceptableValue | AcceptableValue[] | null) => typeof value !== 'undefined',
         change: (value: AcceptableValue | AcceptableValue[] | null) => typeof value !== 'undefined',
-        /** The typed search term, debounced by `searchDebounce`. */
+        /** Remote mode: the typed search term, debounced by `searchDebounce`; `''` at once when focus clears the input. */
         'update:search': (term: string) => typeof term === 'string',
     },
     slots: Object as SlotsType<{
@@ -185,23 +198,60 @@ export default defineComponent({
 
         const modelValue = toRef(props, 'modelValue');
 
-        // Every option seen in `options` or picked by the user, keyed by
-        // value. Remote mode replaces `options` with each new term's
-        // matches, so the selection must not depend on the current list to
-        // render its label.
-        const seen = new Map<AcceptableValue, FormOption>();
+        const modelValues = (): AcceptableValue[] => {
+            if (Array.isArray(props.modelValue)) {
+                return props.modelValue;
+            }
+
+            if (typeof props.modelValue === 'undefined' || props.modelValue === null) {
+                return [];
+            }
+
+            return [props.modelValue];
+        };
+
+        // Remote mode only: labels of picked options and of the values in
+        // `modelValue`, keyed by value. Remote mode replaces `options` with
+        // each new term's matches, so the selection must not depend on the
+        // current list to render its label. Values leaving `modelValue` are
+        // pruned.
+        const labels = new Map<AcceptableValue, FormOption>();
         const remember = (option: FormOption) => {
-            seen.set(option.value, option);
+            if (props.remote) {
+                labels.set(option.value, option);
+            }
+        };
+        const syncLabels = () => {
+            if (!props.remote) {
+                labels.clear();
+
+                return;
+            }
+
+            const values = modelValues();
+
+            labels.forEach((_option, value) => {
+                if (!values.includes(value)) {
+                    labels.delete(value);
+                }
+            });
+
+            props.options
+                .filter((option) => values.includes(option.value))
+                .forEach(remember);
         };
 
         const findOption = (value: AcceptableValue): FormOption | undefined => props.options.find(
             (option) => option.value === value,
-        ) ?? seen.get(value);
+        ) ?? (props.remote ? labels.get(value) : undefined);
 
         const isDisplayed = ref(false);
 
+        // Label of the single selected value, as last resolved by `reset()`.
+        let resolvedLabel = '';
+
         // `syncQuery: false` keeps the input text untouched — used when only
-        // the option list changed while the user is typing a term.
+        // the option list changed.
         const reset = (syncQuery = true) => {
             if (Array.isArray(props.modelValue)) {
                 selected.value = props.modelValue
@@ -211,39 +261,39 @@ export default defineComponent({
                 return;
             }
 
-            if (typeof props.modelValue === 'undefined' || props.modelValue === null) {
-                selected.value = [];
-
-                if (syncQuery) {
-                    q.value = '';
-                }
-
-                return;
-            }
-
-            const found = findOption(props.modelValue);
+            const [value] = modelValues();
+            const found = typeof value === 'undefined' ? undefined : findOption(value);
 
             selected.value = found ? [found] : [];
+            resolvedLabel = found ? found.label : '';
 
             if (syncQuery) {
-                q.value = found ? found.label : '';
+                q.value = resolvedLabel;
             }
         };
 
-        watch(() => props.options, (value) => {
-            value.forEach(remember);
-        }, { immediate: true });
-
+        syncLabels();
         reset();
 
         watch(modelValue, () => {
+            syncLabels();
             reset();
         }, { deep: true });
 
         // An option list arriving late (async load, a new remote term) can
-        // resolve a selected value that had no label yet.
+        // resolve a selected value that had no label yet. Only then is the
+        // input text resynced: a new array with the same labels (an inline
+        // `:options="list.map(…)"`) leaves typed text alone.
         watch(() => props.options, () => {
-            reset(!isDisplayed.value);
+            syncLabels();
+
+            const previous = resolvedLabel;
+
+            reset(false);
+
+            if (!isDisplayed.value && resolvedLabel !== previous) {
+                q.value = resolvedLabel;
+            }
         });
 
         let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -258,6 +308,10 @@ export default defineComponent({
 
         const onInput = () => {
             clearSearchTimer();
+
+            if (!props.remote) {
+                return;
+            }
 
             const term = q.value;
 
@@ -324,10 +378,26 @@ export default defineComponent({
         //
         // Reset currentIndex to -1 (no item highlighted) instead of 0 — the
         // visual "current" highlight should only appear after the user
-        // explicitly arrow-keys. The Enter handler still falls back to the
-        // first item when nothing is highlighted (see selected.length === 0
-        // branch), so keyboard-first selection still works.
-        watch(items, () => {
+        // explicitly arrow-keys. Outside remote mode the Enter handler still
+        // falls back to the first item when nothing is highlighted (see
+        // selected.length === 0 branch), so keyboard-first selection still
+        // works.
+        //
+        // A new array with the same entries (an inline `:options` mapped on
+        // every parent render) keeps the highlight and the loaded page.
+        const isSameList = (a: FormOption[], b: FormOption[]) => a.length === b.length && a.every(
+            (option, index) => option.value === b[index].value &&
+                option.label === b[index].label &&
+                option.description === b[index].description,
+        );
+
+        watch(items, (next, previous) => {
+            if (isSameList(next, previous)) {
+                itemsDisplayed.value = next.slice(0, itemsDisplayed.value.length);
+
+                return;
+            }
+
             currentIndex.value = -1;
             setItemsDisplayed();
         });
@@ -435,6 +505,13 @@ export default defineComponent({
         }, { ignore: () => [inputElement.value] });
 
         const onFocus = () => {
+            // Remote mode: the caller's matches belong to the term being
+            // cleared, so tell it at once and drop a pending emit.
+            if (props.remote && (q.value !== '' || typeof searchTimer !== 'undefined')) {
+                clearSearchTimer();
+                emit('update:search', '');
+            }
+
             q.value = '';
             display();
         };
@@ -467,7 +544,10 @@ export default defineComponent({
                     return;
                 }
 
-                if (itemsDisplayed.value.length === 1) {
+                // Remote mode: the listed matches may still belong to the
+                // previous term (debounce / load window), so only an
+                // explicitly highlighted item is picked.
+                if (!props.remote && itemsDisplayed.value.length === 1) {
                     toggle(itemsDisplayed.value[0]);
 
                     return;
@@ -482,7 +562,7 @@ export default defineComponent({
                     return;
                 }
 
-                if (selected.value.length === 0) {
+                if (!props.remote && selected.value.length === 0) {
                     if (itemsDisplayed.value[0]) {
                         toggle(itemsDisplayed.value[0]);
                     }
@@ -518,6 +598,7 @@ export default defineComponent({
             onKeyUp,
             onKeyDown,
             isDisplayed,
+            visuallyHidden,
         };
     },
 });
@@ -539,6 +620,13 @@ export default defineComponent({
             @keydown="onKeyDown"
         >
 
+        <!-- Always rendered (outside the hidden dropdown) so screen readers announce the busy text. -->
+        <span
+            role="status"
+            aria-live="polite"
+            :style="visuallyHidden"
+        >{{ busy ? defaults.busyContent : '' }}</span>
+
         <div
             v-show="isDisplayed"
             ref="listElement"
@@ -549,10 +637,7 @@ export default defineComponent({
                 name="busy"
                 :class="theme.busy"
             >
-                <div
-                    :class="theme.busy"
-                    role="status"
-                >
+                <div :class="theme.busy">
                     {{ defaults.busyContent }}
                 </div>
             </slot>

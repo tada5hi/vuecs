@@ -100,7 +100,11 @@ describe('VCFormSelectSearch', () => {
 
     it('emits immediately when searchDebounce is 0', async () => {
         const wrapper = mount(VCFormSelectSearch, {
-            props: { options, searchDebounce: 0 },
+            props: {
+                options, 
+                remote: true, 
+                searchDebounce: 0, 
+            },
             global: { plugins: [themePlugin] },
         });
 
@@ -109,16 +113,17 @@ describe('VCFormSelectSearch', () => {
         expect(wrapper.emitted('update:search')).toEqual([['c']]);
     });
 
-    it('also emits update:search in local mode', async () => {
+    it('does not emit update:search outside remote mode', async () => {
         const wrapper = mount(VCFormSelectSearch, {
             props: { options },
             global: { plugins: [themePlugin] },
         });
 
         await wrapper.find('input').setValue('ca');
+        await wrapper.find('input').trigger('focus');
         vi.runAllTimers();
 
-        expect(wrapper.emitted('update:search')).toEqual([['ca']]);
+        expect(wrapper.emitted('update:search')).toBeUndefined();
     });
 
     it('drops a pending emit on unmount', async () => {
@@ -155,7 +160,7 @@ describe('VCFormSelectSearch', () => {
         expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Bob');
     });
 
-    it('resolves a value set from outside via a label seen earlier', async () => {
+    it('only keeps labels of picked or selected values in remote mode', async () => {
         const wrapper = mount(VCFormSelectSearch, {
             props: {
                 options,
@@ -165,10 +170,137 @@ describe('VCFormSelectSearch', () => {
             global: { plugins: [themePlugin] },
         });
 
+        const input = wrapper.find('input');
+
+        // carol was only listed, never selected: its label is not cached.
+        await wrapper.setProps({ options: [{ value: 'dave', label: 'Dave' }] });
+        await wrapper.setProps({ modelValue: 'carol' });
+        expect((input.element as HTMLInputElement).value).toBe('');
+
+        // dave is picked: its label survives the next term's matches.
+        await input.trigger('focus');
+        await wrapper.find('.vc-form-select-search-item').trigger('mousedown');
+        await wrapper.setProps({ modelValue: 'dave' });
+        await wrapper.setProps({ options: [{ value: 'erin', label: 'Erin' }] });
+        expect((input.element as HTMLInputElement).value).toBe('Dave');
+
+        // Once deselected, dave's label is pruned.
+        await wrapper.setProps({ modelValue: null });
+        await wrapper.setProps({ modelValue: 'dave' });
+        expect((input.element as HTMLInputElement).value).toBe('');
+    });
+
+    it('does not resolve labels from earlier option lists outside remote mode', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options, modelValue: null },
+            global: { plugins: [themePlugin] },
+        });
+
         await wrapper.setProps({ options: [{ value: 'dave', label: 'Dave' }] });
         await wrapper.setProps({ modelValue: 'carol' });
 
-        expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Carol');
+        expect((wrapper.find('input').element as HTMLInputElement).value).toBe('');
+    });
+
+    it('keeps typed text when options change identity with the same content', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        await input.setValue('xy');
+        await input.trigger('keydown', { key: 'Tab' });
+        await wrapper.setProps({ options: options.map((option) => ({ ...option })) });
+
+        expect((input.element as HTMLInputElement).value).toBe('xy');
+    });
+
+    it('keeps the highlighted item when options change identity with the same content', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        await input.trigger('keyup', { key: 'ArrowDown' });
+        await input.trigger('keyup', { key: 'ArrowDown' });
+        await wrapper.setProps({ options: options.map((option) => ({ ...option })) });
+
+        expect(wrapper.find('.vc-form-select-search-item.current').text()).toBe('Bob');
+    });
+
+    it('does not auto-pick a single (possibly stale) match on Enter in remote mode', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options: [{ value: 'alice', label: 'Alice' }], remote: true },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        await input.setValue('bo');
+        await input.trigger('keydown', { key: 'Enter' });
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('does not fall back to the first match on Enter in remote mode', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options, remote: true },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        await input.setValue('ca');
+        await input.trigger('keydown', { key: 'Enter' });
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('picks the highlighted match on Enter in remote mode', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options, remote: true },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.trigger('focus');
+        await input.trigger('keyup', { key: 'ArrowDown' });
+        await input.trigger('keyup', { key: 'ArrowDown' });
+        await input.trigger('keydown', { key: 'Enter' });
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['bob']]);
+    });
+
+    it('emits an empty term at once when focus clears the input in remote mode', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: {
+                options,
+                modelValue: 'bob',
+                remote: true,
+            },
+            global: { plugins: [themePlugin] },
+        });
+
+        const input = wrapper.find('input');
+
+        await input.setValue('bo');
+        await input.trigger('focus');
+
+        expect((input.element as HTMLInputElement).value).toBe('');
+        expect(wrapper.emitted('update:search')).toEqual([['']]);
+
+        // The pending `bo` emit is cancelled.
+        vi.runAllTimers();
+        expect(wrapper.emitted('update:search')).toEqual([['']]);
     });
 
     it('resolves the selected label once options arrive asynchronously', async () => {
@@ -247,13 +379,34 @@ describe('VCFormSelectSearch', () => {
         const busy = wrapper.find('.vc-form-select-search-busy');
 
         expect(busy.exists()).toBe(true);
-        expect(busy.attributes('role')).toBe('status');
         expect(busy.text()).toBe('Loading...');
 
         await wrapper.setProps({ busy: false });
 
         expect(wrapper.attributes('aria-busy')).toBeUndefined();
         expect(wrapper.find('.vc-form-select-search-busy').exists()).toBe(false);
+    });
+
+    it('announces busy through a persistent live region outside the dropdown', async () => {
+        const wrapper = mount(VCFormSelectSearch, {
+            props: { options: [], remote: true },
+            slots: { busy: '<span class="custom-busy">Searching</span>' },
+            global: { plugins: [themePlugin] },
+        });
+
+        const status = () => wrapper.find('[role="status"]');
+
+        expect(status().exists()).toBe(true);
+        expect(status().attributes('aria-live')).toBe('polite');
+        expect(status().text()).toBe('');
+        expect(status().element.closest('.vc-form-select-search-content')).toBeNull();
+
+        await wrapper.setProps({ busy: true });
+        expect(status().text()).toBe('Loading...');
+        expect(wrapper.findAll('[role="status"]')).toHaveLength(1);
+
+        await wrapper.setProps({ busy: false });
+        expect(status().text()).toBe('');
     });
 
     it('renders the busy slot when provided', () => {
