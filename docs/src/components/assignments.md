@@ -123,17 +123,17 @@ The dialog keeps its selection across pages and searches; the Assign button show
 
 ### A create control per candidate
 
-Some assignments are created together with their settings, never as a bare row. Give the `candidate-control` slot and each candidate renders your control instead of a switch; the dialog then has no selection and no **Assign selected** button. Call `assign(payload)` from the control: it runs `adapter.assign(candidate, payload)` through the dialog, so `busy`, `assigned` / `failed` and the list reload behave as above. The payload carries the settings the assignment is created with, in the same request; its type is the adapter's third type parameter (`AssignmentAdapter<Row, Candidate, Payload>`). A switch never passes one. While one assign runs, `busy` is `true` and `assign()` does nothing.
+Some assignments are created together with their settings, never as a bare row. Give the `candidate-control` slot and each candidate renders your control instead of a switch; the dialog then has no selection and no **Assign selected** button. Call `assign(payload)` from the control: it runs `adapter.assign(candidate, payload)` through the dialog, so `assigned` / `failed` and the list reload behave as above, and resolves `true` once assigned — `false` when the adapter failed or the call was skipped, so the control knows whether to close its editor. The payload carries the settings the assignment is created with, in the same request; its type is the adapter's third type parameter (`AssignmentAdapter<Row, Candidate, Payload>`). A switch never passes one, so declare it optional in `adapter.assign`. `disabled` is `true` while another assign runs or `can-assign` is off; `assign()` then resolves `false` without calling the adapter. It does not check `assigned` — disable the control for an assigned candidate yourself.
 
 ```vue
 <VCAssignments :adapter="adapter">
     <template #row="{ row }">{{ row.permission.name }}</template>
     <template #candidate="{ candidate }">{{ candidate.name }}</template>
-    <template #candidate-control="{ candidate, assigned, busy, assign }">
+    <template #candidate-control="{ candidate, assigned, disabled, assign }">
         <PolicyBindingButton
             :permission="candidate"
-            :disabled="assigned || busy"
-            @save="(binding) => assign(binding)"
+            :disabled="assigned || disabled"
+            @save="async (binding) => { if (await assign(binding)) closeEditor(); }"
         />
     </template>
 </VCAssignments>
@@ -191,7 +191,7 @@ Permissions stay with you; pass what the current user may do:
 
 ## Columns
 
-`columns` adds columns after the row column: `{ key, label, sortKey? }`. Each renders through its `cell-<key>` slot (`{ row }`), falling back to the row's `key` field; a column with a `sortKey` is sortable.
+`columns` adds columns after the row column: `{ key, label, sortKey? }`. Each renders through its `cell-<key>` slot (`{ row }`), falling back to the row's `key` field when that is a string, number or boolean (anything else renders empty — use the slot); a column with a `sortKey` is sortable, and the sort state (`v-model:sort`, `listAssigned`) carries that `sortKey`.
 
 ```vue
 <VCAssignments
@@ -291,7 +291,7 @@ app.use(vuecs, {
 |---|---|---|
 | `row` | `{ row }` | Content of one assigned row. Defaults to its `rowKey`. |
 | `candidate` | `{ candidate, assigned, selected }` | Label of one candidate in the dialog. Defaults to its `candidateKey`. |
-| `candidate-control` | `{ candidate, assigned, busy, assign }` | A candidate's own create control in the dialog, in place of the switch. `assign(payload?)` forwards `payload` to `adapter.assign`. |
+| `candidate-control` | `{ candidate, assigned, disabled, assign }` | A candidate's own create control in the dialog, in place of the switch. `assign(payload?)` forwards `payload` to `adapter.assign` and resolves whether the candidate was assigned. |
 | `row-actions` | `{ row }` | Per-row actions before the Remove button. |
 | `cell-<key>` | `{ row }` | Cell of an extra column from `columns`. |
 | `actions` | — | Extra header actions after the Assign button. |
@@ -315,7 +315,7 @@ app.use(vuecs, {
 | `themeClass` | `Partial<AssignDialogThemeClasses>` | — | Per-instance class overrides. |
 | `themeVariant` | `VariantValues` | — | Per-instance variant values. |
 
-Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`). Slots: `candidate` (`{ candidate, assigned, selected }`), `candidate-control` (`{ candidate, assigned, busy, assign }`; given, no switches and no submit button).
+Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`). Slots: `candidate` (`{ candidate, assigned, selected }`), `candidate-control` (`{ candidate, assigned, disabled, assign }`; given, no switches and no submit button).
 
 ### Theme keys
 

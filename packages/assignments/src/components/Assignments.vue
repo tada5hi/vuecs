@@ -241,14 +241,40 @@ const VCAssignments = defineComponent({
             }
         });
 
+        // Extra columns are keyed in the table by their own key, never by
+        // their `sortKey` (it may equal the row column's or another's); the
+        // sort state is translated between both at the table boundary.
+        const columnKeyOf = (column: AssignmentsColumn) => `__column-${column.key}`;
+
+        const toBackendSort = (value: AssignmentSort[]) : AssignmentSort[] => value.map((entry) => {
+            const column = props.columns.find((candidate) => columnKeyOf(candidate) === entry.key);
+
+            return column?.sortKey ? { ...entry, key: column.sortKey } : entry;
+        });
+
+        const toTableSort = (value: AssignmentSort[]) : AssignmentSort[] => value.map((entry) => {
+            if (props.sortKey && entry.key === props.sortKey) {
+                return entry;
+            }
+
+            const column = props.columns.find((candidate) => candidate.sortKey === entry.key);
+
+            return column ? { ...entry, key: columnKeyOf(column) } : entry;
+        });
+
         const onSort = (value: AssignmentSort[]) => {
-            if (applySort(value)) {
-                emit('update:sort', value);
+            const backend = toBackendSort(value);
+
+            if (applySort(backend)) {
+                emit('update:sort', backend);
             }
         };
 
         const remove = async (row: unknown) => {
-            const key = props.adapter.rowKey(row);
+            // The record the click was made on: a swap during the question or
+            // the request must not reach the new adapter or its list.
+            const { adapter } = props;
+            const key = adapter.rowKey(row);
 
             if (removing.value.has(key)) {
                 return;
@@ -262,7 +288,11 @@ const VCAssignments = defineComponent({
                     return;
                 }
 
-                await props.adapter.unassign(row);
+                if (adapter !== props.adapter) {
+                    return;
+                }
+
+                await adapter.unassign(row);
             } catch (error) {
                 emit('failed', error);
 
@@ -275,6 +305,10 @@ const VCAssignments = defineComponent({
             }
 
             emit('unassigned', row);
+
+            if (adapter !== props.adapter) {
+                return;
+            }
 
             // Reload so the next row moves up and the total stays right; the
             // last row of a page steps back one page. Latest-wins covers a
@@ -304,11 +338,9 @@ const VCAssignments = defineComponent({
             const rowColumn = props.sortKey ?? ROW_COLUMN;
             const rowActions = slots['row-actions'];
             const hasActions = props.canUnassign || !!rowActions;
-            // A table column is keyed by what it sorts by, so the sort state
-            // reaching `listAssigned` carries the `sortKey`.
             const extraColumns = props.columns.map((column) => ({
                 column,
-                tableKey: column.sortKey ?? `__column-${column.key}`,
+                tableKey: columnKeyOf(column),
             }));
 
             const columns = [
@@ -367,7 +399,7 @@ const VCAssignments = defineComponent({
                 title: props.title,
                 description: props.description,
                 columns,
-                sort: rows.meta.sort,
+                sort: toTableSort(rows.meta.sort),
                 'onUpdate:sort': onSort,
             }, {
                 actions,
@@ -384,9 +416,10 @@ const VCAssignments = defineComponent({
                             return slot({ row }) as VNodeChild;
                         }
 
+                        // Primitives only; anything else needs the `cell-<key>` slot.
                         const value = isObject(row) ? row[column.key] : undefined;
 
-                        return value === undefined || value === null ? '' : String(value);
+                        return ['string', 'number', 'boolean', 'bigint'].includes(typeof value) ? String(value) : '';
                     },
                 ])),
                 [`cell-${ACTIONS_COLUMN}`]: ({ row }: { row: unknown }) => h('div', { class: classes.rowActions || undefined }, [

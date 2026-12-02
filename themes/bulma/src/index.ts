@@ -877,7 +877,7 @@ export default function bulmaTheme(): Theme {
             assignments: {
                 classes: {
                     actions: 'has-text-right',
-                    rowActions: 'is-inline-flex is-align-items-center is-gap-1',
+                    rowActions: 'is-inline-flex is-align-items-center is-gap-2',
                 },
             },
             assignDialog: {

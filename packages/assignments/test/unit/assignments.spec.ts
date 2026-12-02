@@ -526,6 +526,138 @@ describe('<VCAssignments>', () => {
         });
     });
 
+    describe('adapter swaps during a removal', () => {
+        it('does not send the row to an adapter swapped in while the confirmation is open', async () => {
+            const one = createAdapter();
+            const two = createAdapter();
+            const answer = defer<boolean>();
+            const component = mountAssignments({ adapter: one.adapter, confirmUnassign: () => answer.promise });
+
+            await flushPromises();
+
+            buttonsByText('Remove')[0]!.click();
+            await flushPromises();
+
+            await component.setProps({ adapter: two.adapter });
+            await flushPromises();
+
+            answer.resolve(true);
+            await flushPromises();
+
+            expect(one.adapter.unassign).not.toHaveBeenCalled();
+            expect(two.adapter.unassign).not.toHaveBeenCalled();
+            expect(component.emitted('unassigned')).toBeUndefined();
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+        });
+
+        it('keeps the new list untouched when the adapter changes during an unassign', async () => {
+            const one = createAdapter();
+            const two = createAdapter();
+            const pending = defer<void>();
+
+            one.adapter.unassign.mockImplementationOnce(() => pending.promise);
+
+            const component = mountAssignments({ adapter: one.adapter });
+
+            await flushPromises();
+
+            buttonsByText('Remove')[0]!.click();
+            await flushPromises();
+
+            await component.setProps({ adapter: two.adapter });
+            await flushPromises();
+
+            const loads = two.adapter.listAssigned.mock.calls.length;
+
+            pending.resolve();
+            await flushPromises();
+
+            // the old record's removal finished: reported, but the new list
+            // neither hides its `a-r1` nor reloads
+            expect(component.emitted('unassigned')).toHaveLength(1);
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+            expect(two.adapter.listAssigned.mock.calls.length).toBe(loads);
+        });
+    });
+
+    it('emits `failed` when the confirmation throws synchronously', async () => {
+        const { adapter } = createAdapter();
+        const failure = new Error('sync');
+        const component = mountAssignments({
+            adapter,
+            confirmUnassign: () => {
+                throw failure;
+            },
+        });
+
+        await flushPromises();
+
+        buttonsByText('Remove')[0]!.click();
+        await flushPromises();
+
+        expect(adapter.unassign).not.toHaveBeenCalled();
+        expect(component.emitted('failed')).toEqual([[failure]]);
+    });
+
+    describe('column keys', () => {
+        it('keeps the row column when an extra column sorts by the same key', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({
+                adapter,
+                sortKey: 'name',
+                columns: [{
+                    key: 'id',
+                    label: 'ID',
+                    sortKey: 'name',
+                }],
+            });
+            await flushPromises();
+
+            const cells = [...document.querySelector('[data-row="r1"]')!.closest('tr')!.querySelectorAll('td')]
+                .map((td) => td.textContent?.trim());
+
+            expect(cells.slice(0, 2)).toEqual(['Role 1', 'a-r1']);
+        });
+
+        it('renders only primitive fields without a `cell-<key>` slot', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({ adapter, columns: [{ key: 'role', label: 'Role' }] });
+            await flushPromises();
+
+            const cells = [...document.querySelector('[data-row="r1"]')!.closest('tr')!.querySelectorAll('td')]
+                .map((td) => td.textContent?.trim());
+
+            expect(cells[1]).toBe('');
+        });
+
+        it('shows the sort of an extra column after a bound `sort` names its `sortKey`', async () => {
+            const { adapter } = createAdapter();
+            const sort = [{ key: 'created_at', direction: 'asc' as const }];
+            const component = mountAssignments({
+                adapter,
+                sort,
+                columns: [{
+                    key: 'createdAt',
+                    label: 'Created at',
+                    sortKey: 'created_at',
+                }],
+            });
+
+            await flushPromises();
+
+            const card = component.findComponent({ name: 'VCTableCard' });
+
+            expect(card.props('sort')).toEqual([{ key: '__column-createdAt', direction: 'asc' }]);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                sort,
+                offset: 0,
+                limit: 5,
+            });
+        });
+    });
+
     describe('columns (#1833)', () => {
         it('renders extra columns through `cell-<key>` slots, falling back to the row field', async () => {
             const { adapter } = createAdapter();
@@ -567,7 +699,8 @@ describe('<VCAssignments>', () => {
 
             const sort = [{ key: 'created_at', direction: 'desc' as const }];
 
-            component.findComponent({ name: 'VCTableCard' }).vm.$emit('update:sort', sort);
+            // the table sorts by its own column key; the component speaks `sortKey`
+            component.findComponent({ name: 'VCTableCard' }).vm.$emit('update:sort', [{ key: '__column-createdAt', direction: 'desc' }]);
             await flushPromises();
 
             expect(adapter.listAssigned).toHaveBeenLastCalledWith({
@@ -579,7 +712,7 @@ describe('<VCAssignments>', () => {
 
             const columns = component.findComponent({ name: 'VCTableCard' }).props('columns') as { key: string; sortable?: boolean }[];
 
-            expect(columns.find((column) => column.key === 'created_at')?.sortable).toBe(true);
+            expect(columns.find((column) => column.key === '__column-createdAt')?.sortable).toBe(true);
         });
     });
 

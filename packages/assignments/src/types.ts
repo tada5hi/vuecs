@@ -80,13 +80,18 @@ export type AssignmentsCandidateControlSlotProps<Candidate, Payload = unknown> =
     candidate: Candidate;
     /** The candidate is assigned already. */
     assigned: boolean;
-    /** An assign of the dialog is running; `assign` does nothing meanwhile. */
-    busy: boolean;
     /**
-     * Invoke to assign the candidate through the dialog (busy state,
-     * `assigned` event, list reload); `payload` reaches `adapter.assign`.
+     * `assign` is unavailable: another assign of the dialog runs, or
+     * `canAssign` is off. Calling it anyway resolves `false`.
      */
-    assign: (payload?: Payload) => Promise<void>;
+    disabled: boolean;
+    /**
+     * Invoke to assign the candidate through the dialog (`assigned` /
+     * `failed` events, list reload); `payload` reaches `adapter.assign`.
+     * Resolves `true` once assigned, `false` when it failed or was skipped.
+     * It does not check `assigned`: guard the control yourself.
+     */
+    assign: (payload?: Payload) => Promise<boolean>;
 };
 
 export type AssignmentsThemeClasses = {

@@ -252,7 +252,7 @@ const VCAssignDialog = defineComponent({
             key: string,
             candidate: unknown,
             payload?: unknown,
-        ) => {
+        ) : Promise<boolean> => {
             try {
                 // A switch assigns the candidate alone; only a control's
                 // `assign(payload)` adds the second argument.
@@ -260,14 +260,14 @@ const VCAssignDialog = defineComponent({
             } catch (error) {
                 emit('failed', error);
 
-                return;
+                return false;
             }
 
             emit('assigned', candidate);
 
             // Swapped meanwhile: selection and page belong to the new adapter.
             if (adapter !== props.adapter) {
-                return;
+                return true;
             }
 
             if (selection.value.has(key)) {
@@ -282,18 +282,23 @@ const VCAssignDialog = defineComponent({
                 candidate,
                 assigned: true,
             });
+
+            return true;
         };
 
-        /** Run `work` unless an assign is running already (one write at a time). */
-        const exclusive = async (work: (adapter: AssignmentAdapter<unknown, unknown>) => Promise<void>) => {
+        /**
+         * Run `work` unless an assign is running already (one write at a
+         * time) or assigning is off; a skipped run resolves `false`.
+         */
+        const exclusive = async (work: (adapter: AssignmentAdapter<unknown, unknown>) => Promise<boolean>) : Promise<boolean> => {
             if (assigning.value || !props.canAssign) {
-                return;
+                return false;
             }
 
             assigning.value = true;
 
             try {
-                await work(props.adapter);
+                return await work(props.adapter);
             } finally {
                 assigning.value = false;
             }
@@ -305,6 +310,8 @@ const VCAssignDialog = defineComponent({
             for (const [key, candidate] of [...selection.value.entries()]) {
                 await assignOne(adapter, key, candidate);
             }
+
+            return true;
         });
 
         expose({ reload });
@@ -320,7 +327,7 @@ const VCAssignDialog = defineComponent({
         const renderControl = (entry: CandidateEntry) : VNodeChild => slots['candidate-control']!({
             candidate: entry.candidate,
             assigned: entry.assigned,
-            busy: assigning.value,
+            disabled: assigning.value || !props.canAssign,
             assign: (payload?: unknown) => exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate, payload)),
         }) as VNodeChild;
 

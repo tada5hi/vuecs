@@ -489,11 +489,11 @@ describe('<VCAssignDialog>', () => {
             'candidate-control': ({
                 candidate,
                 assigned,
-                busy,
+                disabled,
                 assign,
             }: AssignmentsCandidateControlSlotProps<Role>) => h('button', {
                 'data-control': candidate.id,
-                disabled: assigned || busy,
+                disabled: assigned || disabled,
                 onClick: () => assign(),
             }, assigned ? 'Created' : 'Create'),
         };
@@ -525,7 +525,7 @@ describe('<VCAssignDialog>', () => {
             document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.click();
             await nextTick();
 
-            // busy while the assign runs: a second control can't start another
+            // disabled while the assign runs: a second control can't start another
             expect(document.querySelector<HTMLButtonElement>('[data-control="r5"]')!.disabled).toBe(true);
 
             pending.resolve();
@@ -555,6 +555,73 @@ describe('<VCAssignDialog>', () => {
             await flushPromises();
 
             expect(adapter.assign).toHaveBeenCalledWith({ id: 'r4', name: 'Role 4' }, { realm: 'master' });
+        });
+
+        it('resolves `assign()` with whether the candidate was assigned', async () => {
+            const { adapter } = createAdapter();
+            const results: boolean[] = [];
+            const hold = defer<void>();
+
+            adapter.assign.mockImplementationOnce(() => hold.promise);
+            adapter.assign.mockImplementationOnce(() => Promise.reject(new Error('nope')));
+
+            mountDialog({ adapter }, {
+                'candidate-control': ({ candidate, assign }: AssignmentsCandidateControlSlotProps<Role>) => h('button', {
+                    'data-control': candidate.id,
+                    onClick: () => assign().then((ok) => {
+                        results.push(ok);
+                    }),
+                }, 'Create'),
+            });
+            await flushPromises();
+
+            const click = (id: string) => document.querySelector<HTMLButtonElement>(`[data-control="${CSS.escape(id)}"]`)!.click();
+
+            click('r4');
+            await nextTick();
+            // skipped: another assign runs
+            click('r5');
+            await flushPromises();
+            expect(results).toEqual([false]);
+
+            hold.resolve();
+            await flushPromises();
+            expect(results).toEqual([false, true]);
+
+            // the adapter rejects
+            click('r5');
+            await flushPromises();
+            expect(results).toEqual([false, true, false]);
+        });
+
+        it('disables the controls and skips `assign()` without `canAssign`', async () => {
+            const { adapter } = createAdapter();
+            let result: boolean | undefined;
+
+            mountDialog({ adapter, canAssign: false }, {
+                'candidate-control': ({
+                    candidate,
+                    disabled,
+                    assign,
+                }: AssignmentsCandidateControlSlotProps<Role>) => h('button', {
+                    'data-control': candidate.id,
+                    'data-disabled': String(disabled),
+                    onClick: () => assign().then((ok) => {
+                        result = ok;
+                    }),
+                }, 'Create'),
+            });
+            await flushPromises();
+
+            const control = document.querySelector<HTMLButtonElement>('[data-control="r4"]')!;
+
+            expect(control.dataset.disabled).toBe('true');
+
+            control.click();
+            await flushPromises();
+
+            expect(result).toBe(false);
+            expect(adapter.assign).not.toHaveBeenCalled();
         });
 
         it('calls `adapter.assign` with the candidate alone without a payload', async () => {
