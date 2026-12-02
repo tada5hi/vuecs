@@ -194,7 +194,7 @@ The component follows the WAI-ARIA [editable combobox with list autocomplete](ht
 - `class` and `style` go to the root; every other attribute (`id`, `name`, `aria-label`, `aria-labelledby`, `aria-describedby`, listeners) goes to the `<input>`, so `<label for>` and an accessible name reach the combobox.
 - The input carries `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the list) and `aria-activedescendant` (the highlighted entry). The list is a `role="listbox"` (`aria-multiselectable` in multi mode) of `role="option"` entries with `aria-selected`. The busy row is hidden from it; a live region announces the busy text.
 - Arrow keys move the highlight, Enter picks it. Escape closes an open list (without closing an enclosing dialog), and clears the typed term when the list is already closed; the selection stays.
-- An entry is picked on `click` (pointer, touch and assistive input); its `mousedown` only keeps the focus on the input.
+- An entry is picked on `click` (pointer, touch and assistive input); its `mousedown` only keeps the focus on the input, and a click into the input reopens the list.
 
 ## Props
 
