@@ -324,11 +324,19 @@ const VCAssignDialog = defineComponent({
             }) as VNodeChild :
             entry.key);
 
+        const bindAssign = (origin: AssignmentAdapter<unknown, unknown>, entry: CandidateEntry) => (payload?: unknown) => (
+            origin === props.adapter ?
+                exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate, payload)) :
+                Promise.resolve(false)
+        );
+
         const renderControl = (entry: CandidateEntry) : VNodeChild => slots['candidate-control']!({
             candidate: entry.candidate,
             assigned: entry.assigned,
             disabled: assigning.value || !props.canAssign,
-            assign: (payload?: unknown) => exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate, payload)),
+            // Bound to the record it was rendered for: a control holding the
+            // callback across an adapter swap must not write to the new one.
+            assign: bindAssign(props.adapter, entry),
         }) as VNodeChild;
 
         const renderCandidate = (entry: CandidateEntry) : VNodeChild => {

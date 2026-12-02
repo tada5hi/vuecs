@@ -246,13 +246,27 @@ const VCAssignments = defineComponent({
         // sort state is translated between both at the table boundary.
         const columnKeyOf = (column: AssignmentsColumn) => `__column-${column.key}`;
 
+        // The header a sortKey was last sorted from: several headers may
+        // share one sortKey, and the one clicked keeps showing (and cycling)
+        // the sort after the reload.
+        const sortOrigins = new Map<string, string>();
+
         const toBackendSort = (value: AssignmentSort[]) : AssignmentSort[] => value.map((entry) => {
             const column = props.columns.find((candidate) => columnKeyOf(candidate) === entry.key);
+            const backendKey = column?.sortKey ?? entry.key;
 
-            return column?.sortKey ? { ...entry, key: column.sortKey } : entry;
+            sortOrigins.set(backendKey, entry.key);
+
+            return backendKey === entry.key ? entry : { ...entry, key: backendKey };
         });
 
         const toTableSort = (value: AssignmentSort[]) : AssignmentSort[] => value.map((entry) => {
+            const origin = sortOrigins.get(entry.key);
+
+            if (origin) {
+                return origin === entry.key ? entry : { ...entry, key: origin };
+            }
+
             if (props.sortKey && entry.key === props.sortKey) {
                 return entry;
             }

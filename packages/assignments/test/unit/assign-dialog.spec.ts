@@ -624,6 +624,34 @@ describe('<VCAssignDialog>', () => {
             expect(adapter.assign).not.toHaveBeenCalled();
         });
 
+        it('rejects a held `assign` after the adapter changed', async () => {
+            const one = createAdapter();
+            const two = createAdapter();
+            let held: ((payload?: unknown) => Promise<boolean>) | undefined;
+
+            const component = mountDialog({ adapter: one.adapter }, {
+                'candidate-control': ({ candidate, assign }: AssignmentsCandidateControlSlotProps<Role>) => {
+                    if (candidate.id === 'r4') {
+                        held = assign;
+                    }
+
+                    return h('button', { 'data-control': candidate.id }, 'Create');
+                },
+            });
+
+            await flushPromises();
+
+            const stale = held!;
+
+            await component.setProps({ adapter: two.adapter });
+            await flushPromises();
+
+            // an editor kept the old callback across the swap
+            expect(await stale({ realm: 'master' })).toBe(false);
+            expect(one.adapter.assign).not.toHaveBeenCalled();
+            expect(two.adapter.assign).not.toHaveBeenCalled();
+        });
+
         it('calls `adapter.assign` with the candidate alone without a payload', async () => {
             const { adapter } = createAdapter();
 

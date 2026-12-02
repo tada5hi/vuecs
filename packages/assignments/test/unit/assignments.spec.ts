@@ -620,6 +620,39 @@ describe('<VCAssignments>', () => {
             expect(cells.slice(0, 2)).toEqual(['Role 1', 'a-r1']);
         });
 
+        it('keeps the sort on the header that started it when two columns share a `sortKey`', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({
+                adapter,
+                sortKey: 'name',
+                columns: [{
+                    key: 'id',
+                    label: 'ID',
+                    sortKey: 'name',
+                }],
+            });
+
+            await flushPromises();
+
+            const card = component.findComponent({ name: 'VCTableCard' });
+
+            card.vm.$emit('update:sort', [{ key: '__column-id', direction: 'asc' }]);
+            await flushPromises();
+
+            // after the reload the ID header still shows the sort, so its
+            // next click cycles to descending
+            expect(card.props('sort')).toEqual([{ key: '__column-id', direction: 'asc' }]);
+
+            card.vm.$emit('update:sort', [{ key: '__column-id', direction: 'desc' }]);
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                sort: [{ key: 'name', direction: 'desc' }],
+                offset: 0,
+                limit: 5,
+            });
+        });
+
         it('renders only primitive fields without a `cell-<key>` slot', async () => {
             const { adapter } = createAdapter();
 
