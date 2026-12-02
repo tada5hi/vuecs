@@ -13,12 +13,17 @@ const pendingPatches = new WeakMap<Router, FilterStorePatch>();
 const requestedQueries = new WeakMap<Router, { path: string, query: LocationQueryRaw }>();
 
 /**
- * The navigation to another path in flight on a router, if any. A write
- * flushed then would replace the outgoing route and cancel the navigation
- * the visitor asked for, and it has no reader on the next page anyway, so
- * it is dropped (#1819).
+ * The navigations to another path in flight on a router. A write flushed
+ * then would replace the outgoing route and cancel the navigation the
+ * visitor asked for, and it has no reader on the next page anyway, so it
+ * is dropped (#1819). One entry per navigation: a superseded navigation can
+ * pass the guards after a newer one and settle before it.
  */
-const leavingNavigations = new WeakMap<Router, RouteLocationNormalized>();
+const leavingNavigations = new WeakMap<Router, Set<RouteLocationNormalized>>();
+
+function isLeaving(router: Router): boolean {
+    return (leavingNavigations.get(router)?.size ?? 0) > 0;
+}
 
 /** Routers whose navigation guards are registered, once per router. */
 const trackedRouters = new WeakSet<Router>();
@@ -36,25 +41,40 @@ function trackNavigation(router: Router): void {
 
     trackedRouters.add(router);
 
+    const entries = new Set<RouteLocationNormalized>();
+
+    leavingNavigations.set(router, entries);
+
     router.beforeEach((to, from) => {
         // The initial navigation leaves no page the visitor is on.
         if (from !== START_LOCATION && to.path !== from.path) {
-            leavingNavigations.set(router, to);
-        } else {
-            leavingNavigations.delete(router);
+            entries.add(to);
         }
     });
 
-    // Runs for completed, aborted and cancelled navigations alike. Only
-    // the navigation that set the mark clears it: a superseded navigation
-    // settles (cancelled) while the newer one may still be in flight.
+    // A failed navigation (aborted, cancelled, redirected back to the
+    // current page) clears its own entry. A redirect settles under the
+    // redirect target; `redirectedFrom` names the navigation that started
+    // it.
     const settle = (to: RouteLocationNormalized) => {
-        if (leavingNavigations.get(router) === to) {
-            leavingNavigations.delete(router);
+        entries.delete(to);
+
+        if (to.redirectedFrom) {
+            entries.delete(to.redirectedFrom as RouteLocationNormalized);
         }
     };
 
-    router.afterEach(settle);
+    router.afterEach((to, _from, failure) => {
+        // A navigation only completes when no newer one is pending, so
+        // every other entry belongs to a superseded navigation.
+        if (!failure) {
+            entries.clear();
+
+            return;
+        }
+
+        settle(to);
+    });
     // An unexpected error (a thrown guard, a rejected lazy component)
     // skips `afterEach` and settles through `onError` instead. Any
     // listener there ends vue-router's own console report of such errors.
@@ -66,7 +86,7 @@ function flush(router: Router): void {
 
     pendingPatches.delete(router);
 
-    if (leavingNavigations.has(router)) {
+    if (isLeaving(router)) {
         return;
     }
 
@@ -107,7 +127,7 @@ function flush(router: Router): void {
  * the query they read, and the second drops the first one's key.
  */
 function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
-    if (leavingNavigations.has(router)) {
+    if (isLeaving(router)) {
         return;
     }
 

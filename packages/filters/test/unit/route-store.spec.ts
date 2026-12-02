@@ -198,6 +198,61 @@ describe('createRouteFilterStore', () => {
         expect(router.currentRoute.value.query).toEqual({ q: 'john' });
     });
 
+    it('should accept writes again once a navigation is redirected back to the current page', async () => {
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: ['/a', '/b'].map((path) => ({ path, component: { template: '<div />' } })),
+        });
+
+        router.beforeResolve((to) => (to.path === '/b' ? '/a' : undefined));
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+
+        await router.push('/b');
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.path).toEqual('/a');
+        expect(router.currentRoute.value.query).toEqual({ q: 'john' });
+    });
+
+    it('should keep dropping writes when a superseded navigation passes the guards after a newer one', async () => {
+        const holdB = Promise.withResolvers<void>();
+        const holdC = Promise.withResolvers<void>();
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: ['/a', '/b', '/c'].map((path) => ({ path, component: { template: '<div />' } })),
+        });
+
+        // an app guard registered before the store holds the navigation to /b
+        router.beforeEach((to) => (to.path === '/b' ? holdB.promise : undefined));
+        router.beforeResolve((to) => (to.path === '/c' ? holdC.promise : undefined));
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+        const toB = router.push('/b');
+
+        await flushMicrotasks();
+
+        const toC = router.push('/c');
+
+        await flushMicrotasks();
+
+        // /b passes the store's guard after /c did, then is cancelled
+        holdB.resolve();
+        await toB;
+
+        store.set({ q: 'john' });
+        await flushMicrotasks();
+        holdC.resolve();
+        await toC;
+        await flushMicrotasks();
+
+        expect(router.currentRoute.value.path).toEqual('/c');
+        expect(router.currentRoute.value.query).toEqual({});
+    });
+
     it('should accept writes again once a navigation to another page was aborted', async () => {
         let block = false;
         const router = createRouter({
