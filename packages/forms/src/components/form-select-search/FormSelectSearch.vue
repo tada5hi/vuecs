@@ -1,5 +1,5 @@
 <script lang="ts">
-import { useComponentDefaults, useComponentTheme } from '@vuecs/core';
+import { useComponentDefaults, useComponentTheme, useId } from '@vuecs/core';
 import { useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentDefaultValues,
@@ -71,7 +71,10 @@ export const formSelectSearchThemeDefaults: ComponentThemeDefinition<FormSelectS
     },
 };
 
-const behavioralDefaults: FormSelectSearchDefaults = { busyContent: 'Loading...' };
+const behavioralDefaults: FormSelectSearchDefaults = {
+    busyContent: 'Loading...',
+    clearLabel: 'None',
+};
 
 // Inline, so the live region stays hidden without the package stylesheet.
 const visuallyHidden = {
@@ -157,6 +160,19 @@ const formSelectSearchProps = {
         type: String,
         default: undefined,
     },
+    /**
+     * Single-select: list an "unset" entry first (while no term is typed)
+     * that clears the selection and emits `null`.
+     */
+    clearable: {
+        type: Boolean,
+        default: false,
+    },
+    /** Label of the `clearable` entry (resolved through DefaultsManager; `formSelectSearch.clearLabel`). */
+    clearLabel: {
+        type: String,
+        default: undefined,
+    },
     /** Theme-class overrides for this component instance. */
     themeClass: {
         type: Object as PropType<ThemeClassesOverride<FormSelectSearchThemeClasses>>,
@@ -173,6 +189,10 @@ export type FormSelectSearchProps = ExtractPublicPropTypes<typeof formSelectSear
 
 export default defineComponent({
     components: { FormSelectSearchEntry },
+    // `class` / `style` style the root; every other attribute (`id`, `name`,
+    // `aria-*`, listeners) reaches the `<input>`, so `<label for>` and an
+    // accessible name land on the combobox itself.
+    inheritAttrs: false,
     props: formSelectSearchProps,
     emits: {
         'update:modelValue': (value: AcceptableValue | AcceptableValue[] | null) => typeof value !== 'undefined',
@@ -184,9 +204,23 @@ export default defineComponent({
         selected: FormSelectSearchSelectedSlotProps;
         busy: FormSelectSearchBusySlotProps;
     }>,
-    setup(props, { emit }) {
+    setup(props, { emit, attrs }) {
         const theme = useComponentTheme('formSelectSearch', useFormInputThemeProps(props), formSelectSearchThemeDefaults);
         const defaults = useComponentDefaults('formSelectSearch', props, behavioralDefaults);
+
+        // Read during render, so attribute changes re-render as usual.
+        const inputAttrs = () => {
+            const {
+                class: _class, 
+                style: _style, 
+                ...rest 
+            } = attrs;
+
+            return rest;
+        };
+
+        const listId = useId(undefined, 'vc-form-select-search');
+        const optionId = (index: number) => `${listId}-option-${index}`;
 
         const listElement = ref<globalThis.HTMLElement | null>(null);
         const inputElement = ref<globalThis.HTMLElement | null>(null);
@@ -402,6 +436,24 @@ export default defineComponent({
             setItemsDisplayed();
         });
 
+        // The rendered entries: the `clearable` entry (`null`) first, while
+        // no term is typed, then the displayed options. `currentIndex`
+        // indexes this list.
+        const showClear = computed(() => props.clearable && !isMulti.value && q.value === '');
+        const rows = computed<(FormOption | null)[]>(() => (showClear.value ?
+            [null, ...itemsDisplayed.value] :
+            itemsDisplayed.value));
+
+        watch(showClear, () => {
+            currentIndex.value = -1;
+        });
+
+        const activeDescendant = computed(() => (
+            isDisplayed.value && currentIndex.value >= 0 && currentIndex.value < rows.value.length ?
+                optionId(currentIndex.value) :
+                undefined
+        ));
+
         useInfiniteScroll(() => listElement.value, () => {
             showMoreItemsDisplayed();
         }, {
@@ -481,6 +533,31 @@ export default defineComponent({
             emit('change', option.value);
         };
 
+        /** The `clearable` entry: unset the single selection. */
+        const clear = () => {
+            if (props.disabled) {
+                return;
+            }
+
+            const hadSelection = selected.value.length > 0;
+
+            q.value = '';
+            selected.value = [];
+
+            if (shouldCloseOnSelect()) {
+                isDisplayed.value = false;
+            }
+
+            if (!hadSelection) {
+                return;
+            }
+
+            emit('update:modelValue', null);
+            emit('change', null);
+        };
+
+        const pick = (row: FormOption | null) => (row ? toggle(row) : clear());
+
         const display = () => {
             if (props.disabled) {
                 return;
@@ -517,6 +594,11 @@ export default defineComponent({
         };
 
         const onKeyUp = (ev: globalThis.KeyboardEvent) => {
+            // Handled on keydown; reopening here would undo it.
+            if (ev.key === 'Escape') {
+                return;
+            }
+
             if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
                 display();
 
@@ -528,7 +610,7 @@ export default defineComponent({
                     return;
                 }
 
-                if (currentIndex.value < itemsDisplayed.value.length - 1) {
+                if (currentIndex.value < rows.value.length - 1) {
                     currentIndex.value++;
                 }
             }
@@ -553,11 +635,8 @@ export default defineComponent({
                     return;
                 }
 
-                if (
-                    currentIndex.value >= 0 &&
-                    itemsDisplayed.value[currentIndex.value]
-                ) {
-                    toggle(itemsDisplayed.value[currentIndex.value]);
+                if (currentIndex.value >= 0 && currentIndex.value < rows.value.length) {
+                    pick(rows.value[currentIndex.value]);
 
                     return;
                 }
@@ -571,6 +650,26 @@ export default defineComponent({
                 }
 
                 hide();
+
+                return;
+            }
+
+            if (ev.key === 'Escape') {
+                // Open: close the list, and keep the key from an enclosing
+                // dialog. Closed: clear the term (the selection stays).
+                if (isDisplayed.value) {
+                    ev.stopPropagation();
+                    hide();
+
+                    return;
+                }
+
+                if (props.remote && (q.value !== '' || typeof searchTimer !== 'undefined')) {
+                    clearSearchTimer();
+                    emit('update:search', '');
+                }
+
+                q.value = '';
 
                 return;
             }
@@ -589,10 +688,15 @@ export default defineComponent({
 
             isMulti,
             toggle,
+            pick,
             currentIndex,
             q,
-            items: itemsDisplayed,
+            rows,
             selected,
+            inputAttrs,
+            listId,
+            optionId,
+            activeDescendant,
             display,
             onFocus,
             onKeyUp,
@@ -605,15 +709,22 @@ export default defineComponent({
 </script>
 <template>
     <div
-        :class="theme.root"
+        :class="[theme.root, $attrs.class]"
+        :style="$attrs.style"
         :aria-busy="busy ? 'true' : undefined"
     >
         <input
+            v-bind="inputAttrs()"
             ref="inputElement"
             v-model="q"
             :class="theme.input"
             :disabled="disabled"
             :placeholder="placeholder"
+            role="combobox"
+            aria-autocomplete="list"
+            :aria-expanded="isDisplayed ? 'true' : 'false'"
+            :aria-controls="listId"
+            :aria-activedescendant="activeDescendant"
             @input="onInput"
             @focus="onFocus"
             @keyup="onKeyUp"
@@ -629,28 +740,58 @@ export default defineComponent({
 
         <div
             v-show="isDisplayed"
+            :id="listId"
             ref="listElement"
+            role="listbox"
+            :aria-multiselectable="isMulti ? 'true' : undefined"
             :class="theme.content"
         >
-            <slot
+            <!-- Hidden from the listbox (options only); the live region announces it. -->
+            <div
                 v-if="busy"
-                name="busy"
-                :class="theme.busy"
+                aria-hidden="true"
             >
-                <div :class="theme.busy">
-                    {{ defaults.busyContent }}
-                </div>
-            </slot>
+                <slot
+                    name="busy"
+                    :class="theme.busy"
+                >
+                    <div :class="theme.busy">
+                        {{ defaults.busyContent }}
+                    </div>
+                </slot>
+            </div>
             <template
-                v-for="(option, index) in items"
-                :key="String(option.value)"
+                v-for="(option, index) in rows"
+                :key="option === null ? '__clear' : String(option.value)"
             >
+                <!-- mousedown.prevent keeps the focus on the input; click picks. -->
+                <div
+                    v-if="option === null"
+                    :id="optionId(index)"
+                    role="option"
+                    :aria-selected="selected.length === 0 ? 'true' : 'false'"
+                    :class="[
+                        theme.item,
+                        {
+                            [theme.itemActive]: selected.length === 0,
+                            [theme.itemCurrent]: index === currentIndex,
+                        },
+                    ]"
+                    @mousedown.prevent
+                    @click="pick(null)"
+                >
+                    {{ defaults.clearLabel }}
+                </div>
                 <FormSelectSearchEntry
+                    v-else
                     :entry="option"
                     :selected="selected"
                 >
                     <template #default="{ entry, active }">
                         <div
+                            :id="optionId(index)"
+                            role="option"
+                            :aria-selected="active ? 'true' : 'false'"
                             :class="[
                                 theme.item,
                                 {
@@ -658,7 +799,8 @@ export default defineComponent({
                                     [theme.itemCurrent]: index === currentIndex,
                                 },
                             ]"
-                            @mousedown="toggle(entry)"
+                            @mousedown.prevent
+                            @click="toggle(entry)"
                         >
                             {{ entry.label }}
                             <span

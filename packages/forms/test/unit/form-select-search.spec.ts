@@ -182,7 +182,7 @@ describe('VCFormSelectSearch', () => {
 
         // dave is picked: its label survives the next term's matches.
         await input.trigger('focus');
-        await wrapper.find('.vc-form-select-search-item').trigger('mousedown');
+        await wrapper.find('.vc-form-select-search-item').trigger('click');
         await wrapper.setProps({ modelValue: 'dave' });
         await wrapper.setProps({ options: [{ value: 'erin', label: 'Erin' }] });
         expect((input.element as HTMLInputElement).value).toBe('Dave');
@@ -334,7 +334,7 @@ describe('VCFormSelectSearch', () => {
         });
 
         await wrapper.find('input').trigger('focus');
-        await wrapper.findAll('.vc-form-select-search-item')[1].trigger('mousedown');
+        await wrapper.findAll('.vc-form-select-search-item')[1].trigger('click');
         expect(wrapper.emitted('update:modelValue')!.at(-1)).toEqual([['alice', 'bob']]);
 
         await wrapper.setProps({
@@ -436,5 +436,200 @@ describe('VCFormSelectSearch', () => {
         });
 
         expect(wrapper.find('.vc-form-select-search-busy').text()).toBe('Lädt...');
+    });
+
+    describe('combobox accessibility (#1840)', () => {
+        const mountSearch = (props: Record<string, unknown> = {}, attrs: Record<string, unknown> = {}) => mount(VCFormSelectSearch, {
+            props: { options, ...props },
+            attrs,
+            global: { plugins: [themePlugin] },
+        });
+
+        it('forwards id, name and aria attributes to the input, class and style to the root', () => {
+            const wrapper = mountSearch({}, {
+                id: 'actor',
+                name: 'actor',
+                'aria-label': 'Actor',
+                'aria-describedby': 'actor-hint',
+                'data-test': 'search',
+                class: 'extra',
+                style: 'width: 10rem;',
+            });
+            const input = wrapper.find('input');
+
+            expect(input.attributes('id')).toBe('actor');
+            expect(input.attributes('name')).toBe('actor');
+            expect(input.attributes('aria-label')).toBe('Actor');
+            expect(input.attributes('aria-describedby')).toBe('actor-hint');
+            expect(input.attributes('data-test')).toBe('search');
+            expect(wrapper.classes()).toEqual(expect.arrayContaining(['vc-form-select-search', 'extra']));
+            expect(wrapper.attributes('style')).toContain('width: 10rem');
+            expect(wrapper.attributes('id')).toBeUndefined();
+            expect(wrapper.attributes('aria-label')).toBeUndefined();
+        });
+
+        it('marks the input as a list-autocomplete combobox that controls the listbox', async () => {
+            const wrapper = mountSearch({ modelValue: 'bob' });
+            const input = wrapper.find('input');
+            const listbox = wrapper.find('[role="listbox"]');
+
+            expect(input.attributes('role')).toBe('combobox');
+            expect(input.attributes('aria-autocomplete')).toBe('list');
+            expect(input.attributes('aria-expanded')).toBe('false');
+            expect(listbox.attributes('id')).toBeTruthy();
+            expect(input.attributes('aria-controls')).toBe(listbox.attributes('id'));
+            expect(listbox.attributes('aria-multiselectable')).toBeUndefined();
+
+            await input.trigger('focus');
+            expect(input.attributes('aria-expanded')).toBe('true');
+
+            const entries = wrapper.findAll('[role="option"]');
+
+            expect(entries.map((entry) => entry.attributes('aria-selected'))).toEqual(['false', 'true', 'false']);
+            expect(new Set(entries.map((entry) => entry.attributes('id'))).size).toBe(3);
+            expect(input.attributes('aria-activedescendant')).toBeUndefined();
+
+            await input.trigger('keyup', { key: 'ArrowDown' });
+            await input.trigger('keyup', { key: 'ArrowDown' });
+            expect(input.attributes('aria-activedescendant')).toBe(entries[1]!.attributes('id'));
+        });
+
+        it('marks the listbox multiselectable in multi mode', () => {
+            const wrapper = mountSearch({ modelValue: [] });
+
+            expect(wrapper.find('[role="listbox"]').attributes('aria-multiselectable')).toBe('true');
+        });
+
+        it('hides the busy row from the listbox (the live region announces it)', () => {
+            const wrapper = mountSearch({ busy: true });
+
+            const busy = wrapper.find('.vc-form-select-search-busy').element;
+
+            expect(busy.closest('[aria-hidden="true"]')).not.toBeNull();
+            expect(busy.closest('[role="listbox"]')).not.toBeNull();
+        });
+
+        it('closes an open list on Escape, and clears the term when it is closed', async () => {
+            const wrapper = mountSearch({ modelValue: 'bob', remote: true }, { onKeydown: vi.fn() });
+            const input = wrapper.find('input');
+
+            await input.trigger('focus');
+            await input.setValue('ca');
+            // A real key press also fires keyup, which must not reopen the list.
+            await input.trigger('keydown', { key: 'Escape' });
+            await input.trigger('keyup', { key: 'Escape' });
+
+            expect(input.attributes('aria-expanded')).toBe('false');
+            // Closing restores the selected label, as a blur does.
+            expect((input.element as HTMLInputElement).value).toBe('Bob');
+
+            await input.trigger('keydown', { key: 'Escape' });
+
+            expect((input.element as HTMLInputElement).value).toBe('');
+            expect(wrapper.emitted('update:search')!.at(-1)).toEqual(['']);
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        });
+
+        it('stops Escape from reaching an enclosing dialog only while the list is open', async () => {
+            const onKeydown = vi.fn();
+            const wrapper = mount({
+                components: { VCFormSelectSearch },
+                setup: () => ({ options, onKeydown }),
+                template: '<div @keydown="onKeydown"><VCFormSelectSearch :options="options" /></div>',
+            }, { global: { plugins: [themePlugin] } });
+            const input = wrapper.find('input');
+
+            await input.trigger('focus');
+            await input.trigger('keydown', { key: 'Escape' });
+            expect(onKeydown).not.toHaveBeenCalled();
+
+            await input.trigger('keydown', { key: 'Escape' });
+            expect(onKeydown).toHaveBeenCalledTimes(1);
+        });
+
+        it('selects on click; a bare mousedown only keeps the focus', async () => {
+            const wrapper = mountSearch({ modelValue: null });
+
+            await wrapper.find('input').trigger('focus');
+
+            const entry = wrapper.findAll('[role="option"]')[1]!;
+            const mousedown = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+
+            entry.element.dispatchEvent(mousedown);
+            expect(mousedown.defaultPrevented).toBe(true);
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+            await entry.trigger('click');
+            expect(wrapper.emitted('update:modelValue')).toEqual([['bob']]);
+        });
+
+        describe('clearable', () => {
+            it('renders an unset entry first that emits `null`', async () => {
+                const wrapper = mountSearch({ modelValue: 'bob', clearable: true });
+                const input = wrapper.find('input');
+
+                await input.trigger('focus');
+
+                const entries = wrapper.findAll('[role="option"]');
+
+                expect(entries.map((entry) => entry.text())).toEqual(['None', 'Alice', 'Bob', 'Carol']);
+                expect(entries[0]!.attributes('aria-selected')).toBe('false');
+
+                await entries[0]!.trigger('click');
+
+                expect(wrapper.emitted('update:modelValue')).toEqual([[null]]);
+                expect(wrapper.emitted('change')).toEqual([[null]]);
+                expect((input.element as HTMLInputElement).value).toBe('');
+            });
+
+            it('is selected while nothing is, and reachable by keyboard', async () => {
+                const wrapper = mountSearch({ modelValue: 'bob', clearable: true });
+                const input = wrapper.find('input');
+
+                await input.trigger('focus');
+                await input.trigger('keyup', { key: 'ArrowDown' });
+                await input.trigger('keydown', { key: 'Enter' });
+
+                expect(wrapper.emitted('update:modelValue')).toEqual([[null]]);
+
+                await wrapper.setProps({ modelValue: null });
+                await input.trigger('focus');
+                expect(wrapper.findAll('[role="option"]')[0]!.attributes('aria-selected')).toBe('true');
+            });
+
+            it('is hidden while a term is typed, and in multi mode', async () => {
+                const wrapper = mountSearch({ modelValue: null, clearable: true });
+                const input = wrapper.find('input');
+
+                await input.trigger('focus');
+                await input.setValue('o');
+                expect(itemLabels(wrapper)).toEqual(['Bob', 'Carol']);
+
+                const multi = mountSearch({ modelValue: [], clearable: true });
+
+                await multi.find('input').trigger('focus');
+                expect(itemLabels(multi)).toEqual(['Alice', 'Bob', 'Carol']);
+            });
+
+            it('takes its label from the prop over the defaults manager', async () => {
+                const wrapper = mount(VCFormSelectSearch, {
+                    props: { options, clearable: true },
+                    global: {
+                        plugins: [{
+                            install: (app: App) => {
+                                installThemeManager(app);
+                                installDefaultsManager(app, { defaults: { formSelectSearch: { clearLabel: 'Any' } } });
+                            },
+                        }],
+                    },
+                });
+
+                await wrapper.find('input').trigger('focus');
+                expect(itemLabels(wrapper)[0]).toBe('Any');
+
+                await wrapper.setProps({ clearLabel: 'Anyone' });
+                expect(itemLabels(wrapper)[0]).toBe('Anyone');
+            });
+        });
     });
 });

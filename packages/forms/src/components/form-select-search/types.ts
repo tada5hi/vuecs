@@ -18,4 +18,6 @@ export type FormSelectSearchBusySlotProps = {
 export type FormSelectSearchDefaults = {
     /** Text of the busy indicator. */
     busyContent: string;
+    /** Label of the `clearable` ("unset") entry. */
+    clearLabel: string;
 };
