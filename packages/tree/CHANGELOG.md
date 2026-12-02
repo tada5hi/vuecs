@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/tada5hi/vuecs/compare/tree-v1.0.3...tree-v1.1.0) (2026-12-02)
+
+
+### Features
+
+* bind assignments search and offset, size form-section columns, type slot props ([#1838](https://github.com/tada5hi/vuecs/issues/1838)) ([ffc5e22](https://github.com/tada5hi/vuecs/commit/ffc5e224bbb02982100f1c787c666d975f052874)), closes [#1837](https://github.com/tada5hi/vuecs/issues/1837)
+
 ## [1.0.3](https://github.com/tada5hi/vuecs/compare/tree-v1.0.2...tree-v1.0.3) (2026-12-01)
 
 

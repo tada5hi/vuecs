@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.8.0](https://github.com/tada5hi/vuecs/compare/forms-v5.7.0...forms-v5.8.0) (2026-12-02)
+
+
+### Features
+
+* bind assignments search and offset, size form-section columns, type slot props ([#1838](https://github.com/tada5hi/vuecs/issues/1838)) ([ffc5e22](https://github.com/tada5hi/vuecs/commit/ffc5e224bbb02982100f1c787c666d975f052874)), closes [#1837](https://github.com/tada5hi/vuecs/issues/1837)
+
+
+### Bug Fixes
+
+* **forms:** make VCFormSelectSearch an accessible combobox ([#1841](https://github.com/tada5hi/vuecs/issues/1841)) ([c6d353d](https://github.com/tada5hi/vuecs/commit/c6d353d226141a98bdc7998187dcb3b286cbb424))
+
 ## [5.7.0](https://github.com/tada5hi/vuecs/compare/forms-v5.6.1...forms-v5.7.0) (2026-12-02)
 
 
