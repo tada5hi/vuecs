@@ -677,9 +677,19 @@ export default function tailwindTheme(): Theme {
             // under `md`. The `!` suffix is load-bearing: `.vc-card-header`
             // / `.vc-card-body` set `display` / `flex-direction` / `gap` in
             // unlayered structural CSS, which beats layered utilities.
-            assignments: { classes: { actions: 'w-px whitespace-nowrap text-right' } },
-            // Ten candidates + search + pagination can outgrow a short viewport.
-            assignDialog: { classes: { content: 'max-h-[90vh] overflow-y-auto' } },
+            assignments: {
+                classes: {
+                    actions: 'w-px whitespace-nowrap text-right',
+                    rowActions: 'inline-flex items-center justify-end gap-2',
+                },
+            },
+            assignDialog: {
+                classes: {
+                    // Ten candidates + search + pagination can outgrow a short viewport.
+                    content: 'max-h-[90vh] overflow-y-auto',
+                    control: 'w-px whitespace-nowrap text-right',
+                },
+            },
             tableCard: {
                 classes: {
                     header: 'sm:flex-row! sm:flex-wrap sm:items-center sm:justify-between sm:gap-3!',

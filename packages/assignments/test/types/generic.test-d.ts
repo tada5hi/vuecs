@@ -154,3 +154,40 @@ test('the generic facade types stay nameable by consumers (#1704)', () => {
     expectTypeOf<AssignDialogPropsGeneric<RoleAssignment, Role>>().not.toBeAny();
     expectTypeOf<VCAssignDialogComponent>().toEqualTypeOf<typeof VCAssignDialog>();
 });
+
+test('the #1833 additions carry Row / Candidate at the call site', () => {
+    const vnode = assignmentsComponent({
+        adapter,
+        columns: [{
+            key: 'createdAt', 
+            label: 'Created at', 
+            sortKey: 'created_at', 
+        }],
+        confirmUnassign: (row) => {
+            expectTypeOf(row).toEqualTypeOf<RoleAssignment>();
+
+            return Promise.resolve(true);
+        },
+    });
+
+    expectTypeOf(vnode).not.toBeAny();
+
+    type Slots = NonNullable<NonNullable<typeof vnode['__ctx']>['slots']>;
+    expectTypeOf<Parameters<NonNullable<Slots['row-actions']>>[0]['row']>().toEqualTypeOf<RoleAssignment>();
+    expectTypeOf<Parameters<NonNullable<Slots['cell-createdAt']>>[0]['row']>().toEqualTypeOf<RoleAssignment>();
+
+    type Control = Parameters<NonNullable<Slots['candidate-control']>>[0];
+    expectTypeOf<Control['candidate']>().toEqualTypeOf<Role>();
+    expectTypeOf<Control['assign']>().toEqualTypeOf<() => Promise<void>>();
+});
+
+test('confirmUnassign may answer synchronously; a column needs a label', () => {
+    const props: AssignmentsP = {
+        adapter,
+        confirmUnassign: () => false,
+        // @ts-expect-error — an extra column needs a label.
+        columns: [{ key: 'createdAt' }],
+    };
+
+    void props;
+});

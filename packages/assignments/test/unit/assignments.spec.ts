@@ -5,6 +5,7 @@ import {
     describe,
     expect,
     it,
+    vi,
 } from 'vitest';
 import { h, nextTick } from 'vue';
 import type { Component } from 'vue';
@@ -436,6 +437,164 @@ describe('<VCAssignments>', () => {
 
         expect(rowIds()).toEqual(['r1']);
         expect(second.adapter.listAssigned).toHaveBeenCalledTimes(1);
+    });
+
+    describe('row actions (#1833)', () => {
+        it('renders the `row-actions` slot before the remove button', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({ adapter }, {
+                ...rowSlot,
+                'row-actions': ({ row }: AssignmentsRowSlotProps<RoleAssignment>) => h('button', { 'data-edit': row.role.id }, 'Edit'),
+            });
+            await flushPromises();
+
+            const cell = document.querySelector('[data-edit="r1"]')!.closest('td')!;
+            const labels = [...cell.querySelectorAll('button')].map((button) => button.textContent?.trim());
+
+            expect(labels).toEqual(['Edit', 'Remove']);
+        });
+
+        it('keeps the actions column for the slot alone without `canUnassign`', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({ adapter, canUnassign: false }, {
+                ...rowSlot,
+                'row-actions': ({ row }: AssignmentsRowSlotProps<RoleAssignment>) => h('button', { 'data-edit': row.role.id }, 'Edit'),
+            });
+            await flushPromises();
+
+            expect(document.querySelectorAll('[data-edit]')).toHaveLength(3);
+            expect(buttonsByText('Remove')).toHaveLength(0);
+        });
+    });
+
+    describe('confirmUnassign (#1833)', () => {
+        it('removes only after the confirmation resolves `true`', async () => {
+            const { adapter } = createAdapter();
+            const answer = defer<boolean>();
+            const confirmUnassign = vi.fn(() => answer.promise);
+
+            mountAssignments({ adapter, confirmUnassign });
+            await flushPromises();
+
+            const button = buttonsByText('Remove')[0]!;
+
+            button.click();
+            await flushPromises();
+
+            expect(confirmUnassign).toHaveBeenCalledWith({ id: 'a-r1', role: { id: 'r1', name: 'Role 1' } });
+            expect(adapter.unassign).not.toHaveBeenCalled();
+            // no second question while the first is open
+            expect(button.disabled).toBe(true);
+
+            answer.resolve(true);
+            await flushPromises();
+
+            expect(adapter.unassign).toHaveBeenCalledTimes(1);
+            expect(rowIds()).toEqual(['r2', 'r3']);
+        });
+
+        it('keeps the row when the confirmation resolves `false`', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({ adapter, confirmUnassign: () => false });
+
+            await flushPromises();
+
+            buttonsByText('Remove')[0]!.click();
+            await flushPromises();
+
+            expect(adapter.unassign).not.toHaveBeenCalled();
+            expect(component.emitted('unassigned')).toBeUndefined();
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+            expect(buttonsByText('Remove')[0]!.disabled).toBe(false);
+        });
+
+        it('emits `failed` and keeps the row when the confirmation throws', async () => {
+            const { adapter } = createAdapter();
+            const failure = new Error('dialog failed');
+            const component = mountAssignments({ adapter, confirmUnassign: () => Promise.reject(failure) });
+
+            await flushPromises();
+
+            buttonsByText('Remove')[0]!.click();
+            await flushPromises();
+
+            expect(adapter.unassign).not.toHaveBeenCalled();
+            expect(component.emitted('failed')).toEqual([[failure]]);
+            expect(rowIds()).toEqual(['r1', 'r2', 'r3']);
+        });
+    });
+
+    describe('columns (#1833)', () => {
+        it('renders extra columns through `cell-<key>` slots, falling back to the row field', async () => {
+            const { adapter } = createAdapter();
+
+            mountAssignments({
+                adapter,
+                columns: [
+                    { key: 'id', label: 'ID' },
+                    { key: 'createdAt', label: 'Created at' },
+                ],
+            }, {
+                ...rowSlot,
+                'cell-createdAt': ({ row }: AssignmentsRowSlotProps<RoleAssignment>) => h('time', { 'data-created': row.role.id }, 'today'),
+            });
+            await flushPromises();
+
+            const headers = [...document.querySelectorAll('th')].map((th) => th.textContent?.trim());
+
+            expect(headers).toEqual(['Name', 'ID', 'Created at', '']);
+
+            const cells = [...document.querySelector('[data-row="r1"]')!.closest('tr')!.querySelectorAll('td')]
+                .map((td) => td.textContent?.trim());
+
+            expect(cells.slice(0, 3)).toEqual(['Role 1', 'a-r1', 'today']);
+        });
+
+        it('sorts an extra column by its `sortKey`', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({
+                adapter,
+                columns: [{
+                    key: 'createdAt', 
+                    label: 'Created at', 
+                    sortKey: 'created_at', 
+                }], 
+            });
+
+            await flushPromises();
+
+            const sort = [{ key: 'created_at', direction: 'desc' as const }];
+
+            component.findComponent({ name: 'VCTableCard' }).vm.$emit('update:sort', sort);
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                sort,
+                offset: 0,
+                limit: 5,
+            });
+            expect(component.emitted('update:sort')).toEqual([[sort]]);
+
+            const columns = component.findComponent({ name: 'VCTableCard' }).props('columns') as { key: string; sortable?: boolean }[];
+
+            expect(columns.find((column) => column.key === 'created_at')?.sortable).toBe(true);
+        });
+    });
+
+    it('passes the `candidate-control` slot to the dialog', async () => {
+        const { adapter } = createAdapter();
+        const component = mountAssignments({ adapter }, {
+            ...rowSlot,
+            'candidate-control': () => h('button', 'Create'),
+        });
+
+        await flushPromises();
+
+        const dialog = component.findComponent({ name: 'VCAssignDialog' });
+
+        expect(Object.keys(dialog.vm.$slots)).toContain('candidate-control');
     });
 
     it('opens the dialog, re-emits its events and reloads after an assign', async () => {

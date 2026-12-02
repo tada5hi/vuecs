@@ -120,9 +120,59 @@ Each list is a [`defineDataCollection()`](/guide/data-source) source, so loading
 
 The dialog keeps its selection across pages and searches; the Assign button shows its size (**Assign selected (3)**), since selected candidates may sit on another page. A selected candidate that a later load finds assigned already (someone else assigned it meanwhile) leaves the selection. **Assign selected** calls `adapter.assign()` for each selected candidate **one by one**. A candidate that succeeds is switched on and disabled and `assigned` fires; one that fails stays selected — the user can retry — and `failed` fires with the error. The dialog stays open; `<VCAssignments>` reloads its list after each assigned candidate.
 
+### A create control per candidate
+
+Some assignments are created together with their settings, never as a bare row. Give the `candidate-control` slot and each candidate renders your control instead of a switch; the dialog then has no selection and no **Assign selected** button. Call `assign()` from the control: it runs `adapter.assign(candidate)` through the dialog, so `busy`, `assigned` / `failed` and the list reload behave as above. While one assign runs, `busy` is `true` and `assign()` does nothing.
+
+```vue
+<VCAssignments :adapter="adapter">
+    <template #row="{ row }">{{ row.permission.name }}</template>
+    <template #candidate="{ candidate }">{{ candidate.name }}</template>
+    <template #candidate-control="{ candidate, assigned, busy, assign }">
+        <PolicyBindingButton
+            :permission="candidate"
+            :disabled="assigned || busy"
+            @save="(binding) => { pending.set(candidate.id, binding); assign(); }"
+        />
+    </template>
+</VCAssignments>
+```
+
 ## Removing
 
 The Remove button calls `adapter.unassign(row)`. On success the row leaves the list, `unassigned` fires and the page reloads, so the next row moves up and the total stays right; removing the last row of a page past the first steps back a page. On failure the row stays and `failed` fires.
+
+### Confirming first
+
+Pass `confirm-unassign` to ask before removing. It gets the row and returns `boolean` or `Promise<boolean>`; `false` keeps the row, a rejection emits `failed`. The Remove button stays disabled while the question is open. `useAlertDialog()` from `@vuecs/overlays` fits as is:
+
+```vue
+<script setup lang="ts">
+import { useAlertDialog } from '@vuecs/overlays';
+
+const confirm = useAlertDialog();
+const confirmUnassign = (row: RoleAssignment) => confirm({
+    title: `Remove assignment '${row.role.name}'?`,
+    tone: 'error',
+});
+</script>
+
+<template>
+    <VCAssignments :adapter="adapter" :confirm-unassign="confirmUnassign" />
+</template>
+```
+
+### Row actions
+
+The `row-actions` slot (`{ row }`) renders in the actions cell before the Remove button, for a row's own settings. The actions column also shows for this slot alone, with `can-unassign` off.
+
+```vue
+<VCAssignments :adapter="adapter">
+    <template #row-actions="{ row }">
+        <VCButton size="sm" variant="ghost" @click="edit(row)">Edit</VCButton>
+    </template>
+</VCAssignments>
+```
 
 ## Errors
 
@@ -138,9 +188,22 @@ Permissions stay with you; pass what the current user may do:
 | `canUnassign` | The Remove column. |
 | `canSearch` | The search inputs of the list and the dialog. |
 
+## Columns
+
+`columns` adds columns after the row column: `{ key, label, sortKey? }`. Each renders through its `cell-<key>` slot (`{ row }`), falling back to the row's `key` field; a column with a `sortKey` is sortable.
+
+```vue
+<VCAssignments
+    :adapter="adapter"
+    :columns="[{ key: 'createdAt', label: 'Created at', sortKey: 'created_at' }]"
+>
+    <template #cell-createdAt="{ row }"><VCTimeago :datetime="row.createdAt" /></template>
+</VCAssignments>
+```
+
 ## Sorting
 
-Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. `v-model:sort` binds the state — setting it from outside reloads from the first page; unbound, the component keeps its own.
+Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. An extra column sorts by its `sortKey` the same way. `v-model:sort` binds the state — setting it from outside reloads from the first page; unbound, the component keeps its own.
 
 ## The dialog on its own
 
@@ -203,6 +266,8 @@ app.use(vuecs, {
 | `searchDebounce` | `number` | `300` | Debounce window (ms) of the search inputs. |
 | `sortKey` | `string` | — | Sort key sent for the row column; unset, the column is not sortable. |
 | `sort` | `AssignmentSort[]` | — | Sort state. Use `v-model:sort`. |
+| `columns` | `AssignmentsColumn[]` | `[]` | Extra columns `{ key, label, sortKey? }` after the row column. |
+| `confirmUnassign` | `(row: Row) => boolean \| Promise<boolean>` | — | Asked before removing; `false` keeps the row. |
 | `rowLabel` | `string` | `'Name'` | Row column header (behavioral default). |
 | `assignLabel` | `string` | `'Assign'` | Assign button label (behavioral default). |
 | `unassignLabel` | `string` | `'Remove'` | Remove button label (behavioral default). |
@@ -217,7 +282,7 @@ app.use(vuecs, {
 | `assigned` | `Candidate` | A candidate was assigned in the dialog. |
 | `unassigned` | `Row` | A row was removed. |
 | `failed` | `unknown` | A load, assign or unassign failed. |
-| `update:sort` | `AssignmentSort[]` | The row column header was clicked. |
+| `update:sort` | `AssignmentSort[]` | A sortable column header was clicked. |
 
 ### `<VCAssignments>` slots
 
@@ -225,6 +290,9 @@ app.use(vuecs, {
 |---|---|---|
 | `row` | `{ row }` | Content of one assigned row. Defaults to its `rowKey`. |
 | `candidate` | `{ candidate, assigned, selected }` | Label of one candidate in the dialog. Defaults to its `candidateKey`. |
+| `candidate-control` | `{ candidate, assigned, busy, assign }` | A candidate's own create control in the dialog, in place of the switch. |
+| `row-actions` | `{ row }` | Per-row actions before the Remove button. |
+| `cell-<key>` | `{ row }` | Cell of an extra column from `columns`. |
 | `actions` | — | Extra header actions after the Assign button. |
 
 ### `<VCAssignDialog>` props
@@ -246,11 +314,11 @@ app.use(vuecs, {
 | `themeClass` | `Partial<AssignDialogThemeClasses>` | — | Per-instance class overrides. |
 | `themeVariant` | `VariantValues` | — | Per-instance variant values. |
 
-Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`). Slot: `candidate` (`{ candidate, assigned, selected }`).
+Events: `update:open` (`boolean`), `assigned` (`Candidate`), `failed` (`unknown`). Slots: `candidate` (`{ candidate, assigned, selected }`), `candidate-control` (`{ candidate, assigned, busy, assign }`; given, no switches and no submit button).
 
 ### Theme keys
 
-`assignments` — `actions`. `assignDialog` — `content`, `card`. The dialog's header, body and footer use the `modal` theme's `header` / `body` / `footer` classes.
+`assignments` — `actions`, `rowActions` (wrapper of the row actions and the Remove button). `assignDialog` — `content`, `card`, `control` (the `candidate-control` column). The dialog's header, body and footer use the `modal` theme's `header` / `body` / `footer` classes.
 
 ### Behavioral defaults
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 import { VCAssignments } from '@vuecs/assignments';
+import { VCButton } from '@vuecs/button';
 import type { AssignmentAdapter, AssignmentPage, AssignmentQuery } from '@vuecs/assignments';
 import { defineComponent, ref } from 'vue';
 
@@ -8,7 +9,17 @@ type Role = {
     name: string; 
     description: string 
 };
-type UserRole = { id: string; role: Role };
+type UserRole = {
+    id: string;
+    role: Role;
+    grantedAt: string;
+};
+
+const toUserRole = (role: Role, grantedAt = new Date().toISOString().slice(0, 10)) : UserRole => ({
+    id: `user-${role.id}`,
+    role,
+    grantedAt,
+});
 
 const ROLES: Role[] = [
     'admin', 
@@ -52,7 +63,7 @@ function paginate<T>(items: T[], query: AssignmentQuery, text: (item: T) => stri
  * roles in `assigned`. A real adapter calls its API in each method.
  */
 function createAdapter() : AssignmentAdapter<UserRole, Role> {
-    const assigned = new Map<string, UserRole>(ROLES.slice(0, 3).map((role) => [role.id, { id: `user-${role.id}`, role }]));
+    const assigned = new Map<string, UserRole>(ROLES.slice(0, 3).map((role, index) => [role.id, toUserRole(role, `2026-0${index + 1}-15`)]));
 
     return {
         async listAssigned(query) {
@@ -70,7 +81,7 @@ function createAdapter() : AssignmentAdapter<UserRole, Role> {
         },
         async assign(role) {
             await wait();
-            assigned.set(role.id, { id: `user-${role.id}`, role });
+            assigned.set(role.id, toUserRole(role));
         },
         async unassign(row) {
             await wait();
@@ -82,7 +93,7 @@ function createAdapter() : AssignmentAdapter<UserRole, Role> {
 }
 
 export default defineComponent({
-    components: { VCAssignments },
+    components: { VCAssignments, VCButton },
     props: {
         canAssign: { type: Boolean, default: true },
         canUnassign: { type: Boolean, default: true },
@@ -116,6 +127,7 @@ export default defineComponent({
             :can-assign="canAssign"
             :can-unassign="canUnassign"
             :can-search="canSearch"
+            :columns="[{ key: 'grantedAt', label: 'Granted' }]"
             @assigned="(role) => push(`assigned ${role.name}`)"
             @unassigned="(row) => push(`removed ${row.role.name}`)"
             @failed="(error) => push(`failed: ${String(error)}`)"
@@ -125,6 +137,15 @@ export default defineComponent({
                     <span class="font-medium">{{ row.role.name }}</span>
                     <span class="text-xs text-fg-muted">{{ row.role.description }}</span>
                 </div>
+            </template>
+            <template #row-actions="{ row }">
+                <VCButton
+                    size="sm"
+                    variant="ghost"
+                    @click="push(`edit ${row.role.name}`)"
+                >
+                    Edit
+                </VCButton>
             </template>
             <template #candidate="{ candidate }">
                 {{ candidate.name }}

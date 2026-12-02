@@ -63,9 +63,31 @@ export type AssignmentsCandidateSlotProps<Candidate> = {
     selected: boolean;
 };
 
+/** An extra column of `<VCAssignments>`, next to the row column. */
+export type AssignmentsColumn = {
+    /** Field of the row, and the name of its `cell-<key>` slot. */
+    key: string;
+    /** Column header. */
+    label: string;
+    /** Sort key sent to `listAssigned`; unset, the column is not sortable. */
+    sortKey?: string;
+};
+
+export type AssignmentsCandidateControlSlotProps<Candidate> = {
+    candidate: Candidate;
+    /** The candidate is assigned already. */
+    assigned: boolean;
+    /** An assign of the dialog is running; `assign` does nothing meanwhile. */
+    busy: boolean;
+    /** Invoke to assign the candidate through the dialog (busy state, `assigned` event, list reload). */
+    assign: () => Promise<void>;
+};
+
 export type AssignmentsThemeClasses = {
     /** The actions column (`<th>` + `<td>`) holding the remove button. */
     actions: string;
+    /** Wrapper of the `row-actions` slot and the remove button inside an actions cell. */
+    rowActions: string;
 };
 
 export type AssignmentsDefaults = {
@@ -84,6 +106,8 @@ export type AssignDialogThemeClasses = {
     content: string;
     /** The `<VCTableCard>` listing the candidates. */
     card: string;
+    /** The control column (`<th>` + `<td>`) of the `candidate-control` slot. */
+    control: string;
 };
 
 export type AssignDialogDefaults = {

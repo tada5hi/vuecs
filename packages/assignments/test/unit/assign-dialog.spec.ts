@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import vuecsAssignments, { VCAssignDialog } from '../../src';
-import type { AssignmentPage, AssignmentsCandidateSlotProps } from '../../src';
+import type { AssignmentPage, AssignmentsCandidateControlSlotProps, AssignmentsCandidateSlotProps } from '../../src';
 import { createAdapter, defer } from './adapter';
 import type { Role } from './adapter';
 
@@ -467,6 +467,82 @@ describe('<VCAssignDialog>', () => {
         await nextTick();
 
         expect(dialog.emitted('update:open')).toEqual([[false]]);
+    });
+
+    describe('candidate-control (#1833)', () => {
+        const controlSlot = {
+            ...candidateSlot,
+            'candidate-control': ({
+                candidate,
+                assigned,
+                busy,
+                assign,
+            }: AssignmentsCandidateControlSlotProps<Role>) => h('button', {
+                'data-control': candidate.id,
+                disabled: assigned || busy,
+                onClick: () => assign(),
+            }, assigned ? 'Created' : 'Create'),
+        };
+
+        it('replaces the switches and the submit button', async () => {
+            const { adapter } = createAdapter();
+
+            mountDialog({ adapter }, controlSlot);
+            await flushPromises();
+
+            expect(document.querySelectorAll('button[role="switch"]')).toHaveLength(0);
+            expect(document.querySelectorAll('[data-control]')).toHaveLength(5);
+            expect(buttonByText('Assign selected')).toBeUndefined();
+            // the label still renders through the `candidate` slot
+            expect(document.querySelector('[data-candidate="r4"]')?.textContent).toBe('Role 4');
+            expect(document.querySelector<HTMLButtonElement>('[data-control="r1"]')!.disabled).toBe(true);
+        });
+
+        it('assigns through the dialog path', async () => {
+            const { adapter } = createAdapter();
+            const pending = defer<void>();
+
+            adapter.assign.mockImplementationOnce(() => pending.promise);
+
+            const component = mountDialog({ adapter }, controlSlot);
+
+            await flushPromises();
+
+            document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.click();
+            await nextTick();
+
+            // busy while the assign runs: a second control can't start another
+            expect(document.querySelector<HTMLButtonElement>('[data-control="r5"]')!.disabled).toBe(true);
+
+            pending.resolve();
+            await flushPromises();
+
+            expect(adapter.assign).toHaveBeenCalledTimes(1);
+            expect(component.emitted('assigned')).toEqual([[{ id: 'r4', name: 'Role 4' }]]);
+
+            const control = document.querySelector<HTMLButtonElement>('[data-control="r4"]')!;
+
+            expect(control.textContent).toBe('Created');
+            expect(control.disabled).toBe(true);
+        });
+
+        it('emits `failed` and keeps the candidate unassigned when the assign fails', async () => {
+            const { adapter } = createAdapter();
+            const failure = new Error('nope');
+
+            adapter.assign.mockImplementationOnce(() => Promise.reject(failure));
+
+            const component = mountDialog({ adapter }, controlSlot);
+
+            await flushPromises();
+
+            document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.click();
+            await flushPromises();
+
+            expect(component.emitted('failed')).toEqual([[failure]]);
+            expect(component.emitted('assigned')).toBeUndefined();
+            expect(document.querySelector<HTMLButtonElement>('[data-control="r4"]')!.disabled).toBe(false);
+        });
     });
 
     it('reloads when the adapter changes while open', async () => {

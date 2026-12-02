@@ -16,14 +16,21 @@ import type {
     VNodeChild,
 } from 'vue';
 import { VCButton } from '@vuecs/button';
-import { themableProps, useComponentDefaults, useComponentTheme } from '@vuecs/core';
+import {
+    isObject,
+    themableProps,
+    useComponentDefaults,
+    useComponentTheme,
+} from '@vuecs/core';
 import type { GenericComponentShape } from '@vuecs/core';
 import { VCEmptyState } from '@vuecs/elements';
 import { VCTableCard } from '@vuecs/table-card';
 import type {
     AssignmentAdapter,
     AssignmentSort,
+    AssignmentsCandidateControlSlotProps,
     AssignmentsCandidateSlotProps,
+    AssignmentsColumn,
     AssignmentsDefaults,
     AssignmentsRowSlotProps,
     AssignmentsThemeClasses,
@@ -56,6 +63,16 @@ const assignmentsProps = {
     sortKey: { type: String, default: undefined },
     /** Sort state. Bind via `v-model:sort`; unbound, the component keeps its own. */
     sort: { type: Array as PropType<AssignmentSort[]>, default: undefined },
+    /**
+     * Extra columns after the row column, each rendered by its `cell-<key>`
+     * slot (falling back to the row's `key` field) and sortable by `sortKey`.
+     */
+    columns: { type: Array as PropType<AssignmentsColumn[]>, default: () => [] },
+    /**
+     * Asked before a row is removed (e.g. `useAlertDialog()` from
+     * `@vuecs/overlays`); resolving `false` keeps the row. Unset, a click removes.
+     */
+    confirmUnassign: { type: Function as PropType<(row: unknown) => boolean | Promise<boolean>>, default: undefined },
     /** Header of the row column. Falls back to the `assignments` defaults (`Name`). */
     rowLabel: { type: String, default: undefined },
     /** Label of the assign button. Falls back to the `assignments` defaults (`Assign`). */
@@ -76,14 +93,21 @@ export interface AssignmentsSlots<Row, Candidate> {
     row?: (props: AssignmentsRowSlotProps<Row>) => unknown;
     /** Label of one candidate in the assign dialog. */
     candidate?: (props: AssignmentsCandidateSlotProps<Candidate>) => unknown;
+    /** A candidate's own create control in the assign dialog, in place of the switch. */
+    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate>) => unknown;
+    /** Per-row actions, before the remove button. */
+    'row-actions'?: (props: AssignmentsRowSlotProps<Row>) => unknown;
     /** Extra header actions, after the assign button. */
     actions?: () => unknown;
+    /** Cell of an extra column (`columns`), by its `key`. */
+    [cell: `cell-${string}`]: ((props: AssignmentsRowSlotProps<Row>) => unknown) | undefined;
 }
 
 /** Public props with the adapter typed and the emit handlers spliced back in. */
-export type AssignmentsPropsGeneric<Row, Candidate> = & Omit<AssignmentsProps, 'adapter'> &
+export type AssignmentsPropsGeneric<Row, Candidate> = & Omit<AssignmentsProps, 'adapter' | 'confirmUnassign'> &
     {
         adapter: AssignmentAdapter<Row, Candidate>;
+        confirmUnassign?: (row: Row) => boolean | Promise<boolean>;
         'onUpdate:sort'?: (value: AssignmentSort[]) => void;
         onAssigned?: (candidate: Candidate) => void;
         onUnassigned?: (row: Row) => void;
@@ -127,7 +151,10 @@ const VCAssignments = defineComponent({
     slots: Object as SlotsType<{
         row(props: AssignmentsRowSlotProps<unknown>): unknown;
         candidate(props: AssignmentsCandidateSlotProps<unknown>): unknown;
+        'candidate-control'(props: AssignmentsCandidateControlSlotProps<unknown>): unknown;
+        'row-actions'(props: AssignmentsRowSlotProps<unknown>): unknown;
         actions(): unknown;
+        [cell: `cell-${string}`]: (props: AssignmentsRowSlotProps<unknown>) => unknown;
     }>,
     setup(props, {
         emit, 
@@ -227,9 +254,14 @@ const VCAssignments = defineComponent({
                 return;
             }
 
+            // Held while the confirmation is open too: no second question.
             removing.value = new Set(removing.value).add(key);
 
             try {
+                if (props.confirmUnassign && !(await props.confirmUnassign(row))) {
+                    return;
+                }
+
                 await props.adapter.unassign(row);
             } catch (error) {
                 emit('failed', error);
@@ -270,6 +302,14 @@ const VCAssignments = defineComponent({
             const classes = theme.value;
             const resolved = defaults.value;
             const rowColumn = props.sortKey ?? ROW_COLUMN;
+            const rowActions = slots['row-actions'];
+            const hasActions = props.canUnassign || !!rowActions;
+            // A table column is keyed by what it sorts by, so the sort state
+            // reaching `listAssigned` carries the `sortKey`.
+            const extraColumns = props.columns.map((column) => ({
+                column,
+                tableKey: column.sortKey ?? `__column-${column.key}`,
+            }));
 
             const columns = [
                 {
@@ -277,7 +317,12 @@ const VCAssignments = defineComponent({
                     label: resolved.rowLabel,
                     sortable: !!props.sortKey,
                 },
-                ...(props.canUnassign ?
+                ...extraColumns.map(({ column, tableKey }) => ({
+                    key: tableKey,
+                    label: column.label,
+                    sortable: !!column.sortKey,
+                })),
+                ...(hasActions ?
                     [{
                         key: ACTIONS_COLUMN,
                         label: '',
@@ -307,7 +352,10 @@ const VCAssignments = defineComponent({
                         },
                         onAssigned,
                         onFailed: (error: unknown) => emit('failed', error),
-                    }, slots.candidate ? { candidate: slots.candidate } : {}) :
+                    }, {
+                        ...(slots.candidate ? { candidate: slots.candidate } : {}),
+                        ...(slots['candidate-control'] ? { 'candidate-control': slots['candidate-control'] } : {}),
+                    }) :
                     null,
                 slots.actions?.() as VNodeChild,
             ];
@@ -327,13 +375,32 @@ const VCAssignments = defineComponent({
                 [`cell-${rowColumn}`]: ({ row }: { row: unknown }) => (slots.row ?
                     slots.row({ row }) as VNodeChild :
                     props.adapter.rowKey(row)),
-                [`cell-${ACTIONS_COLUMN}`]: ({ row }: { row: unknown }) => h(VCButton, {
-                    color: 'error',
-                    variant: 'ghost',
-                    size: 'sm',
-                    disabled: removing.value.has(props.adapter.rowKey(row)),
-                    onClick: () => remove(row),
-                }, { default: () => resolved.unassignLabel }),
+                ...Object.fromEntries(extraColumns.map(({ column, tableKey }) => [
+                    `cell-${tableKey}`,
+                    ({ row }: { row: unknown }) => {
+                        const slot = slots[`cell-${column.key}`];
+
+                        if (slot) {
+                            return slot({ row }) as VNodeChild;
+                        }
+
+                        const value = isObject(row) ? row[column.key] : undefined;
+
+                        return value === undefined || value === null ? '' : String(value);
+                    },
+                ])),
+                [`cell-${ACTIONS_COLUMN}`]: ({ row }: { row: unknown }) => h('div', { class: classes.rowActions || undefined }, [
+                    rowActions ? rowActions({ row }) as VNodeChild : null,
+                    props.canUnassign ?
+                        h(VCButton, {
+                            color: 'error',
+                            variant: 'ghost',
+                            size: 'sm',
+                            disabled: removing.value.has(props.adapter.rowKey(row)),
+                            onClick: () => remove(row),
+                        }, { default: () => resolved.unassignLabel }) :
+                        null,
+                ]),
             });
         };
     },

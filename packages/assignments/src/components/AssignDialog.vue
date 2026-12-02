@@ -31,6 +31,7 @@ import type {
     AssignDialogDefaults,
     AssignDialogThemeClasses,
     AssignmentAdapter,
+    AssignmentsCandidateControlSlotProps,
     AssignmentsCandidateSlotProps,
 } from '../types';
 import { useAssignmentSource } from './source';
@@ -71,6 +72,11 @@ export type AssignDialogProps = ExtractPublicPropTypes<typeof assignDialogProps>
 export interface AssignDialogSlots<Candidate> {
     /** Label of one candidate, next to its switch. */
     candidate?: (props: AssignmentsCandidateSlotProps<Candidate>) => unknown;
+    /**
+     * A candidate's own create control, in place of the switch. Given, the
+     * dialog renders no switches and no submit button.
+     */
+    'candidate-control'?: (props: AssignmentsCandidateControlSlotProps<Candidate>) => unknown;
 }
 
 /** Public props with the adapter typed and the emit handlers spliced back in. */
@@ -110,6 +116,8 @@ type CandidateMeta = {
 };
 
 const CANDIDATE_COLUMN = 'candidate';
+// Prefixed like the actions column of `<VCAssignments>`.
+const CONTROL_COLUMN = '__control';
 
 /**
  * `<VCAssignDialog>` — pages and searches the candidates of an adapter,
@@ -123,6 +131,7 @@ const VCAssignDialog = defineComponent({
     emits: ['update:open', 'assigned', 'failed'],
     slots: Object as SlotsType<{
         candidate: AssignmentsCandidateSlotProps<unknown>;
+        'candidate-control': AssignmentsCandidateControlSlotProps<unknown>;
     }>,
     setup(props, {
         emit, 
@@ -233,60 +242,83 @@ const VCAssignDialog = defineComponent({
             selection.value = next;
         };
 
-        const submit = async () => {
+        /**
+         * The one place a candidate is assigned: through `adapter` (the one a
+         * run started with), emitting `failed` / `assigned` and marking it
+         * assigned on the page. A failed one stays selected for a retry.
+         */
+        const assignOne = async (adapter: AssignmentAdapter<unknown, unknown>, key: string, candidate: unknown) => {
+            try {
+                await adapter.assign(candidate);
+            } catch (error) {
+                emit('failed', error);
+
+                return;
+            }
+
+            emit('assigned', candidate);
+
+            // Swapped meanwhile: selection and page belong to the new adapter.
+            if (adapter !== props.adapter) {
+                return;
+            }
+
+            if (selection.value.has(key)) {
+                const next = new Map(selection.value);
+
+                next.delete(key);
+                selection.value = next;
+            }
+
+            candidates.update({
+                key,
+                candidate,
+                assigned: true,
+            });
+        };
+
+        /** Run `work` unless an assign is running already (one write at a time). */
+        const exclusive = async (work: (adapter: AssignmentAdapter<unknown, unknown>) => Promise<void>) => {
             if (assigning.value || !props.canAssign) {
                 return;
             }
 
             assigning.value = true;
 
-            // A submit finishes through the adapter it started with.
-            const { adapter } = props;
-
             try {
-                // Sequential on purpose: a backend may reject parallel writes to
-                // one relation, and a failure must not cancel the others.
-                for (const [key, candidate] of [...selection.value.entries()]) {
-                    try {
-                        await adapter.assign(candidate);
-                    } catch (error) {
-                        emit('failed', error);
-
-                        continue;
-                    }
-
-                    emit('assigned', candidate);
-
-                    // Swapped meanwhile: selection and page belong to the new adapter.
-                    if (adapter !== props.adapter) {
-                        continue;
-                    }
-
-                    const next = new Map(selection.value);
-
-                    next.delete(key);
-                    selection.value = next;
-
-                    candidates.update({
-                        key,
-                        candidate,
-                        assigned: true,
-                    });
-                }
+                await work(props.adapter);
             } finally {
                 assigning.value = false;
             }
         };
 
+        // Sequential on purpose: a backend may reject parallel writes to one
+        // relation, and a failure must not cancel the others.
+        const submit = () => exclusive(async (adapter) => {
+            for (const [key, candidate] of [...selection.value.entries()]) {
+                await assignOne(adapter, key, candidate);
+            }
+        });
+
         expose({ reload });
 
-        const renderCandidate = (entry: CandidateEntry) : VNodeChild => {
-            const selected = selection.value.has(entry.key);
-            const slotProps: AssignmentsCandidateSlotProps<unknown> = {
+        const renderLabel = (entry: CandidateEntry, selected: boolean) : VNodeChild => (slots.candidate ?
+            slots.candidate({
                 candidate: entry.candidate,
                 assigned: entry.assigned,
                 selected,
-            };
+            }) as VNodeChild :
+            entry.key);
+
+        const renderControl = (entry: CandidateEntry) : VNodeChild => slots['candidate-control']!({
+            candidate: entry.candidate,
+            assigned: entry.assigned,
+            busy: assigning.value,
+            assign: () => exclusive((adapter) => assignOne(adapter, entry.key, entry.candidate)),
+        }) as VNodeChild;
+
+        const renderCandidate = (entry: CandidateEntry) : VNodeChild => {
+            const selected = selection.value.has(entry.key);
 
             return h(VCFormSwitch, {
                 modelValue: entry.assigned || selected,
@@ -296,7 +328,7 @@ const VCAssignDialog = defineComponent({
                 label: ({ class: labelClass, id }: FormSwitchLabelSlotProps) => h(
                     'label',
                     { class: labelClass || undefined, for: id },
-                    slots.candidate ? slots.candidate(slotProps) : entry.key,
+                    [renderLabel(entry, selected)],
                 ),
             });
         };
@@ -306,13 +338,30 @@ const VCAssignDialog = defineComponent({
             const modal = modalTheme.value;
             const resolved = defaults.value;
             const count = selection.value.size;
+            // The consumer's control creates each candidate: no switches, no
+            // selection, no submit button.
+            const controlled = !!slots['candidate-control'];
 
             const card = h(VCTableCard as Component, {
                 ...source.cardProps(),
                 class: classes.card || undefined,
-                columns: [{ key: CANDIDATE_COLUMN, label: resolved.candidateLabel }],
+                columns: [
+                    { key: CANDIDATE_COLUMN, label: resolved.candidateLabel },
+                    ...(controlled ?
+                        [{
+                            key: CONTROL_COLUMN,
+                            label: '',
+                            class: classes.control || undefined,
+                        }] :
+                        []),
+                ],
             }, {
-                [`cell-${CANDIDATE_COLUMN}`]: ({ row }: { row: CandidateEntry }) => renderCandidate(row),
+                [`cell-${CANDIDATE_COLUMN}`]: ({ row }: { row: CandidateEntry }) => (controlled ?
+                    renderLabel(row, false) :
+                    renderCandidate(row)),
+                ...(controlled ?
+                    { [`cell-${CONTROL_COLUMN}`]: ({ row }: { row: CandidateEntry }) => renderControl(row) } :
+                    {}),
                 empty: () => h(VCEmptyState, { variant: 'empty', title: resolved.emptyTitle }),
             });
 
@@ -337,7 +386,7 @@ const VCAssignDialog = defineComponent({
                                 variant: 'outline',
                                 onClick: () => setOpen(false),
                             }, { default: () => resolved.closeLabel }),
-                            props.canAssign ?
+                            props.canAssign && !controlled ?
                                 h(VCButton, {
                                     color: 'primary',
                                     loading: assigning.value,
