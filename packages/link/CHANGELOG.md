@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/tada5hi/vuecs/compare/link-v2.1.4...link-v2.2.0) (2026-12-02)
+
+
+### Features
+
+* work off open issues (elements, forms, assignments, fixes) ([#1828](https://github.com/tada5hi/vuecs/issues/1828)) ([e4d5962](https://github.com/tada5hi/vuecs/commit/e4d596247ef563a69e6a037077cd4f5afed27672))
+
 ## [2.1.4](https://github.com/tada5hi/vuecs/compare/link-v2.1.3...link-v2.1.4) (2026-12-01)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.3](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.2...nuxt-v1.3.3) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @vuecs/design bumped from ^1.2.4 to ^1.3.0
+
 ## [1.3.2](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.1...nuxt-v1.3.2) (2026-12-01)
 
 

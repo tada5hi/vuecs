@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.7](https://github.com/tada5hi/vuecs/compare/gravatar-v2.1.6...gravatar-v2.1.7) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/elements bumped from ^1.7.2 to ^1.8.0
+  * peerDependencies
+    * @vuecs/elements bumped from ^1.7.2 to ^1.8.0
+
 ## [2.1.6](https://github.com/tada5hi/vuecs/compare/gravatar-v2.1.5...gravatar-v2.1.6) (2026-12-01)
 
 

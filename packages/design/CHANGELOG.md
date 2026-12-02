@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/tada5hi/vuecs/compare/design-v1.2.4...design-v1.3.0) (2026-12-02)
+
+
+### Features
+
+* work off open issues (elements, forms, assignments, fixes) ([#1828](https://github.com/tada5hi/vuecs/issues/1828)) ([e4d5962](https://github.com/tada5hi/vuecs/commit/e4d596247ef563a69e6a037077cd4f5afed27672))
+
 ## [1.2.4](https://github.com/tada5hi/vuecs/compare/design-v1.2.3...design-v1.2.4) (2026-12-01)
 
 

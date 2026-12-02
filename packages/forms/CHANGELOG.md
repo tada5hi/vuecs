@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.0](https://github.com/tada5hi/vuecs/compare/forms-v5.6.1...forms-v5.7.0) (2026-12-02)
+
+
+### Features
+
+* work off open issues (elements, forms, assignments, fixes) ([#1828](https://github.com/tada5hi/vuecs/issues/1828)) ([e4d5962](https://github.com/tada5hi/vuecs/commit/e4d596247ef563a69e6a037077cd4f5afed27672))
+
 ## [5.6.1](https://github.com/tada5hi/vuecs/compare/forms-v5.6.0...forms-v5.6.1) (2026-12-01)
 
 
