@@ -39,13 +39,13 @@ export type EmptyStateActionSlotProps = {
 
 export type EmptyStateSlots = {
     /** Body content — replaces the `description` prop. */
-    default?: Record<string, never>;
+    default: Record<string, never>;
     /** Leading icon — replaces the `icon` prop. */
-    icon?: EmptyStateIconSlotProps;
+    icon: EmptyStateIconSlotProps;
     /** Title content — replaces the `title` prop. */
-    title?: Record<string, never>;
+    title: Record<string, never>;
     /** Custom action (e.g. a router link) — replaces the built-in button. */
-    action?: EmptyStateActionSlotProps;
+    action: EmptyStateActionSlotProps;
 };
 
 declare module '@vuecs/core' {

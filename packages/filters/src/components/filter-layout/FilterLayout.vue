@@ -49,11 +49,11 @@ export default defineComponent({
 
         return () => {
             const classes = theme.value;
-            const content = h('div', { class: classes.content || undefined }, slots.default?.());
+            const content = h('div', { class: classes.content || undefined }, slots.default?.({}));
             const children: VNode[] = [content];
 
             if (props.placement === 'right' || props.placement === 'left') {
-                children.push(h('div', { class: classes.panel || undefined }, slots.filters?.()));
+                children.push(h('div', { class: classes.panel || undefined }, slots.filters?.({})));
             } else if (props.placement === 'drawer') {
                 const drawer = h(
                     VCDrawer,
@@ -69,7 +69,7 @@ export default defineComponent({
                             { class: classes.toggle || undefined },
                             { default: () => slots.toggle?.({ open }) ?? props.toggleLabel ?? defaults.value.toggleLabel },
                         ),
-                        default: () => slots.filters?.(),
+                        default: () => slots.filters?.({}),
                     },
                 );
 

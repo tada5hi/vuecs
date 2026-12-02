@@ -97,19 +97,19 @@ export default defineComponent({
     props: alertProps,
     slots: Object as SlotsType<{
         /** Alert body — title / description compound or inline text. */
-        default?: Record<string, never>;
+        default: Record<string, never>;
         /**
          * Leading-icon override. Rendered inside the icon wrapper in place
          * of the `icon` prop / color-derived default. An empty (or
          * `v-if="false"`) slot falls back to the prop / default.
          */
-        icon?: AlertIconSlotProps;
+        icon: AlertIconSlotProps;
         /**
          * Trailing controls (e.g. a retry button), laid out beside the
          * content column so the text keeps its own alignment with the
          * icon. An empty (or `v-if="false"`) slot renders no wrapper.
          */
-        actions?: Record<string, never>;
+        actions: Record<string, never>;
     }>,
     setup(props, { attrs, slots }) {
         const themeProps = useThemeProps(props, 'color', 'variant', 'size', 'align');
@@ -184,7 +184,7 @@ export default defineComponent({
             // From the merged variant values, so an `align` passed through
             // `themeVariant` also reaches the structural CSS (the prop wins).
             const align = themeProps.themeVariant?.align;
-            const actionsSlot = slots.actions?.();
+            const actionsSlot = slots.actions?.({});
             const actionsNode = isMeaningfulSlotContent(actionsSlot) ?
                 h('div', { class: theme.value.actions || undefined }, actionsSlot) :
                 null;
@@ -198,7 +198,7 @@ export default defineComponent({
                 }),
                 [
                     iconNode,
-                    h('div', { class: theme.value.content || undefined }, slots.default?.()),
+                    h('div', { class: theme.value.content || undefined }, slots.default?.({})),
                     actionsNode,
                 ],
             );

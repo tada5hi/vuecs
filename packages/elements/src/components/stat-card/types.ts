@@ -42,13 +42,13 @@ export type StatCardSubtitleSlotProps = {
 
 export type StatCardSlots = {
     /** Replaces the label text. */
-    label?: StatCardLabelSlotProps;
+    label: StatCardLabelSlotProps;
     /** Replaces the figure (and its placeholder). */
-    value?: StatCardValueSlotProps;
+    value: StatCardValueSlotProps;
     /** Replaces the subtitle text; the `#timestamp` slot still renders after it. */
-    subtitle?: StatCardSubtitleSlotProps;
+    subtitle: StatCardSubtitleSlotProps;
     /** Rendered after the subtitle text, e.g. `<VCTimeago :datetime="…" />`. */
-    timestamp?: Record<string, never>;
+    timestamp: Record<string, never>;
 };
 
 declare module '@vuecs/core' {

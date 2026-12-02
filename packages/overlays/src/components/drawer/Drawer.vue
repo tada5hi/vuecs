@@ -69,9 +69,9 @@ export default defineComponent({
 
         return () => {
             const classes = theme.value;
-            const title = slots.title?.() ?? props.title;
-            const description = slots.description?.() ?? props.description;
-            const footer = slots.footer?.();
+            const title = slots.title?.({}) ?? props.title;
+            const description = slots.description?.({}) ?? props.description;
+            const footer = slots.footer?.({});
 
             const renderContent = () => [
                 h(DialogOverlay, { class: classes.overlay || undefined }),
@@ -108,7 +108,7 @@ export default defineComponent({
                             description ?
                                 h(DialogDescription, { class: classes.description || undefined }, { default: () => description }) :
                                 null,
-                            h('div', { class: classes.body || undefined }, slots.default?.()),
+                            h('div', { class: classes.body || undefined }, slots.default?.({})),
                             footer ?
                                 h('div', { class: classes.footer || undefined }, footer) :
                                 null,

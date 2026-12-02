@@ -26,11 +26,11 @@ export type FilterLayoutToggleSlotProps = {
 
 export type FilterLayoutSlots = {
     /** The content beside the filters. */
-    default?: Record<string, never>;
+    default: Record<string, never>;
     /** The filters: a panel for `right` / `left`, the drawer body for `drawer`. */
-    filters?: Record<string, never>;
+    filters: Record<string, never>;
     /** Replaces the toggle button label for `drawer`. */
-    toggle?: FilterLayoutToggleSlotProps;
+    toggle: FilterLayoutToggleSlotProps;
 };
 
 declare module '@vuecs/core' {

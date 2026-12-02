@@ -43,7 +43,7 @@ export const treeItemTriggerProps = {
 export default defineComponent({
     name: 'VCTreeItemTrigger',
     props: treeItemTriggerProps,
-    slots: Object as SlotsType<{ default?: TreeItemTriggerSlotProps }>,
+    slots: Object as SlotsType<{ default: TreeItemTriggerSlotProps }>,
     setup(props, { slots }) {
         const ctx = useTree();
 

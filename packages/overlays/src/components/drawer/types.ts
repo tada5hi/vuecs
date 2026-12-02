@@ -34,15 +34,15 @@ export type DrawerTriggerSlotProps = {
 
 export type DrawerSlots = {
     /** Drawer body content. */
-    default?: Record<string, never>;
+    default: Record<string, never>;
     /** Element that opens the drawer. */
-    trigger?: DrawerTriggerSlotProps;
+    trigger: DrawerTriggerSlotProps;
     /** Title content, replaces the `title` prop. */
-    title?: Record<string, never>;
+    title: Record<string, never>;
     /** Description content, replaces the `description` prop. */
-    description?: Record<string, never>;
+    description: Record<string, never>;
     /** Footer content. The footer region is omitted without it. */
-    footer?: Record<string, never>;
+    footer: Record<string, never>;
 };
 
 declare module '@vuecs/core' {
