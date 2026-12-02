@@ -206,6 +206,29 @@ Permissions stay with you; pass what the current user may do:
 
 Set `sort-key` to make the row column sortable; clicking its header sends `sort: [{ key: sortKey, direction }]` to `listAssigned`. An extra column sorts by its `sortKey` the same way. `v-model:sort` binds the state — setting it from outside reloads from the first page; unbound, the component keeps its own.
 
+## Search and page in the URL
+
+`v-model:search` and `v-model:offset` bind the list's search term and page the same way, so a host can keep them in the route query — a shareable `?q=adm&offset=10` that survives a reload:
+
+```vue
+<VCAssignments
+    :adapter="adapter"
+    :limit="10"
+    v-model:search="query.q"
+    v-model:offset="query.offset"
+    v-model:sort="query.sort"
+/>
+```
+
+- The first load uses the bound values: a deep link loads once, filtered and at its offset.
+- Setting `search` from outside reloads from the first page and shows the term in the input; typing emits `update:search` (after `searchDebounce`), the no-results reset emits `''`.
+- Setting `offset` loads that page. Whenever the offset changes — paging, or a search, sort, `limit` or adapter change that resets it to `0`, or removing the last row of a page — `update:offset` is emitted.
+- The component's own value coming back from the parent loads nothing more.
+- Changes made in the same tick (back / forward navigation setting `search` and `offset` together) load once, and an offset set alongside a search, sort or adapter change is kept instead of being reset.
+- A bound value that goes back to `undefined` (a removed query param) clears it: no search, offset `0`.
+
+The offset is in the same unit as `limit` and the adapter's `AssignmentQuery`; a host that shows a page number computes it (`offset / limit + 1`). Unbound, the component keeps its own search and offset, as before. `<VCAssignDialog>`'s search always stays internal.
+
 ## The dialog on its own
 
 `<VCAssignDialog>` works without the list — for an "Add members" button somewhere else:
@@ -267,6 +290,8 @@ app.use(vuecs, {
 | `searchDebounce` | `number` | `300` | Debounce window (ms) of the search inputs. |
 | `sortKey` | `string` | — | Sort key sent for the row column; unset, the column is not sortable. |
 | `sort` | `AssignmentSort[]` | — | Sort state. Use `v-model:sort`. |
+| `search` | `string` | — | Search term. Use `v-model:search`. |
+| `offset` | `number` | — | Offset of the page shown. Use `v-model:offset`. |
 | `columns` | `AssignmentsColumn[]` | `[]` | Extra columns `{ key, label, sortKey? }` after the row column. |
 | `confirmUnassign` | `(row: Row) => boolean \| Promise<boolean>` | — | Asked before removing; `false` keeps the row. |
 | `rowLabel` | `string` | `'Name'` | Row column header (behavioral default). |
@@ -284,6 +309,8 @@ app.use(vuecs, {
 | `unassigned` | `Row` | A row was removed. |
 | `failed` | `unknown` | A load, assign or unassign failed. |
 | `update:sort` | `AssignmentSort[]` | A sortable column header was clicked. |
+| `update:search` | `string` | The user searched or reset the search. |
+| `update:offset` | `number` | The page shown changed (paging, or a reset to the first page). |
 
 ### `<VCAssignments>` slots
 
