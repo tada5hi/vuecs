@@ -22,7 +22,7 @@ export type FilterPanelDefaults = {
 
 export type FilterPanelSlots = {
     /** The filters; each direct child becomes one ruled section. */
-    default?: Record<string, never>;
+    default: Record<string, never>;
 };
 
 declare module '@vuecs/core' {

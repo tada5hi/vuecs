@@ -879,4 +879,211 @@ describe('<VCAssignments>', () => {
 
         expect(wrapper.text()).toContain('Keine Rollen');
     });
+
+    describe('bound search and offset', () => {
+        const card = () => wrapper!.findComponent({ name: 'VCTableCard' });
+        const inputValue = () => (wrapper!.find('input[type="search"]').element as HTMLInputElement).value;
+
+        it('loads a deep link once, filtered and at the bound offset', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({
+                adapter, 
+                search: 'Role', 
+                offset: 5, 
+            });
+
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(1);
+            expect(adapter.listAssigned).toHaveBeenCalledWith({
+                search: 'Role',
+                offset: 5,
+                limit: 5,
+            });
+            expect(inputValue()).toBe('Role');
+            expect(card().props('offset')).toBe(5);
+            expect(component.emitted('update:search')).toBeUndefined();
+            expect(component.emitted('update:offset')).toBeUndefined();
+        });
+
+        it('reloads from the first page when the bound `search` changes', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({ adapter, offset: 5 });
+
+            await flushPromises();
+            await component.setProps({ search: 'Role 1' });
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role 1',
+                offset: 0,
+                limit: 5,
+            });
+            expect(inputValue()).toBe('Role 1');
+            expect(component.emitted('update:search')).toBeUndefined();
+            expect(component.emitted('update:offset')).toEqual([[0]]);
+        });
+
+        it('emits `update:search` and the offset reset when the user searches', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({ adapter, offset: 5 });
+
+            await flushPromises();
+
+            card().vm.$emit('update:search', 'Role 1');
+            await component.setProps({ search: 'Role 1', offset: 0 });
+            await flushPromises();
+
+            expect(component.emitted('update:search')).toEqual([['Role 1']]);
+            expect(component.emitted('update:offset')).toEqual([[0]]);
+            // The parent's echo loads nothing more.
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+        });
+
+        it('emits an empty `update:search` on reset', async () => {
+            const { adapter } = createAdapter();
+            const component = mountAssignments({ adapter, search: 'zzz' });
+
+            await flushPromises();
+
+            card().vm.$emit('reset');
+            await flushPromises();
+
+            expect(component.emitted('update:search')).toEqual([['']]);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+        });
+
+        it('emits `update:offset` when paging, and loads nothing for the echo', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({ adapter, offset: 0 });
+
+            await flushPromises();
+
+            card().vm.$emit('page', {
+                offset: 5,
+                limit: 5,
+                total: 12,
+                page: 2,
+            });
+            await component.setProps({ offset: 5 });
+            await flushPromises();
+
+            expect(component.emitted('update:offset')).toEqual([[5]]);
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+            expect(rowIds()).toEqual(['r6', 'r7', 'r8', 'r9', 'r10']);
+        });
+
+        it('loads the bound `offset` when it changes', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({ adapter, offset: 0 });
+
+            await flushPromises();
+            await component.setProps({ offset: 10 });
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 10, limit: 5 });
+            expect(component.emitted('update:offset')).toBeUndefined();
+            expect(rowIds()).toEqual(['r11', 'r12']);
+        });
+
+        it('keeps an offset set in the same tick as a search, with one load', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({
+                adapter, 
+                search: 'Role', 
+                offset: 10, 
+            });
+
+            await flushPromises();
+            // Back / forward navigation: both query params change at once.
+            await component.setProps({ search: 'Role 1', offset: 0 });
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role 1',
+                offset: 0,
+                limit: 5,
+            });
+
+            await component.setProps({ search: 'Role', offset: 5 });
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(3);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                search: 'Role',
+                offset: 5,
+                limit: 5,
+            });
+            expect(component.emitted('update:offset')).toBeUndefined();
+        });
+
+        it('keeps an offset set in the same tick as an adapter swap, with one load', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const { adapter: next } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({ adapter, offset: 10 });
+
+            await flushPromises();
+            await component.setProps({ adapter: next, offset: 5 });
+            await flushPromises();
+
+            expect(next.listAssigned).toHaveBeenCalledTimes(1);
+            expect(next.listAssigned).toHaveBeenCalledWith({ offset: 5, limit: 5 });
+            expect(component.emitted('update:offset')).toBeUndefined();
+        });
+
+        it('clears the search and offset when the bound values go back to `undefined`', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({
+                adapter, 
+                search: 'Role 1', 
+                offset: 5, 
+            });
+
+            await flushPromises();
+            await component.setProps({ search: undefined, offset: undefined });
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenCalledTimes(2);
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+            expect(inputValue()).toBe('');
+        });
+
+        it('resets the offset on a sort change', async () => {
+            const { adapter } = createAdapter({ assignedCount: 12 });
+            const component = mountAssignments({
+                adapter, 
+                sortKey: 'name', 
+                offset: 5, 
+            });
+
+            await flushPromises();
+
+            card().vm.$emit('update:sort', [{ key: 'name', direction: 'desc' }]);
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({
+                sort: [{ key: 'name', direction: 'desc' }],
+                offset: 0,
+                limit: 5,
+            });
+            expect(component.emitted('update:offset')).toEqual([[0]]);
+        });
+
+        it('emits the offset it steps back to after removing the last row of a page', async () => {
+            const { adapter } = createAdapter({ assignedCount: 6 });
+            const component = mountAssignments({ adapter, offset: 5 });
+
+            await flushPromises();
+            expect(rowIds()).toEqual(['r6']);
+
+            buttonsByText('Remove')[0]!.click();
+            await flushPromises();
+
+            expect(adapter.listAssigned).toHaveBeenLastCalledWith({ offset: 0, limit: 5 });
+            expect(component.emitted('update:offset')).toEqual([[0]]);
+        });
+    });
 });

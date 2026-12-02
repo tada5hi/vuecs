@@ -7,9 +7,14 @@ export type FilterFieldThemeClasses = {
     label: string;
 };
 
+export type FilterFieldDefaultSlotProps = {
+    /** The label's id, for the control's `aria-labelledby`. */
+    labelId: string;
+};
+
 export type FilterFieldSlots = {
-    /** The control; `labelId` is the label's id, for the control's `aria-labelledby`. */
-    default?: { labelId: string };
+    /** The control. */
+    default: FilterFieldDefaultSlotProps;
 };
 
 declare module '@vuecs/core' {

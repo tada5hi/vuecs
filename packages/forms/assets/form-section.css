@@ -15,6 +15,11 @@
  *
  * `.vc-form-section-full` (and every VCFormSwitchRow) spans all columns.
  *
+ * The aside columns read `--vc-form-section-head-width` (a track, default
+ * `minmax(0, 1fr)`) and `--vc-form-section-body-width` (a max track size,
+ * default `2fr`), so a consumer sizes them without restating the selector
+ * or the breakpoint, which stays vuecs' own.
+ *
  * Layout only: typography (font size / weight, colour) comes from the
  * themes. Tailwind utilities are layered and lose to any unlayered rule,
  * so a typography rule here would override a theme's `text-xl`.
@@ -70,7 +75,9 @@
 
 @container (min-width: 48rem) {
     .vc-form-section[data-layout="aside"] > .vc-form-section-inner {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        grid-template-columns:
+            var(--vc-form-section-head-width, minmax(0, 1fr))
+            minmax(0, var(--vc-form-section-body-width, 2fr));
         gap: 2rem;
     }
 }

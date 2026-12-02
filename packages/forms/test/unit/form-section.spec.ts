@@ -127,6 +127,13 @@ describe('form-section.css', () => {
 
         expect(rule?.[1]).toMatch(/margin-block\s*:\s*0\s*;/);
     });
+
+    it('sizes the aside columns through custom properties defaulting to 1fr / 2fr', () => {
+        const rule = /\.vc-form-section\[data-layout="aside"\]\s*>\s*\.vc-form-section-inner\s*\{([^}]*)\}/.exec(css);
+        const columns = rule?.[1]?.replaceAll(/\s+/g, ' ');
+
+        expect(columns).toContain('grid-template-columns: var(--vc-form-section-head-width, minmax(0, 1fr)) minmax(0, var(--vc-form-section-body-width, 2fr));');
+    });
 });
 
 describe('VCFormSwitchRow', () => {

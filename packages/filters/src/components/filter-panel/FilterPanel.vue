@@ -75,7 +75,7 @@ export default defineComponent({
                         { default: () => props.resetLabel ?? defaults.value.resetLabel },
                     ),
                 ]),
-                h('div', { class: classes.body || undefined }, slots.default?.()),
+                h('div', { class: classes.body || undefined }, slots.default?.({})),
             ]);
         };
     },

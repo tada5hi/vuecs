@@ -62,7 +62,12 @@ test('VCAssignments threads Row / Candidate into its handler props', () => {
         onUnassigned: (row) => expectTypeOf(row).toEqualTypeOf<RoleAssignment>(),
         onFailed: (error) => expectTypeOf(error).toBeUnknown(),
         'onUpdate:sort': (sort) => expectTypeOf(sort).toEqualTypeOf<AssignmentSort[]>(),
+        'onUpdate:search': (search) => expectTypeOf(search).toEqualTypeOf<string>(),
+        'onUpdate:offset': (offset) => expectTypeOf(offset).toEqualTypeOf<number>(),
     };
+
+    expectTypeOf<AssignmentsP['search']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<AssignmentsP['offset']>().toEqualTypeOf<number | undefined>();
 
     void props;
 });

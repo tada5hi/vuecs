@@ -103,7 +103,7 @@ export default defineComponent({
             }
 
             let titleNode: VNode | null = null;
-            const titleSlot = slots.title?.();
+            const titleSlot = slots.title?.({});
 
             if (isMeaningfulSlotContent(titleSlot)) {
                 titleNode = h('h3', { class: classes.title || undefined }, titleSlot);
@@ -112,7 +112,7 @@ export default defineComponent({
             }
 
             let descriptionNode: VNode | null = null;
-            const defaultSlot = slots.default?.();
+            const defaultSlot = slots.default?.({});
 
             if (isMeaningfulSlotContent(defaultSlot)) {
                 descriptionNode = h('div', { class: classes.description || undefined }, defaultSlot);

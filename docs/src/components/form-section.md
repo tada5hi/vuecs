@@ -83,6 +83,22 @@ The section is its own size container (`container-type: inline-size`), so the la
 | `2` (default) | Two field columns from about 32rem of section width |
 | `1` | Never splits |
 
+In the `aside` layout the heading takes a third of the section and the fields two thirds. Two custom properties size those columns without restating the selector or the breakpoint (which stays at about 48rem):
+
+| Property | Default | Applies as |
+|---|---|---|
+| `--vc-form-section-head-width` | `minmax(0, 1fr)` | The heading column's whole track |
+| `--vc-form-section-body-width` | `2fr` | The fields column's maximum (`minmax(0, …)`) |
+
+For a fixed heading column with the fields taking the rest (a common settings-page look), set them once on `:root` or on any container of the sections:
+
+```css
+:root {
+    --vc-form-section-head-width: 13rem;
+    --vc-form-section-body-width: 1fr;
+}
+```
+
 Add the `vc-form-section-full` class to a field to span every column. `<VCFormSwitchRow>` always spans every column.
 
 The root carries the resolved values as `data-layout` / `data-columns`, so a theme or a test can key off them. The layout lives in the structural stylesheet (`@import "@vuecs/forms"`); the typography (heading and hint size, weight, colour) comes only from the theme packages, so a `themeClass` such as `{ title: 'text-xl' }` takes effect. The grid gaps own the spacing: the stylesheet zeroes the block margins of the fields directly in the section body (e.g. Bulma's `.field` bottom margin).

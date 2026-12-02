@@ -24,6 +24,7 @@ import {
 } from '@vuecs/core';
 import type { GenericComponentShape } from '@vuecs/core';
 import { VCEmptyState } from '@vuecs/elements';
+import type { PaginationMeta } from '@vuecs/pagination';
 import { VCTableCard } from '@vuecs/table-card';
 import type {
     AssignmentAdapter,
@@ -63,6 +64,16 @@ const assignmentsProps = {
     sortKey: { type: String, default: undefined },
     /** Sort state. Bind via `v-model:sort`; unbound, the component keeps its own. */
     sort: { type: Array as PropType<AssignmentSort[]>, default: undefined },
+    /**
+     * Search term. Bind via `v-model:search`; setting it reloads from the
+     * first page. Unbound, the component keeps its own.
+     */
+    search: { type: String, default: undefined },
+    /**
+     * Offset of the page shown. Bind via `v-model:offset`; a search or sort
+     * change resets it to `0`. Unbound, the component keeps its own.
+     */
+    offset: { type: Number, default: undefined },
     /**
      * Extra columns after the row column, each rendered by its `cell-<key>`
      * slot (falling back to the row's `key` field) and sortable by `sortKey`.
@@ -109,6 +120,8 @@ export type AssignmentsPropsGeneric<Row, Candidate, Payload = unknown> = & Omit<
         adapter: AssignmentAdapter<Row, Candidate, Payload>;
         confirmUnassign?: (row: Row) => boolean | Promise<boolean>;
         'onUpdate:sort'?: (value: AssignmentSort[]) => void;
+        'onUpdate:search'?: (value: string) => void;
+        'onUpdate:offset'?: (value: number) => void;
         onAssigned?: (candidate: Candidate) => void;
         onUnassigned?: (row: Row) => void;
         onFailed?: (error: unknown) => void;
@@ -147,7 +160,7 @@ const ACTIONS_COLUMN = '__actions';
 const VCAssignments = defineComponent({
     name: 'VCAssignments',
     props: assignmentsProps,
-    emits: ['update:sort', 'assigned', 'unassigned', 'failed'],
+    emits: ['update:sort', 'update:search', 'update:offset', 'assigned', 'unassigned', 'failed'],
     slots: Object as SlotsType<{
         row(props: AssignmentsRowSlotProps<unknown>): unknown;
         candidate(props: AssignmentsCandidateSlotProps<unknown>): unknown;
@@ -176,11 +189,17 @@ const VCAssignments = defineComponent({
         // `update:sort` does not load twice.
         let requestedSort = props.sort ?? [];
 
+        // Last search / offset asked for, like `requestedSort`: the parent's
+        // echo of our own `update:*` loads nothing. Seeded from the bound
+        // values so a deep link loads once, filtered and on its page.
+        let requestedSearch = props.search ?? '';
+        let requestedOffset = props.offset ?? 0;
+
         const source = useAssignmentSource<unknown, AssignmentsMeta>({
             initialMeta: {
-                search: '',
+                search: requestedSearch,
                 sort: requestedSort,
-                offset: 0,
+                offset: requestedOffset,
                 limit: props.limit,
             },
             itemId: (row) => props.adapter.rowKey(row),
@@ -195,6 +214,28 @@ const VCAssignments = defineComponent({
             canSearch: () => props.canSearch,
         });
         const { collection: rows, run } = source;
+
+        // Every load that moves the page goes through here: an offset that
+        // differs from the last requested one is emitted.
+        const load = (patch: Partial<AssignmentsMeta> = {}, quiet = false) => {
+            if (patch.offset !== undefined && patch.offset !== requestedOffset) {
+                requestedOffset = patch.offset;
+                emit('update:offset', patch.offset);
+            }
+
+            return run(patch, quiet);
+        };
+
+        const onSearch = (value: string) => {
+            source.search.value = value;
+
+            if (value !== requestedSearch) {
+                requestedSearch = value;
+                emit('update:search', value);
+            }
+
+            return load({ search: value, offset: 0 });
+        };
 
         const visibleRows = () => (removed.value.size === 0 ?
             rows.data.value :
@@ -220,26 +261,75 @@ const VCAssignments = defineComponent({
             reload();
         });
 
-        watch(() => [props.adapter, props.limit], () => {
-            run({ offset: 0, limit: props.limit });
-        });
-
         const applySort = (value: AssignmentSort[]) => {
             if (JSON.stringify(value) === JSON.stringify(requestedSort)) {
                 return false;
             }
 
             requestedSort = value;
-            run({ sort: value, offset: 0 });
+            load({ sort: value, offset: 0 });
 
             return true;
         };
 
-        watch(() => props.sort, (value) => {
-            if (value) {
-                applySort(value);
-            }
-        });
+        // One watcher for every input that reloads, so changes made in the
+        // same tick (a route change setting search and offset together)
+        // become one load, and a bound offset wins over the reset to `0`
+        // that a search, sort, limit or adapter change implies. A bound value
+        // going back to `undefined` (a removed query param) clears it.
+        watch(
+            [
+                () => props.adapter,
+                () => props.limit,
+                () => props.search,
+                () => props.sort,
+                () => props.offset,
+            ],
+            ([adapter, limit, search, sort, offset], [prevAdapter, prevLimit, prevSearch, prevSort, prevOffset]) => {
+                const patch: Partial<AssignmentsMeta> = {};
+                let reset = false;
+
+                if (adapter !== prevAdapter || limit !== prevLimit) {
+                    patch.limit = limit;
+                    reset = true;
+                }
+
+                const nextSearch = search ?? (prevSearch === undefined ? undefined : '');
+
+                if (nextSearch !== undefined && nextSearch !== requestedSearch) {
+                    requestedSearch = nextSearch;
+                    source.search.value = nextSearch;
+                    patch.search = nextSearch;
+                    reset = true;
+                }
+
+                const nextSort = sort ?? (prevSort === undefined ? undefined : []);
+
+                if (nextSort && JSON.stringify(nextSort) !== JSON.stringify(requestedSort)) {
+                    requestedSort = nextSort;
+                    patch.sort = nextSort;
+                    reset = true;
+                }
+
+                const nextOffset = offset ?? (prevOffset === undefined ? undefined : 0);
+                const offsetSet = nextOffset !== undefined && offset !== prevOffset;
+
+                // Alone, an offset equal to the requested one is our own echo.
+                if (offsetSet && (reset || nextOffset !== requestedOffset)) {
+                    // Set by the parent: loaded, not emitted back.
+                    requestedOffset = nextOffset;
+                    patch.offset = nextOffset;
+                } else if (reset) {
+                    patch.offset = 0;
+                }
+
+                if (Object.keys(patch).length === 0) {
+                    return;
+                }
+
+                load(patch);
+            },
+        );
 
         // Extra columns are keyed in the table by their own key, never by
         // their `sortKey` (it may equal the row column's or another's); the
@@ -334,7 +424,7 @@ const VCAssignments = defineComponent({
 
             // Hide the row right away (no second click on it meanwhile).
             removed.value = new Set(removed.value).add(key);
-            run(patch, true);
+            load(patch, true);
         };
 
         const onAssigned = (candidate: unknown) => {
@@ -408,6 +498,9 @@ const VCAssignments = defineComponent({
 
             return h(VCTableCard as Component, {
                 ...source.cardProps(),
+                'onUpdate:search': onSearch,
+                onPage: (page: PaginationMeta) => load({ offset: page.offset }),
+                onReset: () => onSearch(''),
                 data: visibleRows(),
                 total: Math.max(0, rows.total.value - removed.value.size),
                 title: props.title,
