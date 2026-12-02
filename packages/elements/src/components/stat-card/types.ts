@@ -1,25 +1,25 @@
 import type { ComponentDefaultValues, ThemeElementDefinition } from '@vuecs/core';
 
-/** The figure a `<VCStatCard>` shows. `undefined` / `null` render the placeholder. */
+/** The figure a `<VCStatCard>` shows. `undefined` / `null` / `''` render the placeholder. */
 export type StatCardValue = number | string | null | undefined;
 
 export type StatCardThemeClasses = {
-    /** Card root — a plain element, or `<VCLink>` when `to` is set (variant `interactive: true`). */
+    /** Card root — the `as` element / component (variant `interactive: true` with a `to` / `href` attr). */
     root: string;
     /** Small heading above the figure. */
     label: string;
     /** The figure. */
     value: string;
-    /** Line under the figure — holds the subtitle text and the timestamp. */
+    /** Line under the figure — holds the subtitle text and the `#timestamp` slot. */
     subtitle: string;
     /** Subtitle text (`subtitle` prop or `#subtitle` slot); truncates to one line. */
     subtitleText: string;
-    /** Relative-time wrapper (`timestamp` prop, rendered via `<VCTimeago>`). */
+    /** Wrapper of the `#timestamp` slot, after the subtitle text. */
     timestamp: string;
 };
 
 export type StatCardDefaults = {
-    /** Shown in place of the figure while `value` is `undefined` / `null`. */
+    /** Shown in place of the figure while `value` is `undefined` / `null` / `''`. */
     placeholder: string;
 };
 
@@ -45,8 +45,10 @@ export type StatCardSlots = {
     label?: StatCardLabelSlotProps;
     /** Replaces the figure (and its placeholder). */
     value?: StatCardValueSlotProps;
-    /** Replaces the subtitle text; the timestamp still renders after it. */
+    /** Replaces the subtitle text; the `#timestamp` slot still renders after it. */
     subtitle?: StatCardSubtitleSlotProps;
+    /** Rendered after the subtitle text, e.g. `<VCTimeago :datetime="…" />`. */
+    timestamp?: Record<string, never>;
 };
 
 declare module '@vuecs/core' {

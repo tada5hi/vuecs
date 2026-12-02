@@ -688,7 +688,7 @@ export default function bootstrapTheme(): Theme {
                 defaultVariants: { variant: 'empty' },
             },
             // Dashboard / overview tile (#1824). `.card` paints the surface
-            // and resets the link color; `interactive` (folded in from `to`)
+            // and resets the link color; `interactive` (a `to` / `href` attr)
             // adds Bootstrap's `.focus-ring` and the bridge's hover border.
             statCard: {
                 classes: {
@@ -700,14 +700,8 @@ export default function bootstrapTheme(): Theme {
                 variants: { interactive: { true: { root: 'vc-stat-card-interactive focus-ring' } } },
             },
             // Label / value pairs (#1826). The auto-fill grid comes from the
-            // structural `.vc-description-list` CSS; `fw-medium` (important)
-            // beats reboot's bold `dt`.
-            descriptionList: {
-                classes: {
-                    term: 'small fw-medium text-body-secondary',
-                    description: 'mb-0',
-                },
-            },
+            // structural `.vc-description-list` CSS.
+            descriptionList: { classes: { term: 'small fw-medium text-body-secondary' } },
             badge: {
                 classes: { root: 'badge rounded-pill' },
                 variants: {

@@ -12,6 +12,7 @@ import {
     useComponentDefaults,
     useComponentTheme,
 } from '@vuecs/core';
+import { isEmptyValue } from '../../utils';
 import { descriptionListThemeDefaults } from './theme';
 import type {
     DescriptionListDefaults,
@@ -33,8 +34,6 @@ const descriptionListProps = {
 export type DescriptionListProps = ExtractPublicPropTypes<typeof descriptionListProps>;
 
 const descriptionListBehavioralDefaults: DescriptionListDefaults = { placeholder: '–' };
-
-const isEmptyValue = (value: DescriptionListItem['value']) => value === undefined || value === null || value === '';
 
 /**
  * `<VCDescriptionList>` — read-only label / value pairs as a semantic

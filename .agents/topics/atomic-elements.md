@@ -3,9 +3,7 @@
 Atomic, presentation-only UI elements. Each component is small (≤150
 LOC), wraps zero or one Reka primitive, ships its own theme key, and
 has no relationships with other vuecs packages beyond `@vuecs/core` for
-the theme system — except `VCStatCard`, which composes `VCLink`
-(`@vuecs/link`) and `VCTimeago` (`@vuecs/timeago`), both Layer-0 peer
-dependencies.
+the theme system.
 
 ```text
 @vuecs/elements/
@@ -29,9 +27,10 @@ dependencies.
       empty-state/      <- VCEmptyState (pure CSS) — `empty` / `noResults` variant (also a theme variant).
                            Collection-page composites (#1783) bind its prop / `action` emit / slot names (#1780).
                            `noResults` copy comes from `useComponentDefaults('emptyState')`; `empty` has none.
-      stat-card/        <- VCStatCard (pure CSS) — label / value / subtitle + VCTimeago timestamp.
-                           `to` renders the root through VCLink and folds `interactive: true` into
-                           the theme variants (link hover state); `value` undefined/null -> placeholder
+      stat-card/        <- VCStatCard (pure CSS) — label / value / subtitle + `#timestamp` slot.
+                           Links via `as` (`:as="VCLink" to` / `as="a" href`, attrs fall through);
+                           a `to` / `href` attr folds `interactive: true` into the theme variants.
+                           No link / timeago dependency. `value` undefined/null/'' -> placeholder
                            (`statCard.placeholder` default, `–`).
       description-list/ <- VCDescriptionList (pure CSS) — `<dl>`, one `<div>` per `<dt>`/`<dd>` pair,
                            `value-<key>` / `label-<key>` slots, `hidden` items skipped; empty values ->

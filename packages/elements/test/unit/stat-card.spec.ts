@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { h } from 'vue';
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+import { defineComponent, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { VCLink } from '@vuecs/link';
-import { VCTimeago } from '@vuecs/timeago';
 import vuecsElements, { VCStatCard } from '../../src';
 import type {
     StatCardLabelSlotProps,
@@ -12,6 +15,15 @@ import type {
 } from '../../src';
 
 const plugins = [[vuecsElements, {}]] as const;
+
+// Stand-in for a router link component (VCLink / RouterLink): takes `to`, renders an <a>.
+const LinkStub = defineComponent({
+    name: 'LinkStub',
+    props: { to: { type: String, required: true } },
+    setup(props, { slots }) {
+        return () => h('a', { href: props.to, 'data-stub': '' }, slots.default?.());
+    },
+});
 
 describe('<VCStatCard>', () => {
     it('renders label, value and subtitle with the base vc-stat-card classes', () => {
@@ -69,24 +81,10 @@ describe('<VCStatCard>', () => {
         expect(wrapper.find('.vc-stat-card-subtitle').exists()).toBe(false);
     });
 
-    it('renders a plain element without `to` and through VCLink with `to`', () => {
-        const plain = mount(VCStatCard, { props: { label: 'x', value: 1 }, global: { plugins: [...plugins] } });
+    it('renders the – placeholder for an empty-string value', () => {
+        const wrapper = mount(VCStatCard, { props: { label: 'x', value: '' }, global: { plugins: [...plugins] } });
 
-        expect(plain.findComponent(VCLink).exists()).toBe(false);
-
-        const link = mount(VCStatCard, {
-            props: {
-                label: 'x',
-                value: 1,
-                to: '/users',
-            },
-            global: { plugins: [...plugins] },
-        });
-
-        expect(link.findComponent(VCLink).exists()).toBe(true);
-        expect(link.findComponent(VCLink).props('to')).toBe('/users');
-        expect(link.element.tagName).toBe('A');
-        expect((link.element as HTMLElement).classList.contains('vc-stat-card')).toBe(true);
+        expect(wrapper.find('.vc-stat-card-value').text()).toBe('–');
     });
 
     it('renders the root via the `as` prop', () => {
@@ -95,7 +93,54 @@ describe('<VCStatCard>', () => {
         expect(wrapper.element.tagName).toBe('SECTION');
     });
 
-    it('folds `interactive` into theme variants when `to` is set', () => {
+    it('links through a component passed to `as`, with `to` falling through', () => {
+        const wrapper = mount(VCStatCard, {
+            props: { as: LinkStub, value: 1 },
+            attrs: { to: '/users' },
+            global: { plugins: [...plugins] },
+        });
+        const link = wrapper.findComponent(LinkStub);
+
+        expect(link.exists()).toBe(true);
+        expect(link.props('to')).toBe('/users');
+        expect(wrapper.element.tagName).toBe('A');
+        expect((wrapper.element as HTMLElement).classList.contains('vc-stat-card')).toBe(true);
+        expect(wrapper.find('.vc-stat-card-value').text()).toBe('1');
+    });
+
+    it('links as a plain anchor via `as="a"` + href', () => {
+        const wrapper = mount(VCStatCard, {
+            props: { as: 'a', value: 1 },
+            attrs: { href: '#users' },
+            global: { plugins: [...plugins] },
+        });
+
+        expect(wrapper.element.tagName).toBe('A');
+        expect(wrapper.attributes('href')).toBe('#users');
+    });
+
+    it('fires a click listener on the root in every rendering mode', async () => {
+        const cases = [
+            { props: { value: 1 }, attrs: {} },
+            { props: { as: 'a', value: 1 }, attrs: { href: '#x' } },
+            { props: { as: LinkStub, value: 1 }, attrs: { to: '/x' } },
+        ];
+
+        for (const c of cases) {
+            const onClick = vi.fn();
+            const wrapper = mount(VCStatCard, {
+                props: c.props,
+                attrs: { ...c.attrs, onClick },
+                global: { plugins: [...plugins] },
+            });
+
+            await wrapper.trigger('click');
+
+            expect(onClick).toHaveBeenCalledTimes(1);
+        }
+    });
+
+    describe('interactive theme variant', () => {
         const theme = {
             elements: {
                 statCard: {
@@ -104,37 +149,44 @@ describe('<VCStatCard>', () => {
                 },
             },
         };
-        const withLink = mount(VCStatCard, {
-            props: { value: 1, to: '/x' },
-            global: { plugins: [[vuecsElements, { themes: [theme] }]] },
-        });
-        const plain = mount(VCStatCard, {
-            props: { value: 1 },
+        const mountWith = (props: Record<string, unknown>, attrs: Record<string, unknown> = {}) => mount(VCStatCard, {
+            props: { value: 1, ...props },
+            attrs,
             global: { plugins: [[vuecsElements, { themes: [theme] }]] },
         });
 
-        expect(withLink.classes()).toContain('is-link');
-        expect(plain.classes()).toContain('is-static');
-        expect(plain.classes()).not.toContain('is-link');
+        it('is true when a `to` attr is present', () => {
+            expect(mountWith({ as: LinkStub }, { to: '/x' }).classes()).toContain('is-link');
+        });
+
+        it('is true when an `href` attr is present', () => {
+            expect(mountWith({ as: 'a' }, { href: '#x' }).classes()).toContain('is-link');
+        });
+
+        it('is false without `to` / `href`', () => {
+            const plain = mountWith({});
+
+            expect(plain.classes()).toContain('is-static');
+            expect(plain.classes()).not.toContain('is-link');
+        });
+
+        it('a consumer themeVariant overrides it', () => {
+            const wrapper = mountWith({ as: 'a', themeVariant: { interactive: false } }, { href: '#x' });
+
+            expect(wrapper.classes()).toContain('is-static');
+        });
     });
 
-    it('renders the timestamp through VCTimeago after the subtitle', () => {
-        const at = new Date(Date.now() - 5 * 60 * 1000);
+    it('renders the #timestamp slot after the subtitle text', () => {
         const wrapper = mount(VCStatCard, {
-            props: {
-                value: 1,
-                subtitle: 'Firefox',
-                timestamp: at,
-            },
+            props: { value: 1, subtitle: 'Firefox' },
+            slots: { timestamp: () => h('time', '5 minutes ago') },
             global: { plugins: [...plugins] },
         });
         const subtitle = wrapper.find('.vc-stat-card-subtitle');
-        const timeago = wrapper.findComponent(VCTimeago);
 
-        expect(timeago.exists()).toBe(true);
-        expect(timeago.props('datetime')).toBe(at);
         expect(subtitle.find('.vc-stat-card-subtitle-text').text()).toBe('Firefox');
-        expect(subtitle.find('.vc-stat-card-timestamp').text()).toContain('minutes ago');
+        expect(subtitle.find('.vc-stat-card-timestamp').html()).toContain('<time>5 minutes ago</time>');
 
         const children = Array.from(subtitle.element.children).map((el) => el.className);
 
@@ -144,13 +196,24 @@ describe('<VCStatCard>', () => {
 
     it('renders a timestamp-only subtitle line', () => {
         const wrapper = mount(VCStatCard, {
-            props: { value: 1, timestamp: new Date().toISOString() },
+            props: { value: 1 },
+            slots: { timestamp: () => h('time', 'now') },
             global: { plugins: [...plugins] },
         });
 
         expect(wrapper.find('.vc-stat-card-subtitle').exists()).toBe(true);
         expect(wrapper.find('.vc-stat-card-subtitle-text').exists()).toBe(false);
         expect(wrapper.find('.vc-stat-card-timestamp').exists()).toBe(true);
+    });
+
+    it('omits the subtitle line for an empty #timestamp slot', () => {
+        const wrapper = mount(VCStatCard, {
+            props: { value: 1 },
+            slots: { timestamp: () => [] },
+            global: { plugins: [...plugins] },
+        });
+
+        expect(wrapper.find('.vc-stat-card-subtitle').exists()).toBe(false);
     });
 
     it('label / value / subtitle slots replace the defaults and receive typed props', () => {

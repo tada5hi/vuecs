@@ -993,7 +993,7 @@ export default function tailwindTheme(): Theme {
             },
             // Dashboard / overview tile (#1824). Layout (flex column,
             // one-line truncating subtitle) comes from the structural
-            // `.vc-stat-card` CSS; `interactive` is folded in from `to`.
+            // `.vc-stat-card` CSS; `interactive` is set by a `to` / `href` attr.
             statCard: {
                 classes: {
                     root: 'gap-1 rounded-lg border border-border bg-bg p-4 text-fg no-underline',

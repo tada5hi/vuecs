@@ -15,8 +15,7 @@ import {
     useComponentTheme,
 } from '@vuecs/core';
 import type { UseComponentThemeProps } from '@vuecs/core';
-import { VCLink } from '@vuecs/link';
-import { VCTimeago } from '@vuecs/timeago';
+import { isEmptyValue } from '../../utils';
 import { statCardThemeDefaults } from './theme';
 import type {
     StatCardDefaults,
@@ -28,17 +27,17 @@ import type {
 const statCardProps = {
     /** Small heading above the figure. Replaced by the `#label` slot. */
     label: { type: String, default: undefined },
-    /** The figure. `undefined` / `null` render the `placeholder`. Replaced by the `#value` slot. */
+    /** The figure. `undefined` / `null` / `''` render the `placeholder`. Replaced by the `#value` slot. */
     value: { type: [Number, String] as PropType<StatCardValue>, default: undefined },
     /** Text shown for an absent `value`. Falls back to the `statCard.placeholder` behavioral default (`–`). */
     placeholder: { type: String, default: undefined },
     /** One truncated line under the figure. Replaced by the `#subtitle` slot. */
     subtitle: { type: String, default: undefined },
-    /** Rendered after the subtitle as a relative time through `<VCTimeago>`. */
-    timestamp: { type: [String, Date, Number] as PropType<string | Date | number>, default: undefined },
-    /** Route target. When set, the card root renders through `<VCLink>` and the theme variant `interactive` is `true`. */
-    to: { type: [String, Object] as PropType<string | Record<string, unknown>>, default: undefined },
-    /** Element tag or component to render as the root when no `to` is set. */
+    /**
+     * Element tag or component to render as the root. Attributes fall through,
+     * so `:as="VCLink" to="/users/1"` or `as="a" href="…"` makes the whole card a link
+     * (a `to` / `href` attr sets the theme variant `interactive` to `true`).
+     */
     as: { type: [String, Object, Function] as PropType<string | Component>, default: 'div' },
     ...themableProps<StatCardThemeClasses>(),
 };
@@ -48,9 +47,9 @@ export type StatCardProps = ExtractPublicPropTypes<typeof statCardProps>;
 const statCardBehavioralDefaults: StatCardDefaults = { placeholder: '–' };
 
 /**
- * `<VCStatCard>` — dashboard / overview tile: a label, a big figure, an
- * optional subtitle with a relative time, and (with `to`) the whole tile
- * linking somewhere through `<VCLink>`.
+ * `<VCStatCard>` — dashboard / overview tile: a label, a big figure and an
+ * optional subtitle line with a `#timestamp` slot. The root renders through
+ * `as`, so a link component or `<a>` makes the whole tile a link.
  */
 export default defineComponent({
     name: 'VCStatCard',
@@ -63,7 +62,9 @@ export default defineComponent({
                 return props.themeClass;
             },
             get themeVariant() {
-                return { interactive: !!props.to, ...(props.themeVariant ?? {}) };
+                const interactive = !isEmptyValue(attrs.to) || !isEmptyValue(attrs.href);
+
+                return { interactive, ...(props.themeVariant ?? {}) };
             },
         };
         const theme = useComponentTheme('statCard', themeProps, statCardThemeDefaults);
@@ -87,7 +88,7 @@ export default defineComponent({
 
             if (isMeaningfulSlotContent(valueSlot)) {
                 valueContent = valueSlot;
-            } else if (props.value === undefined || props.value === null) {
+            } else if (isEmptyValue(props.value)) {
                 valueContent = placeholder;
             } else {
                 valueContent = String(props.value);
@@ -106,10 +107,10 @@ export default defineComponent({
 
             let timestampNode: VNode | null = null;
 
-            if (props.timestamp !== undefined && props.timestamp !== null && props.timestamp !== '') {
-                timestampNode = h('span', { class: classes.timestamp || undefined }, [
-                    h(VCTimeago, { datetime: props.timestamp }),
-                ]);
+            const timestampSlot = slots.timestamp?.({});
+
+            if (isMeaningfulSlotContent(timestampSlot)) {
+                timestampNode = h('span', { class: classes.timestamp || undefined }, timestampSlot);
             }
 
             let subtitleNode: VNode | null = null;
@@ -121,11 +122,11 @@ export default defineComponent({
             const children = [labelNode, valueNode, subtitleNode];
             const rootProps = mergeProps(attrs, { class: classes.root || undefined });
 
-            if (props.to) {
-                return h(VCLink, mergeProps(rootProps, { to: props.to }), { default: () => children });
+            if (typeof props.as === 'string') {
+                return h(props.as, rootProps, children);
             }
 
-            return h(props.as, rootProps, children);
+            return h(props.as, rootProps, { default: () => children });
         };
     },
 });

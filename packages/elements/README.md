@@ -17,7 +17,7 @@
 - 🖼️ **`<VCAspectRatio>`** — fixed-ratio container.
 - 🙈 **`<VCVisuallyHidden>`** — screen-reader-only content.
 - 📭 **`<VCEmptyState>`** — dashed placeholder card for an empty collection (`empty`) or a search with no hits (`noResults`, with translatable default copy); emits `action`.
-- 📊 **`<VCStatCard>`** — dashboard tile: label, figure (with a translatable `–` placeholder), subtitle + relative timestamp; `to` turns the whole tile into a `<VCLink>`.
+- 📊 **`<VCStatCard>`** — dashboard tile: label, figure (with a translatable `–` placeholder), subtitle + `#timestamp` slot; `as` (e.g. `:as="VCLink" to="…"`) turns the whole tile into a link.
 - 📋 **`<VCDescriptionList>`** — read-only label / value pairs as a semantic `<dl>` in an auto-fill grid, with `value-<key>` / `label-<key>` slots.
 
 **Compounds**

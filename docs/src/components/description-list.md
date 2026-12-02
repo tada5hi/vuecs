@@ -16,19 +16,26 @@ npm install @vuecs/elements
 import { VCDescriptionList } from '@vuecs/elements';
 import { VCLink } from '@vuecs/link';
 import { VCTimeago } from '@vuecs/timeago';
+import type { DescriptionListItem } from '@vuecs/elements';
+
+const session = {
+    userId: 1,
+    userName: 'peter',
+    ipAddress: '10.0.4.17',
+    expiresAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+};
+
+const items: DescriptionListItem[] = [
+    { key: 'subject', label: 'Subject' },
+    { key: 'ip', label: 'IP address', value: session.ipAddress },
+    { key: 'expires', label: 'Expires at' },
+];
 </script>
 
 <template>
-    <VCDescriptionList
-        :items="[
-            { key: 'subject', label: 'Subject' },
-            { key: 'ip', label: 'IP address', value: session.ipAddress },
-            { key: 'expires', label: 'Expires at' },
-        ]"
-        min-column-width="12rem"
-    >
+    <VCDescriptionList :items="items" min-column-width="12rem">
         <template #value-subject>
-            <VCLink :to="userUrl">{{ user.name }}</VCLink>
+            <VCLink :to="`/users/${session.userId}`">{{ session.userName }}</VCLink>
         </template>
         <template #value-expires>
             <VCTimeago :datetime="session.expiresAt" />
@@ -63,7 +70,12 @@ Each item is `{ key, label, value?, hidden? }`:
 `value-<key>` replaces a `<dd>`'s content and `label-<key>` a `<dt>`'s — for links, relative times, badges. Both receive the item:
 
 ```vue
-<VCDescriptionList :items="items">
+<VCDescriptionList
+    :items="[
+        { key: 'status', label: 'Status', value: 'active' },
+        { key: 'ip', label: 'IP address', value: '10.0.4.17' },
+    ]"
+>
     <template #value-status="{ item, value, placeholder }">
         <VCBadge v-if="value" color="success">{{ value }}</VCBadge>
         <span v-else>{{ placeholder }}</span>

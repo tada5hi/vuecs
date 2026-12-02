@@ -1,13 +1,15 @@
 import elements, { VCStatCard } from '@vuecs/elements';
+import { VCTimeago } from '@vuecs/timeago';
 import { createApp, h } from 'vue';
 import type { CSSProperties } from 'vue';
 import { installIframeBridge } from './iframe-bridge';
 import { installVuecs } from './shared';
 
 /*
- * Three tiles side by side: a linked card (hover state via the
- * `interactive` theme variant), a plain card with a subtitle + relative
- * timestamp, and a card still loading its figure (placeholder `–`).
+ * Three tiles side by side: a linked card with a subtitle + relative
+ * timestamp (`as="a"` + an in-page `href`, so the iframe never navigates;
+ * hover state via the `interactive` theme variant), a plain card with a
+ * subtitle, and a card still loading its figure (placeholder `–`).
  */
 const gridStyle: CSSProperties = {
     display: 'grid',
@@ -22,12 +24,12 @@ const app = createApp({
 
         return () => h('div', { style: gridStyle }, [
             h(VCStatCard, {
+                as: 'a',
+                href: '#sessions',
                 label: 'Sessions',
                 value: 12,
                 subtitle: 'Firefox 147 · macOS',
-                timestamp: lastLogin,
-                to: '/users/1/security/sessions',
-            }),
+            }, { timestamp: () => h(VCTimeago, { datetime: lastLogin }) }),
             h(VCStatCard, {
                 label: 'Roles',
                 value: 4,
