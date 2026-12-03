@@ -142,10 +142,65 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 
 `pageLabel` is a function rather than a string. It is called on every render, so a `t()` call inside it follows locale changes without wrapping it in `computed`.
 
+## Page in the URL
+
+`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSort`](/components/table#sort-in-the-url): the store is any `{ values, set }` object, so a [`@vuecs/filters`](/components/filters#stores-and-state) store fits as is, and one store can carry the filters, the sort and the page.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `key` | `string` | `'page'` | The store key the page is kept under. |
+| `limit` | `MaybeRefOrGetter<number>` | — | Items per page. A ref or getter is followed. |
+| `resetOn` | `WatchSource` | — | Any change returns to page 1 (removes the key). |
+
+It returns `{ page, offset, limit, set }`:
+
+| Member | Description |
+|---|---|
+| `page` | Computed 1-based page. A missing or malformed value (`?page=abc`, `?page=0`, `?page=-1`, `?page=1.5`) reads as page 1. |
+| `offset` | Computed item offset of `page`: `(page - 1) * limit`. |
+| `limit` | Computed items per page. |
+| `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. |
+
+`page` and `offset` are plain reads of the store, so a page that arrives from outside (back / forward, an edited URL) is the current page as soon as the store has it. A `resetOn` change that brings a new page along in the same step (back to `?q=a&page=3`) keeps that page; a change of the filters or the order alone returns to page 1, because an offset past the narrowed set lists nothing.
+
+Bind the result to `<VCPagination :state>`: the component reads `offset` / `limit` from it instead of the `offset` / `limit` props, and a page change calls `state.set(page)` before it emits `load`.
+
+```vue
+<script setup lang="ts">
+import { useFilterState } from '@vuecs/filters';
+import { createRouteFilterStore } from '@vuecs/filters/router';
+import { VCPagination, usePaginationState } from '@vuecs/pagination';
+import { useTableSort } from '@vuecs/table';
+import { useRouter } from 'vue-router';
+
+const store = createRouteFilterStore(useRouter());
+
+const filters = useFilterState(store, ['q', 'role'], { extra: ['sort'] });
+const sort = useTableSort(store, {
+    allowed: ['name', 'role'],
+    fallback: [{ key: 'name', direction: 'asc' }],
+});
+const pagination = usePaginationState(store, {
+    limit: 10,
+    resetOn: () => [filters.values.value, sort.state.value],
+});
+
+// fetch with pagination.offset.value / pagination.limit.value,
+// filters.values.value and sort.state.value
+</script>
+
+<template>
+    <VCPagination :total="total" :state="pagination" />
+</template>
+```
+
+Leave the page key out of `useFilterState`'s `keys` and `extra`: it is not a filter, so `active` must not count it, and `reset()` does not need it — clearing the filters is a `resetOn` change that returns to page 1.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
+| `state` | `PaginationState` | `undefined` | Page state from [`usePaginationState`](#page-in-the-url). When set, `offset` / `limit` are read from it and a page change is written to it. |
 | `total` | `number` | `0` | Total number of items |
 | `offset` | `number` | `0` | Current offset |
 | `limit` | `number` | `0` | Items per page. Values `<= 0` are normalised to `Math.max(total, 1)`, so the component still renders — typically as a single page covering every item. Set `limit > 0` for proper multi-page pagination. |

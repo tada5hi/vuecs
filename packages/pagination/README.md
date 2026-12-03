@@ -11,6 +11,7 @@
 - 🔢 **API-shaped props** — `:total`, `:limit`, `:offset`; a single `@load` emit hands you the next offset + meta for your fetch call.
 - 🧮 **Smart page windows** — `sibling-count` and `show-edges` control truncation with ellipsis; `hide-disabled` trims unusable prev/next.
 - 🖼️ **Iconified controls** — first / prev / next / last icons resolve through vuecs's icon presets (`@vuecs/icons-lucide`, `@vuecs/icons-font-awesome`) or per-instance props; labels overridable for i18n via behavioral defaults.
+- 🔗 **Page in the URL** — `usePaginationState(store, { limit, resetOn })` keeps the page in a route query (or any `{ values, set }` store); bind it as `:state`.
 - ⏳ **Busy-aware** — `:busy` suppresses interaction during loads.
 - 🎨 **Variant axes** — `variant` (`outline` / `soft` / `ghost`) × `size` (`sm` / `md` / `lg`) across all shipping themes.
 

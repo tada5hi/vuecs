@@ -14,7 +14,12 @@ import {
 } from 'reka-ui';
 import { computed, defineComponent } from 'vue';
 import type { Component, ExtractPublicPropTypes, PropType } from 'vue';
-import type { PaginationDefaults, PaginationMeta, PaginationThemeClasses } from './types';
+import type {
+    PaginationDefaults,
+    PaginationMeta,
+    PaginationState,
+    PaginationThemeClasses,
+} from './types';
 import {
     calculateOffset,
     calculatePage,
@@ -98,6 +103,11 @@ const paginationProps = {
      * DefaultsManager; `''` keeps Reka's English `pagination`. An `aria-label` attr still wins.
      */
     label: { type: String, default: undefined },
+    /**
+     * Page state from `usePaginationState`. When set, offset and limit are read
+     * from it (over the `offset` / `limit` props) and a page change is written to it.
+     */
+    state: { type: Object as PropType<PaginationState>, default: undefined },
 };
 
 export type PaginationProps = ExtractPublicPropTypes<typeof paginationProps>;
@@ -154,13 +164,16 @@ export default defineComponent({
         // or non-positive. ALL internal math + emitted-meta paths
         // read from this normalized value so rendered pagination
         // and the `load` event payload stay consistent.
+        const limit = computed(() => (props.state ? props.state.limit.value : props.limit));
+        const offset = computed(() => (props.state ? props.state.offset.value : props.offset));
+
         const effectiveLimit = computed(() => (
-            props.limit && props.limit > 0 ? props.limit : Math.max(props.total, 1)
+            limit.value && limit.value > 0 ? limit.value : Math.max(props.total, 1)
         ));
 
         const currentPage = computed(() => (
             props.total > 0 ?
-                calculatePage({ limit: effectiveLimit.value, offset: props.offset }) :
+                calculatePage({ limit: effectiveLimit.value, offset: offset.value }) :
                 1
         ));
 
@@ -231,6 +244,8 @@ export default defineComponent({
                 limit: effectiveLimit.value,
                 total: pageCount.value,
             };
+
+            props.state?.set(newPage);
 
             emit('load', meta);
         };

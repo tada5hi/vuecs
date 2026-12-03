@@ -43,4 +43,15 @@ describe('useFilterState', () => {
         expect(useFilterState(store, ['q'] as const, { extra: ['path'] }).active.value).toBe(true);
         expect(useFilterState(store, ['q'] as const).active.value).toBe(false);
     });
+
+    it('neither counts nor resets a key it does not declare, such as the page', () => {
+        const store = createMemoryFilterStore({ page: '3' });
+        const state = useFilterState(store, ['q'] as const);
+
+        expect(state.active.value).toBe(false);
+
+        state.set({ q: 'a' });
+        state.reset();
+        expect(store.values.value).toEqual({ page: '3' });
+    });
 });

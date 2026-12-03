@@ -1,6 +1,8 @@
 # Filters
 
-`@vuecs/filters` keeps filter values in a store and renders the panel that edits them. A store is a structural `{ values: Ref<Record<string, string>>, set(patch) }`; `@vuecs/table`'s `useTableSort` accepts the same shape, so one store can carry both the filters and the sort without either package depending on the other.
+`@vuecs/filters` keeps filter values in a store and renders the panel that edits them. A store is a structural `{ values: Ref<Record<string, string>>, set(patch) }`; `@vuecs/table`'s `useTableSort` and `@vuecs/pagination`'s `usePaginationState` accept the same shape, so one store can carry the filters, the sort and the page without any of the packages depending on another. `@vuecs/pagination` pins the `FilterStore` fit in `test/types/store-compat.test-d.ts` (`@vuecs/filters` is a devDependency only; a dependency the other way would close an Nx cycle).
+
+The page is a store key, not a filter: it is never in `useFilterState`'s `keys` or `extra`, so `active` does not count it and `reset()` does not clear it. `usePaginationState`'s `resetOn` (watching the filter values) removes it instead. `resetOn` is watched together with the raw page value; when both change in one flush (back / forward to another URL) the arriving page is kept.
 
 ## Single writer per route
 
