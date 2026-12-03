@@ -2,6 +2,8 @@
 
 Components emit minimal structural CSS via co-located `vc-*` default classes. Visual styling is delegated to theme packages. CSS is extracted into separate `dist/style.css` files during build, so consumers can import styles independently.
 
+Every published package declares `sideEffects`: the globs of the CSS it ships (`["./dist/*.css"]`, or `["./assets/*.css"]` for the theme and design packages) when it ships CSS, otherwise `false`.
+
 ### Form glyphs are rendered, not CSS masks (#1694)
 
 A glyph that carries **meaning** (the checkbox's check mark / indeterminate

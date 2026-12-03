@@ -33,6 +33,7 @@
         "url": "https://github.com/tada5hi/vuecs.git",
         "directory": "packages/assignments"
     },
+    "sideEffects": false,
     "scripts": {
         "build:js": "tsdown",
         "build:types": "vue-tsc --declaration --emitDeclarationOnly -p tsconfig.build.json",

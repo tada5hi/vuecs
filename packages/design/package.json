@@ -50,8 +50,7 @@
         "directory": "packages/design"
     },
     "sideEffects": [
-        "./assets/*.css",
-        "./dist/*.css"
+        "./assets/*.css"
     ],
     "scripts": {
         "build:js": "tsdown",

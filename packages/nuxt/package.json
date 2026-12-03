@@ -33,6 +33,7 @@
         "url": "https://github.com/tada5hi/vuecs.git",
         "directory": "packages/nuxt"
     },
+    "sideEffects": false,
     "scripts": {
         "build": "rimraf dist && nuxt-module-build build --fail-on-warn=false",
         "prepack": "npm run build",
