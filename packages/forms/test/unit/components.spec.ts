@@ -1807,6 +1807,7 @@ describe('VCFormCheckboxGroup options + segmented', () => {
                             classes: {
                                 segment: 'seg',
                                 segmentActive: 'seg-on',
+                                segmentIndeterminate: 'seg-mixed',
                             },
                             variants: { size: { sm: { segment: 'seg-sm' } } },
                         },
@@ -1941,10 +1942,39 @@ describe('VCFormCheckboxGroup options + segmented', () => {
         const parent = wrapper.findAll('button[role="checkbox"]')[0];
 
         expect(parent.attributes('aria-checked')).toBe('mixed');
+        expect(parent.classes()).toContain('seg-mixed');
+        expect(parent.classes()).not.toContain('seg-on');
 
         await parent.trigger('click');
 
         expect(wrapper.emitted('update:modelValue')![0][0]).toEqual(['a', 'b']);
+
+        await wrapper.setProps({ modelValue: ['a', 'b'] });
+        expect(wrapper.findAll('button[role="checkbox"]')[0].classes()).toEqual(expect.arrayContaining(['seg', 'seg-on']));
+        expect(wrapper.findAll('button[role="checkbox"]')[0].classes()).not.toContain('seg-mixed');
+    });
+
+    it('should key options apart whose values share a string form', async () => {
+        const objectValue = { id: 1 };
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: {
+                modelValue: [1],
+                options: [
+                    { value: 1, label: 'One' },
+                    { value: '1', label: 'One (text)' },
+                    { value: objectValue, label: 'Object' },
+                ],
+            },
+            global: { plugins: [segmentedTheme] },
+        });
+        const keys = wrapper.findAllComponents(VCFormCheckbox).map((item) => item.vm.$.vnode.key);
+
+        expect(new Set(keys).size).toBe(3);
+
+        await wrapper.setProps({ options: [{ value: '1', label: 'One (text)' }, { value: 1, label: 'One' }] });
+
+        expect(wrapper.findAll('label').map((l) => l.text())).toEqual(['One (text)', 'One']);
+        expect(wrapper.findAll('button[role="checkbox"]').map((b) => b.attributes('data-state'))).toEqual(['unchecked', 'checked']);
     });
 });
 

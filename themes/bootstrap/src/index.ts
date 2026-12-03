@@ -60,6 +60,7 @@ export default function bootstrapTheme(): Theme {
                     group: '',
                     segment: 'btn btn-outline-primary',
                     segmentActive: 'active',
+                    segmentIndeterminate: 'bg-primary-subtle text-primary-emphasis',
                 },
                 // Bootstrap doesn't ship sm/lg form-check sizes, so fall
                 // back to the structural CSS `vc-form-checkbox-{sm,lg}`

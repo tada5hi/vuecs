@@ -37,6 +37,8 @@ export type FormCheckboxThemeClasses = {
     segment: string;
     /** Added to `segment` while the segment is checked. */
     segmentActive: string;
+    /** Added to `segment` while a `parent` segment is partly checked (some of the group's values selected). */
+    segmentIndeterminate: string;
 };
 
 export type FormCheckboxDefaults = {
@@ -64,6 +66,7 @@ export const formCheckboxThemeDefaults: ComponentThemeDefinition<FormCheckboxThe
         group: 'vc-form-checkbox-wrapper',
         segment: 'vc-form-checkbox-segment',
         segmentActive: 'vc-form-checkbox-segment-active',
+        segmentIndeterminate: 'vc-form-checkbox-segment-indeterminate',
     },
 };
 
@@ -228,7 +231,11 @@ export default defineComponent({
                             'button',
                             mergeProps(attrs, {
                                 type: 'button',
-                                class: [resolved.segment, state === true ? resolved.segmentActive : ''].filter(Boolean).join(' ') || undefined,
+                                class: [
+                                    resolved.segment,
+                                    state === true ? resolved.segmentActive : '',
+                                    state === 'indeterminate' ? resolved.segmentIndeterminate : '',
+                                ].filter(Boolean).join(' ') || undefined,
                             }),
                             slots.label ?
                                 slots.label({ class: resolved.label, id }) :

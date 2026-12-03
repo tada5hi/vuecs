@@ -1,5 +1,5 @@
 <script lang="ts">
-import { useComponentTheme } from '@vuecs/core';
+import { isObject, useComponentTheme } from '@vuecs/core';
 import { useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
@@ -118,8 +118,10 @@ export default defineComponent({
             {
                 default: () => {
                     if (props.options) {
-                        return props.options.map((option) => h(FormCheckbox, {
-                            key: String(option.value),
+                        return props.options.map((option, index) => h(FormCheckbox, {
+                            // Typed, so `1` and `'1'` don't collide; an
+                            // object value has no stable string form.
+                            key: isObject(option.value) ? index : `${typeof option.value}:${String(option.value)}`,
                             value: option.value,
                             disabled: option.disabled ?? false,
                             labelContent: option.label,

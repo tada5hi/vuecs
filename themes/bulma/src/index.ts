@@ -124,6 +124,7 @@ export default function bulmaTheme(): Theme {
                     group: 'is-inline-flex is-align-items-center',
                     segment: 'button',
                     segmentActive: 'is-primary is-selected',
+                    segmentIndeterminate: 'is-primary is-light',
                 },
                 variants: {
                     size: {

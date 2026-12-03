@@ -41,6 +41,14 @@
     border-color: var(--vc-color-primary-600, #2563eb);
 }
 
+/* A partly checked `parent` segment: a dashed edge sets it apart from
+   both the checked and the unchecked face. */
+:where(.vc-form-checkbox-segment[data-state="indeterminate"]) {
+    color: var(--vc-color-primary-600, #2563eb);
+    border-color: var(--vc-color-primary-600, #2563eb);
+    border-style: dashed;
+}
+
 .vc-form-checkbox-segment[data-disabled],
 .vc-form-checkbox-segment:disabled {
     cursor: not-allowed;

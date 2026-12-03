@@ -134,6 +134,9 @@ export default function tailwindTheme(): Theme {
                     segment: 'inline-flex cursor-pointer items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:text-fg-muted',
                     // `!` because segment + segmentActive are joined, not twMerged (text-fg-muted).
                     segmentActive: 'bg-bg shadow-sm text-fg!',
+                    // Partly checked `parent` segment: full text, a dashed edge
+                    // instead of the active face's fill.
+                    segmentIndeterminate: 'text-fg! outline-1 outline-dashed outline-fg-muted -outline-offset-2',
                 },
                 // Sizing references the structural `vc-form-checkbox-{sm,lg}` helpers
                 // (defined in @vuecs/forms/assets/form-checkbox.css) — utility-class

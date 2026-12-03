@@ -163,15 +163,15 @@ Set `segmented` on the group to render it as a bar of toggle buttons — the mul
 ```
 
 - Each `<VCFormCheckbox>` (from `:options` or the default slot) renders its label **inside** the Reka checkbox button — no indicator, no sibling `<label>`. A `#label` slot becomes the segment content.
-- A checked button gets the `segment` + `segmentActive` theme classes; the root uses the `formCheckboxGroup` **`segmented`** theme class *instead of* `root` and carries a `data-segmented` attribute.
+- A checked button gets the `segment` + `segmentActive` theme classes, and a partly checked `parent` button (some of the group's values selected) gets `segment` + `segmentIndeterminate`; the root uses the `formCheckboxGroup` **`segmented`** theme class *instead of* `root` and carries a `data-segmented` attribute.
 - `segmented` forces `orientation="horizontal"`. Give the bar an accessible name with `aria-label` (or `aria-labelledby`).
 - In a segmented group, `themeVariant.size` on the group flows down to every item's `formCheckbox` size variant; an item's own `themeVariant.size` wins.
 
-| Theme | `formCheckboxGroup.segmented` | `formCheckbox.segment` | `formCheckbox.segmentActive` |
-|-------|--------------------------|-----------|-----------------|
-| Tailwind | muted pill bar | text button | raised `bg-bg` pill |
-| Bootstrap | `.btn-group` | `.btn.btn-outline-primary` | `.active` |
-| Bulma | `.buttons.has-addons` | `.button` | `.is-primary.is-selected` |
+| Theme | `formCheckboxGroup.segmented` | `formCheckbox.segment` | `formCheckbox.segmentActive` | `formCheckbox.segmentIndeterminate` |
+|-------|--------------------------|-----------|-----------------|---|
+| Tailwind | muted pill bar | text button | raised `bg-bg` pill | dashed outline |
+| Bootstrap | `.btn-group` | `.btn.btn-outline-primary` | `.active` | `.bg-primary-subtle` |
+| Bulma | `.buttons.has-addons` | `.button` | `.is-primary.is-selected` | `.is-primary.is-light` |
 
 ## Behavioral defaults
 
