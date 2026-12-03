@@ -1,5 +1,5 @@
 import type { ColorPaletteName, SemanticScaleName } from '@vuecs/design';
-import '../../config';
+import '../config';
 
 /**
  * Generic palette config typed against the design-system catalog.

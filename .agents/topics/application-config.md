@@ -67,6 +67,9 @@ package is depended on. Augmentations need a type-only anchor import
 (`import type {} from '@vuecs/core'`) so TypeScript can resolve the target
 module. Each augmenting package adds `@vuecs/core` as a `devDependency`
 (type-only — no runtime cost beyond the existing peer dep).
+`@vuecs/nuxt` keeps its augmentation in `src/runtime/config.ts`:
+nuxt-module-build emits only `module.ts` and `runtime/`, so a file beside
+`module.ts` would be missing from `dist`.
 
 ### Resolution order
 

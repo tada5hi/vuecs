@@ -4,7 +4,7 @@ import { useConfig } from '@vuecs/core';
 import { useColorPaletteUnshared } from '@vuecs/design';
 import type { UseColorPaletteReturn } from '@vuecs/design';
 // Side-effect import: loads the `Config['nonce']` augmentation.
-import '../../config';
+import '../config';
 // @ts-expect-error resolved by Nuxt at build time
 import { useCookie, useRuntimeConfig } from '#imports';
 import { readCookieOptions, readString, readStringRecord } from '../utils/config';
