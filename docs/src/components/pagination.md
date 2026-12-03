@@ -199,6 +199,13 @@ const sort = useTableSort(pagination.store, {
 
 Leave the page key out of `useFilterState`'s `keys` and `extra`: it is not a filter, so `active` must not count it, and `reset()` does not need it: written through `pagination.store`, the reset clears the page too.
 
+When you wire it up:
+
+- **Always pass `pagination.store`** to `useFilterState` and `useTableSort`, never the store you started from. The raw store works, so nothing warns, but its writes leave the page alone and a narrowed list can open on an empty page.
+- **Create the pagination first.** `useFilterState` and `useTableSort` take its `store`, so `usePaginationState` has to run before them.
+- **Two paginations on one store** (two lists on one page, keys `a` and `b`) need chained wrappers: `const b = usePaginationState(a.store, { key: 'b', limit })`, and the filters write through `b.store`, so a filter write resets both. The chain runs one way: `b`'s page writes go through `a.store` and reset `a`'s page, while `a`'s page writes leave `b`'s page alone.
+- **Load from one place.** A page change both writes the store and emits `load`. Fetch either in a `@load` handler or in a watcher on the store (the route), not both, or a page change loads twice. A watcher also covers filter, sort and back / forward changes.
+
 ## Props
 
 | Prop | Type | Default | Description |
