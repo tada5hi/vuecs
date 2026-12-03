@@ -1,4 +1,4 @@
-import { computed, toValue, watch } from 'vue';
+import { computed, toValue } from 'vue';
 import type { PaginationState, PaginationStateOptions, PaginationStore } from './types';
 
 const PAGE_PATTERN = /^[0-9]+$/;
@@ -14,17 +14,26 @@ function parsePage(value: string): number {
     return Number.isSafeInteger(page) && page > 1 ? page : 1;
 }
 
+/** A key the record does not own reads as unset, even when `Object.prototype` has it. */
+function readOwn(record: Record<string, string>, key: string): string {
+    return Object.hasOwn(record, key) ? record[key] ?? '' : '';
+}
+
 /**
  * A pagination's page, read from and written to a string-valued store
  * (a route query, a filter store). Page 1 is stored as no key, so an
  * unpaged view keeps a clean URL.
+ *
+ * The returned `store` wraps the given one: a patch that changes any other
+ * key also clears the page in the same patch, so writing filters or a sort
+ * through it returns to page 1 in one write (one navigation for a route
+ * store). Nothing is written when the store changes from outside, so
+ * back / forward keeps the page it restores.
  */
 export function usePaginationState(store: PaginationStore, options: PaginationStateOptions): PaginationState {
     const key = options.key ?? 'page';
 
-    const raw = computed(() => (Object.hasOwn(store.values.value, key) ? store.values.value[key] ?? '' : ''));
-
-    const page = computed(() => parsePage(raw.value));
+    const page = computed(() => parsePage(readOwn(store.values.value, key)));
     const limit = computed(() => toValue(options.limit));
     const offset = computed(() => (page.value - 1) * limit.value);
 
@@ -34,21 +43,24 @@ export function usePaginationState(store: PaginationStore, options: PaginationSt
         store.set({ [key]: value > 1 ? String(value) : '' });
     };
 
-    if (options.resetOn) {
-        // Watched together with the raw page: when both change in one flush
-        // the page arrived with the change (back / forward, an edited URL)
-        // and is kept.
-        watch([options.resetOn, raw], ([, nextRaw], [, previousRaw]) => {
-            if (nextRaw === previousRaw && raw.value !== '') {
-                set(1);
-            }
-        });
-    }
+    const wrapped: PaginationStore = {
+        values: store.values,
+        set(patch) {
+            const current = store.values.value;
+
+            const resets = !Object.hasOwn(patch, key) &&
+                readOwn(current, key) !== '' &&
+                Object.entries(patch).some(([name, value]) => (value ?? '') !== readOwn(current, name));
+
+            store.set(resets ? { ...patch, [key]: '' } : patch);
+        },
+    };
 
     return {
         page,
         offset,
         limit,
         set,
+        store: wrapped,
     };
 }

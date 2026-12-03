@@ -121,7 +121,7 @@ A store is `{ values, set }`: `values` is a ref of the non-empty values by key, 
 
 `extra` names keys another composable writes (a table's `sort`, for example): reset clears them and they count towards `active`, but they never appear in `values`.
 
-Keep the page out of `keys` and `extra`: it is not a filter, so it must not count towards `active`. [`usePaginationState`](/components/pagination#page-in-the-url) over the same store returns to page 1 on its own when the filter values change (`resetOn: () => filters.values.value`), so `reset()` never needs to know the page key.
+Keep the page out of `keys` and `extra`: it is not a filter, so it must not count towards `active`. [`usePaginationState`](/components/pagination#page-in-the-url) returns a wrapped `store`; pass that to `useFilterState`, and every filter write (including `reset()`) clears the page in the same patch, so `reset()` never needs to know the page key and a route store navigates once.
 
 ```ts
 import { createRouteFilterStore } from '@vuecs/filters/router';

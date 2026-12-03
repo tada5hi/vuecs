@@ -150,9 +150,8 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 |---|---|---|---|
 | `key` | `string` | `'page'` | The store key the page is kept under. |
 | `limit` | `MaybeRefOrGetter<number>` | — | Items per page. A ref or getter is followed. |
-| `resetOn` | `WatchSource` | — | Any change returns to page 1 (removes the key). |
 
-It returns `{ page, offset, limit, set }`:
+It returns `{ page, offset, limit, set, store }`:
 
 | Member | Description |
 |---|---|
@@ -160,8 +159,11 @@ It returns `{ page, offset, limit, set }`:
 | `offset` | Computed item offset of `page`: `(page - 1) * limit`. |
 | `limit` | Computed items per page. |
 | `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. |
+| `store` | The given store, wrapped. `values` passes through; a `set(patch)` that changes any other key, and does not set the page itself, also clears the page in the same patch. A patch that changes nothing keeps the page. |
 
-`page` and `offset` are plain reads of the store, so a page that arrives from outside (back / forward, an edited URL) is the current page as soon as the store has it. A `resetOn` change that brings a new page along in the same step (back to `?q=a&page=3`) keeps that page; a change of the filters or the order alone returns to page 1, because an offset past the narrowed set lists nothing.
+A change of the filters or the order must return to page 1, because an offset past the narrowed set lists nothing. Pass `store` (not the store you started from) to `useFilterState` and `useTableSort`: their writes then carry the page reset in the same patch, which a route store turns into one navigation, so a consumer that loads on route change loads once.
+
+`page` and `offset` are plain reads of the store, and nothing is written when the store changes from outside, so a page that arrives with back / forward or an edited URL is the page shown.
 
 Bind the result to `<VCPagination :state>`: the component reads `offset` / `limit` from it instead of the `offset` / `limit` props, and a page change calls `state.set(page)` before it emits `load`.
 
@@ -173,16 +175,13 @@ import { VCPagination, usePaginationState } from '@vuecs/pagination';
 import { useTableSort } from '@vuecs/table';
 import { useRouter } from 'vue-router';
 
-const store = createRouteFilterStore(useRouter());
+const pagination = usePaginationState(createRouteFilterStore(useRouter()), { limit: 10 });
 
-const filters = useFilterState(store, ['q', 'role'], { extra: ['sort'] });
-const sort = useTableSort(store, {
+// Writes through pagination.store clear the page in the same navigation.
+const filters = useFilterState(pagination.store, ['q', 'role'], { extra: ['sort'] });
+const sort = useTableSort(pagination.store, {
     allowed: ['name', 'role'],
     fallback: [{ key: 'name', direction: 'asc' }],
-});
-const pagination = usePaginationState(store, {
-    limit: 10,
-    resetOn: () => [filters.values.value, sort.state.value],
 });
 
 // fetch with pagination.offset.value / pagination.limit.value,
@@ -194,7 +193,7 @@ const pagination = usePaginationState(store, {
 </template>
 ```
 
-Leave the page key out of `useFilterState`'s `keys` and `extra`: it is not a filter, so `active` must not count it, and `reset()` does not need it — clearing the filters is a `resetOn` change that returns to page 1.
+Leave the page key out of `useFilterState`'s `keys` and `extra`: it is not a filter, so `active` must not count it, and `reset()` does not need it: written through `pagination.store`, the reset clears the page too.
 
 ## Props
 

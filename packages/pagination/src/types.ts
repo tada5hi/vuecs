@@ -1,10 +1,5 @@
 import type { ComponentDefaultValues, CoreOptions, ThemeElementDefinition } from '@vuecs/core';
-import type {
-    ComputedRef,
-    MaybeRefOrGetter,
-    Ref,
-    WatchSource,
-} from 'vue';
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
 
 export type PaginationMeta = {
     busy?: boolean;
@@ -62,12 +57,6 @@ export type PaginationStateOptions = {
     key?: string;
     /** Items per page; a ref or getter is followed. */
     limit: MaybeRefOrGetter<number>;
-    /**
-     * Returns to page 1 (removes the key) whenever it changes, e.g.
-     * `() => [filters.values.value, sort.value]`. A change that carries a
-     * new page along (back / forward to another URL) keeps that page.
-     */
-    resetOn?: WatchSource;
 };
 
 /** Return value of `usePaginationState`; bind it as `<VCPagination :state>`. */
@@ -80,6 +69,11 @@ export type PaginationState = {
     limit: ComputedRef<number>;
     /** Write a page; page 1 (or less) removes the key. */
     set(page: number): void;
+    /**
+     * The given store, wrapped: a patch that changes another key also clears
+     * the page in the same patch. Pass it to `useFilterState` / `useTableSort`.
+     */
+    store: PaginationStore;
 };
 
 export type Options = CoreOptions;

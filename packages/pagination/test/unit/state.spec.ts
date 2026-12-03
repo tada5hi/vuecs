@@ -4,7 +4,7 @@ import {
     it,
 } from 'vitest';
 import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
-import { nextTick, ref, shallowRef } from 'vue';
+import { ref, shallowRef } from 'vue';
 import { usePaginationState } from '../../src';
 import type { PaginationStore } from '../../src';
 
@@ -132,78 +132,82 @@ describe('usePaginationState', () => {
         expect(state.offset.value).toBe(0);
     });
 
-    it('should clear the key when the resetOn source changes', async () => {
-        const { store, values } = createStore({ page: '3', q: 'a' });
-        const state = usePaginationState(store, {
-            limit: 10,
-            resetOn: () => values.value.q,
-        });
+    it('should clear the page in the same patch as a filter write through its store', () => {
+        const {
+            store,
+            values,
+            calls,
+        } = createStore({ page: '3', q: 'a' });
+        const state = usePaginationState(store, { limit: 10 });
 
-        store.set({ q: 'b' });
-        await nextTick();
+        state.store.set({ q: 'b' });
 
+        expect(calls).toEqual([{ q: 'b', page: '' }]);
         expect(values.value).toEqual({ q: 'b' });
         expect(state.page.value).toBe(1);
     });
 
-    it('should not clear the key when the page itself changes', async () => {
-        const { store, values } = createStore({ q: 'a' });
-        const state = usePaginationState(store, {
-            limit: 10,
-            resetOn: () => [values.value.q],
-        });
+    it('should clear the page when a write through its store removes a key', () => {
+        const { store, calls } = createStore({ page: '3', q: 'a' });
+        const state = usePaginationState(store, { limit: 10 });
 
-        state.set(2);
-        await nextTick();
+        state.store.set({ q: null });
 
-        expect(values.value).toEqual({ q: 'a', page: '2' });
+        expect(calls).toEqual([{ q: null, page: '' }]);
     });
 
-    it('should keep a page that arrives together with a resetOn change', async () => {
-        const { values } = createStore({ q: 'a', page: '2' });
-        const state = usePaginationState({
-            values,
-            set: () => {
-                throw new Error('must not write');
-            },
-        }, {
-            limit: 10,
-            resetOn: () => values.value.q,
-        });
+    it('should keep the page when a write through its store changes nothing', () => {
+        const { store, calls } = createStore({ page: '3', q: 'a' });
+        const state = usePaginationState(store, { limit: 10 });
 
-        // back / forward navigation: filter and page change in one step
-        values.value = { q: 'b', page: '5' };
-        await nextTick();
+        state.store.set({ q: 'a', role: '' });
+        state.store.set({ role: undefined });
 
-        expect(state.page.value).toBe(5);
+        expect(calls).toEqual([{ q: 'a', role: '' }, { role: undefined }]);
+        expect(state.page.value).toBe(3);
     });
 
-    it('should return to page 1 when a filter state over the same store resets', async () => {
+    it('should pass a patch that sets the page through unchanged', () => {
+        const { store, calls } = createStore({ page: '3', q: 'a' });
+        const state = usePaginationState(store, { limit: 10 });
+
+        state.store.set({ q: 'b', page: '2' });
+
+        expect(calls).toEqual([{ q: 'b', page: '2' }]);
+        expect(state.page.value).toBe(2);
+    });
+
+    it('should not add the page key to a patch when there is no page', () => {
+        const { store, calls } = createStore({ q: 'a' });
+        const state = usePaginationState(store, { limit: 10 });
+
+        state.store.set({ q: 'b' });
+
+        expect(calls).toEqual([{ q: 'b' }]);
+    });
+
+    it('should read the values of the given store through its store', () => {
+        const { store, values } = createStore({ page: '3' });
+        const state = usePaginationState(store, { limit: 10 });
+
+        expect(state.store.values).toBe(values);
+    });
+
+    it('should return to page 1 when a filter state over its store changes or resets', () => {
         const store = createMemoryFilterStore({ q: 'a', page: '4' });
-        const filters = useFilterState(store, ['q'] as const);
-        const state = usePaginationState(store, {
-            limit: 10,
-            resetOn: () => filters.values.value,
-        });
+        const state = usePaginationState(store, { limit: 10 });
+        const filters = useFilterState(state.store, ['q'] as const);
 
         expect(filters.active.value).toBe(true);
 
         filters.reset();
-        await nextTick();
 
         expect(store.values.value).toEqual({});
         expect(state.page.value).toBe(1);
-    });
 
-    it('should accept a ref as resetOn source', async () => {
-        const { store, values } = createStore({ page: '3' });
-        const sort = ref('name');
+        state.set(2);
+        filters.set({ q: 'b' });
 
-        usePaginationState(store, { limit: 10, resetOn: sort });
-
-        sort.value = '-name';
-        await nextTick();
-
-        expect(values.value).toEqual({});
+        expect(store.values.value).toEqual({ q: 'b' });
     });
 });

@@ -1,6 +1,6 @@
 import { expectTypeOf, test } from 'vitest';
 import type { FilterStore } from '@vuecs/filters';
-import { createMemoryFilterStore } from '@vuecs/filters';
+import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
 import type {
     PaginationProps,
     PaginationState,
@@ -23,6 +23,16 @@ test('a FilterStore is a PaginationStore', () => {
     const state = usePaginationState(store, { limit: 10 });
 
     expectTypeOf(state).toEqualTypeOf<PaginationState>();
+});
+
+test('the wrapped store is a FilterStore', () => {
+    const state = usePaginationState(createMemoryFilterStore(), { limit: 10 });
+
+    expectTypeOf(state.store).toExtend<FilterStore>();
+
+    const filters = useFilterState(state.store, ['q'] as const);
+
+    void filters;
 });
 
 test('the state binds to <VCPagination :state>', () => {
