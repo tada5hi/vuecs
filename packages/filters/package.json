@@ -47,7 +47,7 @@
         "build:types": "vue-tsc --declaration --emitDeclarationOnly -p tsconfig.build.json",
         "build": "rimraf dist && npm run build:js && npm run build:types",
         "test": "npm run build:types && vitest --config test/vitest.config.ts --run",
-        "test:coverage": "vitest --config test/vitest.config.ts --run --coverage"
+        "test:coverage": "npm run build:types && vitest --config test/vitest.config.ts --run --coverage"
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
