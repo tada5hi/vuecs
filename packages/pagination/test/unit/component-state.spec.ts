@@ -9,7 +9,8 @@ import { installDefaultsManager, installThemeManager } from '@vuecs/core';
 import type { App } from 'vue';
 import { nextTick, shallowRef } from 'vue';
 import { VCPagination, usePaginationState } from '../../src';
-import type { PaginationMeta, PaginationStore } from '../../src';
+import type { FilterStore } from '@vuecs/filters';
+import type { PaginationMeta } from '../../src';
 
 const themePlugin = {
     install: (app: App) => {
@@ -18,7 +19,7 @@ const themePlugin = {
     },
 };
 
-function createStore(initial: Record<string, string> = {}): PaginationStore {
+function createStore(initial: Record<string, string> = {}): FilterStore {
     const values = shallowRef<Record<string, string>>(initial);
 
     return {

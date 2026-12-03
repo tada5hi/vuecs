@@ -48,10 +48,11 @@ Read the [package contract inventory](.agents/topics/package-inventory.md) for t
 
 ```text
 Layer 0 (no internal deps):  core, countdown, design, icon, link, timeago
-Layer 1 (depends on core):   button, data, elements, forms, list, locale, navigation, overlays, pagination, placeholder, table, tree
+Layer 1 (depends on core):   button, data, elements, forms, list, locale, navigation, overlays, placeholder, table, tree
 Layer 1' (depends on elements + core):   gravatar (composes VCAvatar)
 Layer 1'' (composite):       table-card (peer deps core + table + elements + pagination + forms; @vuecs/data devDep only)
                              filters (peer deps core + forms + button + overlays; vue-router optional peer, reached only through the `/router` subpath)
+                             pagination (peer deps core + icon + filters)
                              assignments (table-card peers + data/overlays/button)
 Layer 2 (depends on Layer 0): themes (@vuecs/core peer dep only — pure data that targets component packages at runtime)
                               theme-tailwind also depends on @vuecs/design (composes its generic palette primitives)
@@ -59,7 +60,7 @@ Layer 2': icons (@vuecs/core peer dep only — Iconify-name vocabularies for @vu
 Layer 3 (integration):       nuxt (depends on core + design + locale + @nuxt/kit) — theme-agnostic
 ```
 
-`navigation` also depends on `@vuecs/link`. `data` takes a runtime dep on `smob` (the injectable deep-merge fn behind record patches / `mergeOnUpdated`) and keeps `@vuecs/list` as a **devDependency only** — the `<VCList :state>` binding is structural, so there is no runtime edge and no cycle. `locale` additionally depends on `@vueuse/core` (peer) for `useNavigatorLanguage` / `useStorage` — the same browser-environment building blocks `@vuecs/design` uses; it deliberately does NOT live in `@vuecs/design` because locale is not a design-token concern. `pagination`, `overlays`, `forms`, `elements`, `navigation`, `table`, and `tree` take a runtime dep on `reka-ui` (they wrap Reka's headless primitives — pagination, dialog/popover/hover-card/tooltip/menu, the form-input families, the atomic separator/avatar/aspect-ratio/visually-hidden elements, the stepper, `<Presence>`-driven expansion-row unmount delay, and `TreeRoot` / `TreeItem` for roving focus, typeahead and the visible-row flatten respectively). `theme-tailwind` is designed to pair with `@vuecs/design` (Tailwind v4 + CSS-variable tokens); `theme-bootstrap` and `theme-bulma` each ship an optional bridge mapping their framework's runtime CSS variables (`--bs-*`, `--bulma-*`) onto the design-system tokens. Nuxt consumers install `@vuecs/nuxt` regardless of theme; the module's palette / color-mode SSR plugins dispatch through whatever themes the user installs.
+`navigation` also depends on `@vuecs/link`. `data` takes a runtime dep on `smob` (the injectable deep-merge fn behind record patches / `mergeOnUpdated`) and keeps `@vuecs/list` as a **devDependency only** — the `<VCList :state>` binding is structural, so there is no runtime edge and no cycle. `locale` additionally depends on `@vueuse/core` (peer) for `useNavigatorLanguage` / `useStorage`; it deliberately does NOT live in `@vuecs/design` because locale is not a design-token concern. `pagination`, `overlays`, `forms`, `elements`, `navigation`, `table`, and `tree` take a runtime dep on `reka-ui` (they wrap Reka's headless primitives — pagination, dialog/popover/hover-card/tooltip/menu, the form-input families, the atomic separator/avatar/aspect-ratio/visually-hidden elements, the stepper, `<Presence>`-driven expansion-row unmount delay, and `TreeRoot` / `TreeItem` for roving focus, typeahead and the visible-row flatten respectively). `theme-tailwind` is designed to pair with `@vuecs/design` (Tailwind v4 + CSS-variable tokens); `theme-bootstrap` and `theme-bulma` each ship an optional bridge mapping their framework's runtime CSS variables (`--bs-*`, `--bulma-*`) onto the design-system tokens. Nuxt consumers install `@vuecs/nuxt` regardless of theme; the module's palette / color-mode SSR plugins dispatch through whatever themes the user installs.
 
 ## Documentation Site
 

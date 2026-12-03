@@ -6,8 +6,7 @@ export default defineConfig({
     test: {
         include: ['test/unit/**/*.{test,spec}.{js,ts}'],
         typecheck: {
-            // Drift guard for the structural `PaginationStore` binding: a
-            // `@vuecs/filters` `FilterStore` must stay assignable. Consumes
+            // Type guard for the `@vuecs/filters` store binding. Consumes
             // the BUILT `dist` declarations of both packages.
             enabled: true,
             checker: 'vue-tsc',

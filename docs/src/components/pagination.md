@@ -3,8 +3,10 @@
 Paginates a list by offset/limit, emitting `load` events when the user navigates pages. Built on top of [Reka UI](https://reka-ui.com/)'s headless pagination primitives — accessible by default, with edge-aware rendering (first/last anchors plus ellipses for large page counts).
 
 ```bash
-npm install @vuecs/pagination
+npm install @vuecs/pagination @vuecs/filters @vuecs/forms @vuecs/button @vuecs/overlays
 ```
+
+`@vuecs/filters` (and its own peers `forms`, `button` and `overlays`) are peer dependencies: `usePaginationState` keeps the page in a filters store.
 
 ## Basic usage
 
@@ -144,7 +146,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 
 ## Page in the URL
 
-`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSort`](/components/table#sort-in-the-url): the store is any `{ values, set }` object, so a [`@vuecs/filters`](/components/filters#stores-and-state) store fits as is, and one store can carry the filters, the sort and the page.
+`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSort`](/components/table#sort-in-the-url): the store is a [`@vuecs/filters`](/components/filters#stores-and-state) store (`createRouteFilterStore` or `createMemoryFilterStore`), and one store can carry the filters, the sort and the page. `@vuecs/filters` is a peer dependency of `@vuecs/pagination`.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

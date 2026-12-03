@@ -1,5 +1,6 @@
 import { computed, toValue } from 'vue';
-import type { PaginationState, PaginationStateOptions, PaginationStore } from './types';
+import type { FilterStore } from '@vuecs/filters';
+import type { PaginationState, PaginationStateOptions } from './types';
 
 const PAGE_PATTERN = /^[0-9]+$/;
 
@@ -20,8 +21,8 @@ function readOwn(record: Record<string, string>, key: string): string {
 }
 
 /**
- * A pagination's page, read from and written to a string-valued store
- * (a route query, a filter store). Page 1 is stored as no key, so an
+ * A pagination's page, read from and written to a `@vuecs/filters` store
+ * (memory or the route query). Page 1 is stored as no key, so an
  * unpaged view keeps a clean URL.
  *
  * The returned `store` wraps the given one: a patch that changes any other
@@ -30,7 +31,7 @@ function readOwn(record: Record<string, string>, key: string): string {
  * store). Nothing is written when the store changes from outside, so
  * back / forward keeps the page it restores.
  */
-export function usePaginationState(store: PaginationStore, options: PaginationStateOptions): PaginationState {
+export function usePaginationState(store: FilterStore, options: PaginationStateOptions): PaginationState {
     const key = options.key ?? 'page';
 
     const page = computed(() => parsePage(readOwn(store.values.value, key)));
@@ -45,7 +46,7 @@ export function usePaginationState(store: PaginationStore, options: PaginationSt
         store.set({ [key]: Number.isSafeInteger(value) && value > 1 ? String(value) : '' });
     };
 
-    const wrapped: PaginationStore = {
+    const wrapped: FilterStore = {
         values: store.values,
         set(patch) {
             const current = store.values.value;

@@ -1,5 +1,6 @@
 import type { ComponentDefaultValues, CoreOptions, ThemeElementDefinition } from '@vuecs/core';
-import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
+import type { FilterStore } from '@vuecs/filters';
+import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 
 export type PaginationMeta = {
     busy?: boolean;
@@ -42,15 +43,6 @@ declare module '@vuecs/core' {
     }
 }
 
-/**
- * The string-valued store `usePaginationState` reads and writes. Structural,
- * so any store of this shape (e.g. a `@vuecs/filters` `FilterStore`) fits.
- */
-export type PaginationStore = {
-    values: Readonly<Ref<Record<string, string>>>;
-    set(patch: Record<string, string | null | undefined>): void;
-};
-
 /** Options of `usePaginationState`. */
 export type PaginationStateOptions = {
     /** The store key the page is kept under. Defaults to `'page'`. */
@@ -73,7 +65,7 @@ export type PaginationState = {
      * The given store, wrapped: a patch that changes another key also clears
      * the page in the same patch. Pass it to `useFilterState` / `useTableSort`.
      */
-    store: PaginationStore;
+    store: FilterStore;
 };
 
 export type Options = CoreOptions;

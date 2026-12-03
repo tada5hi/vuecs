@@ -6,12 +6,12 @@ import {
 import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
 import { ref, shallowRef } from 'vue';
 import { usePaginationState } from '../../src';
-import type { PaginationStore } from '../../src';
+import type { FilterStore, FilterStorePatch } from '@vuecs/filters';
 
 function createStore(initial: Record<string, string> = {}) {
     const values = shallowRef<Record<string, string>>(initial);
-    const calls: Array<Record<string, string | null | undefined>> = [];
-    const store: PaginationStore = {
+    const calls: FilterStorePatch[] = [];
+    const store: FilterStore = {
         values,
         set(patch) {
             calls.push(patch);
