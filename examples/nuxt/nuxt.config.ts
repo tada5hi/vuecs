@@ -37,11 +37,6 @@ export default defineNuxtConfig({
     modules: [
         path.join(__dirname, '..', '..', 'packages', 'nuxt', 'src', 'module'),
     ],
-    typescript: {
-        // Run vue-tsc (via vite-plugin-checker) alongside `nuxi dev` only;
-        // production builds stay checker-free.
-        typeCheck: 'dev',
-    },
     vite: { plugins: [tailwindcss()] },
     vuecs: {
         // Tokens are auto-injected by @vuecs/nuxt; we already import @vuecs/design
