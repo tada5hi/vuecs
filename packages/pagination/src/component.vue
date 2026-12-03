@@ -71,6 +71,12 @@ const paginationProps = {
     siblingCount: { type: Number, default: 1 },
     /** When true, renders First / Last edge buttons. Forwarded to Reka `showEdges`. */
     showEdges: { type: Boolean, default: true },
+    /**
+     * When true, an `offset` past the last page (e.g. after `total` shrinks)
+     * emits one `load` for the last valid page. Forwarded to Reka `clampPage`.
+     * Keep the previous `total` while loading: a temporary `0` resets the page.
+     */
+    clampPage: { type: Boolean, default: false },
     /** Icon name (Iconify format) for the First button. `undefined` falls through to the DefaultsManager; `''` suppresses. */
     firstIcon: { type: String, default: undefined },
     /** Icon name (Iconify format) for the Previous button. `undefined` falls through to the DefaultsManager; `''` suppresses. */
@@ -268,6 +274,7 @@ export default defineComponent({
         :items-per-page="effectiveLimit"
         :sibling-count="siblingCount"
         :show-edges="showEdges"
+        :clamp-page="clampPage"
         :page="currentPage"
         :disabled="busy"
         :class="theme.root || undefined"

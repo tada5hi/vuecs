@@ -518,4 +518,82 @@ describe('VCPagination', () => {
             expect(findPageButton(wrapper, 3)!.attributes('aria-label')).toBe('Pagina 3');
         });
     });
+
+    describe('clampPage', () => {
+        const mountAt = (props: Record<string, unknown>) => mount(VCPagination, {
+            props: {
+                total: 100,
+                limit: 10,
+                offset: 80,
+                ...props,
+            },
+            global: { plugins: [themePlugin] },
+        });
+
+        it('defaults to false: a shrinking total leaves the offset alone', async () => {
+            const wrapper = mountAt({});
+
+            await wrapper.setProps({ total: 30 });
+            await nextTick();
+
+            expect(wrapper.props('clampPage')).toBe(false);
+            expect(wrapper.emitted('load')).toBeFalsy();
+        });
+
+        it('emits exactly one load for the last valid page when total shrinks', async () => {
+            const wrapper = mountAt({ clampPage: true });
+
+            expect(wrapper.emitted('load')).toBeFalsy();
+
+            await wrapper.setProps({ total: 30 });
+            await nextTick();
+
+            expect(wrapper.emitted('load')).toEqual([[{
+                page: 3,
+                offset: 20,
+                limit: 10,
+                total: 3,
+            }]]);
+        });
+
+        it('corrects an out-of-range offset on mount', () => {
+            const wrapper = mountAt({ clampPage: true, total: 30 });
+
+            expect(wrapper.emitted('load')).toEqual([[{
+                page: 3,
+                offset: 20,
+                limit: 10,
+                total: 3,
+            }]]);
+        });
+
+        it('suppresses the correction while busy', async () => {
+            const wrapper = mountAt({ clampPage: true, busy: true });
+
+            await wrapper.setProps({ total: 30 });
+            await nextTick();
+
+            expect(wrapper.emitted('load')).toBeFalsy();
+
+            // Re-checked on the next page-count change once idle.
+            await wrapper.setProps({ busy: false, total: 20 });
+            await nextTick();
+
+            expect(wrapper.emitted('load')).toEqual([[{
+                page: 2,
+                offset: 10,
+                limit: 10,
+                total: 2,
+            }]]);
+        });
+
+        it('does not emit when total drops to 0', async () => {
+            const wrapper = mountAt({ clampPage: true });
+
+            await wrapper.setProps({ total: 0 });
+            await nextTick();
+
+            expect(wrapper.emitted('load')).toBeFalsy();
+        });
+    });
 });
