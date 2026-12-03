@@ -6,7 +6,7 @@ import {
 } from '@vuecs/design';
 import { inject } from 'vue';
 // Side-effect import: loads the `Config['nonce']` augmentation.
-import '../../config';
+import '../config';
 // @ts-expect-error resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRuntimeConfig } from '#imports';
