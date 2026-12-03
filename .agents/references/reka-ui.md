@@ -285,8 +285,9 @@ Forwarded 2.12 props: `PinInputRoot.requireComplete` → `VCFormPin`
 `requireComplete` (`packages/forms/src/components/form-pin/FormPin.vue`);
 `PaginationRoot.clampPage` → `VCPagination` `clampPage`
 (`packages/pagination/src/component.vue`). Reka's clamp watcher emits
-`update:page` once, which vuecs's `onPageUpdate` turns into one `load` (dropped
-while `busy`, like any navigation).
+`update:page` once, which vuecs's `onPageUpdate` turns into one `load`. A
+correction emitted while `busy` is held and re-checked on `nextTick` after
+`busy` ends (Reka never re-emits it on its own).
 
 ### Stale dist when iterating
 

@@ -188,7 +188,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 ```
 
 - **Keep the previous `total` while loading.** Update `total` from the response, not to a placeholder at request start: an interim smaller total would trigger a correction for a page you didn't ask for.
-- **`busy` suppresses the correction** like any other navigation — it is dropped, not queued. The range is re-checked the next time the page count or `offset` changes.
+- **`busy` holds the correction.** A correction that arrives while `busy` is emitted once `busy` ends, and only if the `offset` is still out of range — so a parent that already moved the `offset` while loading gets no extra `load`.
 - A `total` of `0` renders a single page and never emits `load`.
 
 ## Slots

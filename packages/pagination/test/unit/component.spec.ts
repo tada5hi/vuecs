@@ -574,17 +574,31 @@ describe('VCPagination', () => {
             }]]);
         });
 
-        it('suppresses the correction while busy', async () => {
+        it('holds a correction while busy and emits it once busy ends', async () => {
             const wrapper = mountAt({ clampPage: true, busy: true });
 
             await wrapper.setProps({ total: 30 });
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.emitted('load')).toBeFalsy();
 
-            // Re-checked on the next page-count change once idle.
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+
+            expect(wrapper.emitted('load')).toEqual([[{
+                page: 3,
+                offset: 20,
+                limit: 10,
+                total: 3,
+            }]]);
+        });
+
+        it('emits once when busy ends together with another page-count change', async () => {
+            const wrapper = mountAt({ clampPage: true, busy: true });
+
+            await wrapper.setProps({ total: 30 });
             await wrapper.setProps({ busy: false, total: 20 });
-            await nextTick();
+            await flushPromises();
 
             expect(wrapper.emitted('load')).toEqual([[{
                 page: 2,
@@ -592,6 +606,73 @@ describe('VCPagination', () => {
                 limit: 10,
                 total: 2,
             }]]);
+        });
+
+        it('applies a correction from a mutate()-style busy sequence', async () => {
+            const total = ref(81);
+            const busy = ref(false);
+            const loads: PaginationMeta[] = [];
+
+            mount(defineComponent({
+                setup() {
+                    return () => h(VCPagination, {
+                        total: total.value,
+                        limit: 10,
+                        offset: 80,
+                        busy: busy.value,
+                        clampPage: true,
+                        onLoad: (meta: PaginationMeta) => {
+                            loads.push(meta); 
+                        },
+                    });
+                },
+            }), { global: { plugins: [themePlugin] } });
+
+            // `@vuecs/data`'s `mutate()`: `busy` ends a microtask after the
+            // mutation shrank `total`, after Reka's one-off clamp emit.
+            const mutate = async (fn: () => Promise<void>) => {
+                busy.value = true;
+
+                try {
+                    await fn();
+                } finally {
+                    busy.value = false;
+                }
+            };
+
+            await mutate(async () => {
+                await Promise.resolve();
+                total.value = 80;
+            });
+            await flushPromises();
+
+            expect(loads).toEqual([{
+                page: 8,
+                offset: 70,
+                limit: 10,
+                total: 8,
+            }]);
+        });
+
+        it('emits nothing when the parent fixed the offset while busy', async () => {
+            const wrapper = mountAt({ clampPage: true, busy: true });
+
+            await wrapper.setProps({ total: 30 });
+            await wrapper.setProps({ offset: 20 });
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+
+            expect(wrapper.emitted('load')).toBeFalsy();
+        });
+
+        it('emits nothing when busy toggles without a pending correction', async () => {
+            const wrapper = mountAt({ clampPage: true });
+
+            await wrapper.setProps({ busy: true });
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+
+            expect(wrapper.emitted('load')).toBeFalsy();
         });
 
         it('does not emit when total drops to 0', async () => {
