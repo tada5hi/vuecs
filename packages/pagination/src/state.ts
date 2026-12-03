@@ -40,8 +40,9 @@ function readOwn(record: Record<string, string>, key: string): string {
  * store). Nothing is written when the store changes from outside, so
  * back / forward keeps the page it restores.
  *
- * A change of `limit` returns to page 1, unless the page changed in the
- * same flush (back / forward over a route that holds both).
+ * A change of `limit` returns to page 1 when the store did not change in
+ * the same flush; a limit read from the store (back / forward over a route
+ * that holds both) keeps the page that arrives with it.
  */
 export function usePaginationState(store: FilterStore, options: PaginationStateOptions): PaginationState {
     const key = options.key ?? 'page';
@@ -52,10 +53,13 @@ export function usePaginationState(store: FilterStore, options: PaginationStateO
     const offset = computed(() => (page.value - 1) * limit.value);
 
     // A watcher, not the wrapped store: a limit change need not be a store
-    // write (a ref, a prop). Compared on the raw value, so a flush that
-    // changes the limit and the page together keeps the page.
-    watch([limit, raw], ([nextLimit, nextRaw], [prevLimit, prevRaw]) => {
-        if (nextLimit !== prevLimit && nextRaw === prevRaw && nextRaw !== '') {
+    // write (a ref, a prop). Only a limit that changes while the store does
+    // not is a local edit. A limit read from the store changes with it
+    // (back / forward, an edited URL), and the page that arrives along with
+    // it is kept, even when it is the same number; a limit written through
+    // the wrapped store already clears the page in its own patch.
+    watch([limit, store.values], ([nextLimit, nextValues], [prevLimit, prevValues]) => {
+        if (nextLimit !== prevLimit && nextValues === prevValues && raw.value !== '') {
             store.set({ [key]: '' });
         }
     });

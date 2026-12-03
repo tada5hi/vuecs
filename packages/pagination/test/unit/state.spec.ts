@@ -101,6 +101,22 @@ describe('usePaginationState', () => {
         expect(calls).toEqual([]);
     });
 
+    it('should keep the same page when the store brings a new limit with it', async () => {
+        const {
+            store,
+            values,
+            calls,
+        } = createStore({ limit: '10', page: '3' });
+        const state = usePaginationState(store, { limit: () => Number(values.value.limit) });
+
+        values.value = { limit: '20', page: '3' };
+        await nextTick();
+
+        expect(calls).toEqual([]);
+        expect(state.page.value).toBe(3);
+        expect(state.offset.value).toBe(40);
+    });
+
     it('should keep a page that changes in the same flush as the limit', async () => {
         const {
             store,

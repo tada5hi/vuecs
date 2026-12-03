@@ -191,6 +191,36 @@ describe('usePaginationState over a route store', () => {
         expect(state.offset.value).toBe(40);
     });
 
+    it('should keep the page that back / forward restores when only the limit differs', async () => {
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: [{ path: '/', component: { template: '<div />' } }],
+        });
+
+        await router.push('/?limit=20&page=3');
+        await router.isReady();
+
+        const store = createRouteFilterStore(router);
+        const state = usePaginationState(store, { limit: () => Number(store.values.value.limit ?? 10) });
+
+        await router.push('/?limit=10&page=3');
+        await settle();
+        expect(router.currentRoute.value.fullPath).toBe('/?limit=10&page=3');
+
+        const navigations: string[] = [];
+
+        router.afterEach((to) => {
+            navigations.push(to.fullPath);
+        });
+
+        router.back();
+        await settle();
+
+        expect(router.currentRoute.value.fullPath).toBe('/?limit=20&page=3');
+        expect(navigations).toEqual(['/?limit=20&page=3']);
+        expect(state.offset.value).toBe(40);
+    });
+
     it('should change a limit written through its store and return to page 1 in one navigation', async () => {
         const router = createRouter({
             history: createMemoryHistory(),

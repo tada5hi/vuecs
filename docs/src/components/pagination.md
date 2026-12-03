@@ -167,7 +167,7 @@ A change of the filters or the order must return to page 1, because an offset pa
 
 `page` and `offset` are plain reads of the store, and nothing is written when the store changes from outside, so a page that arrives with back / forward or an edited URL is the page shown.
 
-A change of `limit` also returns to page 1: a watcher clears the page once the limit changes and the page did not change in the same flush, so back / forward over a route that holds both the limit and the page keeps the page it restores. When the limit lives in the store (`?limit=`), write it through `pagination.store`: the page reset then rides in the same patch, one navigation instead of two.
+A change of `limit` also returns to page 1: a watcher clears the page once the limit changes while the store does not (a ref or a prop), so a limit read from the store (back / forward or an edited URL holding both the limit and the page) keeps the page that arrives with it, even when it is the same number. When the limit lives in the store (`?limit=`), write it through `pagination.store`: the page reset then rides in the same patch, one navigation instead of two.
 
 Bind the result to `<VCPagination :state>`: the component reads `offset` / `limit` from it instead of the `offset` / `limit` props, and a page change calls `state.set(page)` before it emits `load`.
 
