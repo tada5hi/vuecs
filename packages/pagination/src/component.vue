@@ -74,7 +74,8 @@ const paginationProps = {
     /**
      * When true, an `offset` past the last page (e.g. after `total` shrinks)
      * emits one `load` for the last valid page. Forwarded to Reka `clampPage`.
-     * Keep the previous `total` while loading: a temporary `0` resets the page.
+     * Keep the previous `total` while loading: an interim smaller (non-zero)
+     * `total` triggers a correction. A `total` of `0` never does.
      */
     clampPage: { type: Boolean, default: false },
     /** Icon name (Iconify format) for the First button. `undefined` falls through to the DefaultsManager; `''` suppresses. */

@@ -4,11 +4,18 @@ import {
     expect,
     it,
 } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { installDefaultsManager, installThemeManager } from '@vuecs/core';
 import type { App } from 'vue';
-import { computed, nextTick, ref } from 'vue';
+import {
+    computed,
+    defineComponent,
+    h,
+    nextTick,
+    ref,
+} from 'vue';
 import { VCPagination } from '../../src';
+import type { PaginationMeta } from '../../src';
 
 const themePlugin = {
     install: (app: any) => {
@@ -594,6 +601,48 @@ describe('VCPagination', () => {
             await nextTick();
 
             expect(wrapper.emitted('load')).toBeFalsy();
+        });
+
+        it('keeps the offset page after a temporary total of 0', async () => {
+            const wrapper = mountAt({ clampPage: true, offset: 50 });
+
+            await wrapper.setProps({ total: 0 });
+            await wrapper.setProps({ total: 100 });
+            await flushPromises();
+
+            expect(wrapper.emitted('load')).toBeFalsy();
+            expect(wrapper.find('[data-selected]').text()).toBe('6');
+        });
+
+        it('emits once when the parent applies the corrected offset', async () => {
+            const offset = ref(80);
+            const total = ref(100);
+            const loads: PaginationMeta[] = [];
+
+            mount(defineComponent({
+                setup() {
+                    return () => h(VCPagination, {
+                        total: total.value,
+                        limit: 10,
+                        offset: offset.value,
+                        clampPage: true,
+                        onLoad: (meta: PaginationMeta) => {
+                            loads.push(meta);
+                            offset.value = meta.offset;
+                        },
+                    });
+                },
+            }), { global: { plugins: [themePlugin] } });
+
+            total.value = 30;
+            await flushPromises();
+
+            expect(loads).toEqual([{
+                page: 3,
+                offset: 20,
+                limit: 10,
+                total: 3,
+            }]);
         });
     });
 });
