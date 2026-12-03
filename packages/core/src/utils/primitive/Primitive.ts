@@ -49,7 +49,11 @@ export const VCPrimitive = defineComponent({
         const asTag = props.asChild ? 'template' : props.as;
 
         if (typeof asTag === 'string' && SELF_CLOSING_TAGS.includes(asTag)) {
-            return () => h(asTag, attrs);
+            return () => {
+                const ariaDisabled = ariaDisabledAttr(asTag, attrs);
+
+                return h(asTag, ariaDisabled ? { ...attrs, 'aria-disabled': ariaDisabled } : attrs);
+            };
         }
 
         if (asTag !== 'template') {

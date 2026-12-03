@@ -304,6 +304,19 @@ describe('VCPrimitive — disabled semantics', () => {
         expect(wrapper.attributes('aria-disabled')).toBe('true');
     });
 
+    it.each(['img', 'area'])('adds aria-disabled to a disabled self-closing `%s`', (as) => {
+        const wrapper = mount(VCPrimitive, { props: { as }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+    });
+
+    it('leaves a native self-closing `input` to its disabled attribute', () => {
+        const wrapper = mount(VCPrimitive, { props: { as: 'input' }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('disabled')).toBe('');
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
     it('treats an empty-string disabled attribute as disabled', () => {
         const wrapper = mount(VCPrimitive, { props: { as: 'a' }, attrs: { disabled: '' } });
 
