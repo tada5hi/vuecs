@@ -58,6 +58,8 @@ const formPinProps = {
     disabled: { type: Boolean, default: false },
     /** Marks the underlying form field as required. */
     required: { type: Boolean, default: false },
+    /** When `true` and `required`, every rendered cell must be filled before the form can be submitted. */
+    requireComplete: { type: Boolean, default: false },
     /** Form-field name for HTML form submission. */
     name: { type: String, default: undefined },
     /** Element id for the root pin input. */
@@ -91,6 +93,7 @@ export default defineComponent({
                     otp: props.otp,
                     disabled: props.disabled,
                     required: props.required,
+                    requireComplete: props.requireComplete,
                     'onUpdate:modelValue': (value: FormPinModelValue) => emit('update:modelValue', value),
                     onComplete: (value: FormPinModelValue) => emit('complete', value),
                     class: theme.value.root || undefined,

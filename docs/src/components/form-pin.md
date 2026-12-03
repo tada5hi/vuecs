@@ -41,6 +41,17 @@ const code = ref<string[]>([]);
   </template>
 </Demo>
 
+## Requiring a complete PIN
+
+`required` alone only asks for *some* value — a PIN with two of six cells filled still submits. Add `require-complete` to make the form's native validation reject a partially filled PIN:
+
+```vue
+<form @submit.prevent="verify">
+    <VCFormPin v-model="code" name="code" :length="6" required require-complete />
+    <button type="submit">Verify</button>
+</form>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -53,6 +64,7 @@ const code = ref<string[]>([]);
 | `otp` | `boolean` | `false` | Set `autocomplete="one-time-code"` for mobile SMS autofill |
 | `disabled` | `boolean` | `false` | Disable interaction |
 | `required` | `boolean` | `false` | Form-required attribute |
+| `requireComplete` | `boolean` | `false` | With `required`, block form submission until every cell is filled (not just one) |
 | `name` | `string` | `undefined` | Form-submission name |
 | `id` | `string` | `undefined` | Root id |
 | `themeClass` | `Partial<FormPinThemeClasses>` | `undefined` | Per-instance theme override |
