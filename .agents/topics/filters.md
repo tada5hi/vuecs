@@ -16,6 +16,10 @@ A value that is not a non-empty string (an array, `''`) is not read from the que
 
 `VCFormSelect` refuses an option valued `''`. `VCFilterSelect` and `VCFilterChoice` therefore carry "any" as `FILTER_ANY_VALUE` (`'__any'`) inside the control and as `''` outside it, so a consumer never sees the sentinel and a store never holds it. A real option must not use that value.
 
+## Multiple values
+
+`multiple` on `VCFilterChoice` and `VCFilterSelect` keeps the model a string, so the one-string-per-key store contract holds: the selected values in option order, joined by `separator` (default `FILTER_VALUE_SEPARATOR`, `,`), `''` for "any". `splitFilterValues` / `joinFilterValues` are the exported read/write pair a consumer's query builder uses. A model with an entry that is not an option value (a query-syntax marker such as `!a`, a value from another writer) shows nothing selected, not a partial selection, and the next pick replaces the whole value; do not merge a pick into such a value. `VCFilterChoice multiple` renders a segmented `VCFormCheckboxGroup` with the "any" sentinel as its first item: picking it emits `''`, picking a value while it is active drops it. `VCFilterSelect multiple` renders `VCFormSelectSearch` with an array model and no "any" option (`withAny` is ignored). Both drop an update that equals the current model.
+
 ## vue-router boundary
 
 `vue-router` is an optional peer. Only `src/router/` imports it, reached through the `@vuecs/filters/router` subpath. The main entry never references `vue-router`, so an app without a router never resolves it.

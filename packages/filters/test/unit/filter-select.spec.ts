@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { VCFormSelect } from '@vuecs/forms';
+import { VCFormSelect, VCFormSelectSearch } from '@vuecs/forms';
 import vuecsFilters, { FILTER_ANY_VALUE, VCFilterSelect } from '../../src';
 
 const options = [{ value: 'admin', label: 'Admin' }, { value: 'user', label: 'User' }];
@@ -69,5 +69,73 @@ describe('<VCFilterSelect>', () => {
         await wrapper.setProps({ modelValue: 'true' });
         await nextTick();
         expect(wrapper.get('[role="combobox"]').text()).toContain('Yes');
+    });
+});
+
+describe('<VCFilterSelect multiple>', () => {
+    const many = [
+        { value: 'identity', label: 'Identity' },
+        { value: 'entity', label: 'Entity' },
+        { value: 2, label: 'Two' },
+    ];
+    const mountMultiple = (props: Record<string, unknown> = {}) => mountSelect({
+        options: many,
+        multiple: true,
+        ...props,
+    });
+
+    it('renders a multi-select search with an array model and no any option', () => {
+        const wrapper = mountMultiple({ modelValue: '' });
+        const search = wrapper.getComponent(VCFormSelectSearch);
+
+        expect(wrapper.findComponent(VCFormSelect).exists()).toBe(false);
+        expect(search.props('modelValue')).toEqual([]);
+        expect((search.props('options') as { value: unknown }[]).map((o) => o.value)).toEqual(['identity', 'entity', '2']);
+        expect(search.props('placeholder')).toBe('Any');
+        expect(wrapper.get('input').attributes('aria-label')).toBe('Role');
+    });
+
+    it('shows the joined values as selected', () => {
+        const search = mountMultiple({ modelValue: '2,identity' }).getComponent(VCFormSelectSearch);
+
+        expect(search.props('modelValue')).toEqual(['identity', '2']);
+        expect(search.props('placeholder')).toBe('...');
+        expect(mountMultiple({ modelValue: 'identity;entity', separator: ';' })
+            .getComponent(VCFormSelectSearch).props('modelValue')).toEqual(['identity', 'entity']);
+    });
+
+    it('joins picked values in option order and clears to an empty string', async () => {
+        const wrapper = mountMultiple({ modelValue: 'entity' });
+        const search = wrapper.getComponent(VCFormSelectSearch);
+
+        await search.vm.$emit('update:modelValue', ['entity', 'identity']);
+        await search.vm.$emit('update:modelValue', []);
+        await search.vm.$emit('update:modelValue', ['entity']);
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['identity,entity'], ['']]);
+    });
+
+    it('picks through the dropdown', async () => {
+        const wrapper = mountMultiple({ modelValue: 'entity' });
+
+        await wrapper.get('input').trigger('focus');
+        await nextTick();
+
+        const item = wrapper.findAll('[role="option"]').find((option) => option.text().includes('Identity'));
+
+        await item!.trigger('mousedown');
+        await item!.trigger('click');
+
+        expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['identity,entity']);
+    });
+
+    it('shows nothing selected for a value it cannot show, and replaces it on change', async () => {
+        const wrapper = mountMultiple({ modelValue: '!identity' });
+        const search = wrapper.getComponent(VCFormSelectSearch);
+
+        expect(search.props('modelValue')).toEqual([]);
+
+        await search.vm.$emit('update:modelValue', ['entity']);
+        expect(wrapper.emitted('update:modelValue')).toEqual([['entity']]);
     });
 });
