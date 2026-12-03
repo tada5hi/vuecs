@@ -111,6 +111,15 @@ describe('usePaginationState', () => {
         ]);
     });
 
+    it('should not write a page that would not read back', () => {
+        const { store, calls } = createStore();
+        const state = usePaginationState(store, { limit: 10 });
+
+        state.set(Infinity);
+        state.set(1e21);
+        expect(calls).toEqual([{ page: '' }, { page: '' }]);
+    });
+
     it('should floor a fractional page', () => {
         const { store, calls } = createStore();
         const state = usePaginationState(store, { limit: 10 });

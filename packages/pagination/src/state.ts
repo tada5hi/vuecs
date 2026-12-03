@@ -40,7 +40,9 @@ export function usePaginationState(store: PaginationStore, options: PaginationSt
     const set = (next: number): void => {
         const value = Math.floor(next);
 
-        store.set({ [key]: value > 1 ? String(value) : '' });
+        // A page that does not read back (`Infinity`, beyond the safe
+        // integers) is not written: it would sit in the URL as page 1.
+        store.set({ [key]: Number.isSafeInteger(value) && value > 1 ? String(value) : '' });
     };
 
     const wrapped: PaginationStore = {
