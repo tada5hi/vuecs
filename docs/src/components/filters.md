@@ -193,7 +193,7 @@ A select with an "any" option. The select refuses an option valued `''`, so "any
 | `multiple` | `boolean` | `false` | Select several values (see [Multiple values](#multiple-values)). |
 | `separator` | `string` | `','` | With `multiple`: separator between the values in the model. |
 
-With `multiple`, the control is a searchable multi-select (`<VCFormSelectSearch>` with an array model). An empty selection is "any", so there is no "any" option; `anyLabel` is the placeholder while nothing is selected.
+With `multiple`, the control is a searchable multi-select (`<VCFormSelectSearch>` with an array model). An empty selection is "any", so there is no "any" option; `anyLabel` is the placeholder while the model is `''`.
 
 ### `<VCFilterChoice>`
 

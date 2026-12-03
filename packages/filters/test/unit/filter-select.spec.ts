@@ -138,4 +138,19 @@ describe('<VCFilterSelect multiple>', () => {
         await search.vm.$emit('update:modelValue', ['entity']);
         expect(wrapper.emitted('update:modelValue')).toEqual([['entity']]);
     });
+
+    it('shows the any placeholder only for an empty model', async () => {
+        const wrapper = mountMultiple({ modelValue: '!identity' });
+        const placeholder = () => wrapper.getComponent(VCFormSelectSearch).props('placeholder');
+
+        // An unshowable value still filters: it is not "any".
+        expect(placeholder()).not.toBe('Any');
+
+        // Options still loading: the value is not "any" either.
+        await wrapper.setProps({ modelValue: 'identity', options: [] });
+        expect(placeholder()).not.toBe('Any');
+
+        await wrapper.setProps({ modelValue: ',' });
+        expect(placeholder()).toBe('Any');
+    });
 });

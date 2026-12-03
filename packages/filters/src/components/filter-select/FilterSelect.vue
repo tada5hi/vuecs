@@ -5,7 +5,12 @@ import { useComponentDefaults } from '@vuecs/core';
 import type { FormOption } from '@vuecs/forms';
 import { VCFormSelect, VCFormSelectSearch } from '@vuecs/forms';
 import { FILTER_VALUE_SEPARATOR } from '../../constants';
-import { resolveAnyValue, resolveFilterSelection, serializeFilterSelection } from '../../helpers';
+import {
+    resolveAnyValue,
+    resolveFilterSelection,
+    serializeFilterSelection,
+    splitFilterValues,
+} from '../../helpers';
 import type { FilterSelectDefaults } from './types';
 
 const filterSelectProps = {
@@ -15,7 +20,7 @@ const filterSelectProps = {
     options: { type: Array as PropType<FormOption[]>, required: true as const },
     /** Accessible name of the control. */
     label: { type: String, required: true as const },
-    /** Label of the "any" option (with `multiple`: the placeholder while nothing is selected). Falls back to the `filterSelect` defaults (`Any`). */
+    /** Label of the "any" option (with `multiple`: the placeholder while the model is empty). Falls back to the `filterSelect` defaults (`Any`). */
     anyLabel: { type: String, default: undefined },
     /** Whether an "any" option is offered. Ignored with `multiple`, where an empty selection is "any". */
     withAny: { type: Boolean, default: true },
@@ -56,7 +61,11 @@ export default defineComponent({
                 return h(VCFormSelectSearch, {
                     modelValue: selection,
                     options,
-                    placeholder: selection.length > 0 ? undefined : (props.anyLabel ?? defaults.value.anyLabel),
+                    // "Any" only for an empty model: an unshowable value (or one
+                    // whose options are still loading) still filters.
+                    placeholder: splitFilterValues(props.modelValue, props.separator).length === 0 ?
+                        (props.anyLabel ?? defaults.value.anyLabel) :
+                        undefined,
                     'aria-label': props.label,
                     'onUpdate:modelValue': (next: unknown) => {
                         const value = serializeFilterSelection(Array.isArray(next) ? next : [], values, props.separator);
