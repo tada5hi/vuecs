@@ -75,6 +75,49 @@ describe('usePaginationState over a route store', () => {
         expect(router.currentRoute.value.fullPath).toBe('/?q=b');
     });
 
+    it('should return to page 1 when a filter write follows a page write in one tick', async () => {
+        const {
+            state,
+            filters,
+            router,
+            navigations,
+        } = await setup('/?q=a');
+
+        state.set(3);
+        filters.set({ q: 'b' });
+        await settle();
+
+        expect(navigations).toEqual(['/?q=b']);
+        expect(router.currentRoute.value.fullPath).toBe('/?q=b');
+    });
+
+    it('should return to page 1 when a filter write lands while a page navigation is pending', async () => {
+        const {
+            state,
+            filters,
+            router,
+        } = await setup('/?q=a');
+
+        const gate = Promise.withResolvers<void>();
+        const release = () => gate.resolve();
+        let hold = true;
+
+        router.beforeEach(() => (hold ? gate.promise : undefined));
+
+        state.set(3);
+        await flushPromises();
+        hold = false;
+
+        expect(router.currentRoute.value.fullPath).toBe('/?q=a');
+
+        filters.set({ q: 'b' });
+        await flushPromises();
+        release();
+        await settle();
+
+        expect(router.currentRoute.value.fullPath).toBe('/?q=b');
+    });
+
     it('should reset the filters and the page in one navigation', async () => {
         const {
             filters,

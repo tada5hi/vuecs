@@ -48,8 +48,10 @@ export function usePaginationState(store: PaginationStore, options: PaginationSt
         set(patch) {
             const current = store.values.value;
 
+            // No check that a page is set: `values` can lag a page write
+            // still on its way (a route store's batch or pending navigation),
+            // and clearing an unset key changes nothing.
             const resets = !Object.hasOwn(patch, key) &&
-                readOwn(current, key) !== '' &&
                 Object.entries(patch).some(([name, value]) => (value ?? '') !== readOwn(current, name));
 
             store.set(resets ? { ...patch, [key]: '' } : patch);

@@ -177,13 +177,13 @@ describe('usePaginationState', () => {
         expect(state.page.value).toBe(2);
     });
 
-    it('should not add the page key to a patch when there is no page', () => {
+    it('should clear the page even when the values show none, as a page write may still be on its way', () => {
         const { store, calls } = createStore({ q: 'a' });
         const state = usePaginationState(store, { limit: 10 });
 
         state.store.set({ q: 'b' });
 
-        expect(calls).toEqual([{ q: 'b' }]);
+        expect(calls).toEqual([{ q: 'b', page: '' }]);
     });
 
     it('should read the values of the given store through its store', () => {
