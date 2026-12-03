@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { VCFormSelect, VCFormSelectSearch } from '@vuecs/forms';
@@ -127,6 +132,15 @@ describe('<VCFilterSelect multiple>', () => {
         await item!.trigger('click');
 
         expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['identity,entity']);
+    });
+
+    it('warns about a separator longer than one character', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        mountMultiple({ separator: '::' });
+
+        expect(warn.mock.calls.some(([message]) => String(message).includes('custom validator check failed for prop "separator"'))).toBe(true);
+        warn.mockRestore();
     });
 
     it('does not pick a disabled option through the dropdown', async () => {

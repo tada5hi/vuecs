@@ -191,7 +191,7 @@ A select with an "any" option. The select refuses an option valued `''`, so "any
 | `anyLabel` | `string` | `'Any'` | Label of the "any" option. |
 | `withAny` | `boolean` | `true` | Offer the "any" option. Ignored with `multiple`. |
 | `multiple` | `boolean` | `false` | Select several values (see [Multiple values](#multiple-values)). |
-| `separator` | `string` | `','` | With `multiple`: separator between the values in the model. |
+| `separator` | `string` | `','` | With `multiple`: separator between the values in the model. A single character; an option value must not contain it. |
 
 With `multiple`, the control is a searchable multi-select (`<VCFormSelectSearch>` with an array model). An empty selection is "any", so there is no "any" option; `anyLabel` is the placeholder while the model is `''`.
 
