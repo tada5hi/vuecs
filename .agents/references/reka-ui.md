@@ -260,11 +260,34 @@ that "fixes" this precedence would silently revert every row to
 `aria-selected="false"`; `packages/tree/test/unit/tree.spec.ts` asserts the
 rendered attributes on the DOM so the regression fails loudly.
 
-Also note `Slot.ts:21` does `delete firstNonCommentChildren.props?.ref` — a
-template `ref` on the child element is silently dropped (the collection ref
-takes it). Reach the element through the collection instead.
+Before 2.12, `Slot.ts` did `delete firstNonCommentChildren.props?.ref` on the
+child's own props; since 2.12 (#3342) it drops `ref` only from the merged copy,
+so the child's template ref stays bound. `@vuecs/tree` still reaches the
+element through the collection.
 
 Upstream issues to file: 1, 2, 3, 4, 5.
+
+### In-tree `VCPrimitive` port ↔ upstream `Primitive` (synced to reka-ui 2.12)
+
+`@vuecs/core` ports `Primitive` instead of depending on `reka-ui`, so upstream
+fixes don't arrive with a bump — re-diff these files on every Reka release.
+
+| Upstream (`node_modules/reka-ui/src/…`) | vuecs (`packages/core/src/utils/primitive/…`) | Difference |
+|---|---|---|
+| `Primitive/Primitive.ts` → `Primitive` | `Primitive.ts` → `VCPrimitive` | `as` also accepts `Function` (functional components, #1644). Reads `props` / `attrs` through the setup context, not `getCurrentInstance()` + `toRaw` (upstream's per-instance perf tweak, not ported). |
+| `Primitive/Primitive.ts` → `hasTemplate`, `isTemplateObject`, `isSafeTag`, `isUnsafeAs`, `warnUnsafeAs` (2.12, #3271) | `safe-as.ts` (same names) | Object checks go through `isObject()` (excludes arrays; an array is not a template object either way). Dev check reads `globalThis.process?.env?.NODE_ENV`, so the warning isn't stripped at build time; the message is prefixed `[vuecs] VCPrimitive`. A function `as` is never a template object. |
+| `shared/disabledAttr.ts` → `isPlainTag`, `ariaDisabledAttr` (2.12, #3370 / #3327) | `disabled.ts` (same names) | Same rules. `disabledAttr()` (the prop-side helper Reka parts call) is not ported — no vuecs part needs it yet. Divergence: `VCPrimitive` also applies `ariaDisabledAttr` in the self-closing branch (`img`, `area`), which upstream 2.12 skips. |
+| `Primitive/Slot.ts` → `renderSlotChild` + `Slot` | `Slot.ts` → `Slot` (`VCPrimitiveSlot`) | Logic is identical (ref dropped from the merged copy only, #3342; `disabled: false` dropped on a plain child; `aria-disabled` added). vuecs keeps a separate `Slot` component instead of upstream's inlined `renderSlotChild`, so an `asChild` `VCPrimitive` costs two instances. |
+| `shared/renderSlotFragments.ts` | `render-slot-fragments.ts` | None. |
+| `Primitive/usePrimitiveElement.ts` | `use-primitive-element.ts` | `unrefElement` inlined; `currentElement` typed `Element` (Reka: `HTMLElement`). |
+
+Forwarded 2.12 props: `PinInputRoot.requireComplete` → `VCFormPin`
+`requireComplete` (`packages/forms/src/components/form-pin/FormPin.vue`);
+`PaginationRoot.clampPage` → `VCPagination` `clampPage`
+(`packages/pagination/src/component.vue`). Reka's clamp watcher emits
+`update:page` once, which vuecs's `onPageUpdate` turns into one `load`. A
+correction emitted while `busy` is held and re-checked on `nextTick` after
+`busy` ends (Reka never re-emits it on its own).
 
 ### Stale dist when iterating
 

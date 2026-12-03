@@ -12,7 +12,12 @@ import {
     PaginationPrev,
     PaginationRoot,
 } from 'reka-ui';
-import { computed, defineComponent } from 'vue';
+import {
+    computed,
+    defineComponent,
+    nextTick,
+    watch,
+} from 'vue';
 import type { Component, ExtractPublicPropTypes, PropType } from 'vue';
 import type { PaginationDefaults, PaginationMeta, PaginationThemeClasses } from './types';
 import {
@@ -71,6 +76,15 @@ const paginationProps = {
     siblingCount: { type: Number, default: 1 },
     /** When true, renders First / Last edge buttons. Forwarded to Reka `showEdges`. */
     showEdges: { type: Boolean, default: true },
+    /**
+     * When true, an `offset` past the last page (e.g. after `total` shrinks)
+     * emits one `load` for the last valid page. Forwarded to Reka `clampPage`.
+     * A correction that arrives while `busy` is held and emitted once `busy`
+     * ends, if the `offset` is still out of range. Keep the previous `total`
+     * while loading: an interim smaller (non-zero) `total` triggers a
+     * correction. A `total` of `0` never does.
+     */
+    clampPage: { type: Boolean, default: false },
     /** Icon name (Iconify format) for the First button. `undefined` falls through to the DefaultsManager; `''` suppresses. */
     firstIcon: { type: String, default: undefined },
     /** Icon name (Iconify format) for the Previous button. `undefined` falls through to the DefaultsManager; `''` suppresses. */
@@ -220,10 +234,26 @@ export default defineComponent({
             typeof defaults.value.pageLabel === 'function' ? defaults.value.pageLabel(page) : undefined
         );
 
+        // A clamp correction Reka emits while `busy` is remembered instead
+        // of dropped: Reka emits it only once, so it would otherwise be lost
+        // when `busy` ends without a further page-count change.
+        let pendingClamp = false;
+        const isOutOfRange = () => props.clampPage && currentPage.value > pageCount.value;
+
         const onPageUpdate = (newPage: number) => {
-            if (props.busy || newPage === currentPage.value) {
+            if (props.busy) {
+                if (isOutOfRange()) {
+                    pendingClamp = true;
+                }
+
                 return;
             }
+
+            if (newPage === currentPage.value) {
+                return;
+            }
+
+            pendingClamp = false;
 
             const meta: PaginationMeta = {
                 page: newPage,
@@ -234,6 +264,27 @@ export default defineComponent({
 
             emit('load', meta);
         };
+
+        // Deferred to `nextTick`: when `busy` ends in the same flush as a
+        // page-count change, Reka emits the correction itself (clearing
+        // `pendingClamp`) and this must not emit it a second time.
+        watch(() => props.busy, (busy) => {
+            if (busy || !pendingClamp) {
+                return;
+            }
+
+            nextTick(() => {
+                if (!pendingClamp || props.busy) {
+                    return;
+                }
+
+                pendingClamp = false;
+
+                if (isOutOfRange()) {
+                    onPageUpdate(pageCount.value);
+                }
+            });
+        });
 
         // Mirrors Reka's own condition: it only names the root when it renders as `<nav>`.
         const rootAriaLabelAttrs = computed(() => (
@@ -268,6 +319,7 @@ export default defineComponent({
         :items-per-page="effectiveLimit"
         :sibling-count="siblingCount"
         :show-edges="showEdges"
+        :clamp-page="clampPage"
         :page="currentPage"
         :disabled="busy"
         :class="theme.root || undefined"

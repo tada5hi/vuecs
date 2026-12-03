@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+import type { MockInstance } from 'vitest';
 import {
     createCommentVNode,
     defineComponent,
     h,
     mergeProps,
 } from 'vue';
+import type { Slots } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { mount } from '@vue/test-utils';
 import { VCPrimitive } from '../../../src';
 
@@ -191,5 +201,160 @@ describe('VCPrimitive', () => {
         expect(first?.getAttribute('data-x')).toBe('1');
         // Only the first non-comment child carries the merged attrs.
         expect(second?.getAttribute('data-x')).toBeNull();
+    });
+});
+
+describe('VCPrimitive — unsafe `as` values', () => {
+    let warn: MockInstance<typeof console.warn>;
+
+    beforeEach(() => {
+        warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        warn.mockRestore();
+    });
+
+    const ssr = (as: unknown, slot = 'body') => renderToString(h(
+        VCPrimitive,
+        { as: as as string, 'data-x': '1' },
+        { default: () => slot },
+    ));
+
+    it.each([
+        'img src=x onerror=alert(1)',
+        'div onclick=alert(1)',
+        '1div',
+        'di"v',
+        'span>',
+        'script',
+        'IFRAME',
+        'object',
+        'embed',
+        'base',
+        'link',
+        'meta',
+        'noscript',
+        'foo_bar',
+        'foo.bar',
+    ])('renders a div instead of the unsafe tag %j', async (as) => {
+        expect(await ssr(as)).toBe('<div data-x="1">body</div>');
+        expect(warn).toHaveBeenCalled();
+    });
+
+    it.each([
+        'section',
+        'style',
+        'svg',
+        'my-element',
+        'my-el_v1.2',
+    ])('keeps the safe tag %j', async (as) => {
+        expect(await ssr(as)).toBe(`<${as} data-x="1">body</${as}>`);
+        expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['a template object', { template: '<img src=x onerror=alert(1)>' }],
+        ['a template in an `extends` chain', { extends: { template: '<b>x</b>' } }],
+        ['a template in a mixin', { mixins: [{ template: '<b>x</b>' }] }],
+        ['a template with an inherited render', { template: '<b>x</b>', mixins: [{ render: () => null }] }],
+        ['a VNode-shaped object', { __v_isVNode: true, type: 'img' }],
+        ['a Teleport-shaped object', { __isTeleport: true }],
+        ['an owned `__v_raw` marker', { __v_raw: { template: '<b>x</b>' } }],
+    ])('renders a div instead of %s', async (_, as) => {
+        expect(await ssr(as)).toBe('<div data-x="1">body</div>');
+        expect(warn).toHaveBeenCalled();
+    });
+
+    it('keeps compiled and functional components', async () => {
+        const Compiled = defineComponent({
+            template: '<b>ignored</b>',
+            render() {
+                return h('aside', this.$slots.default?.());
+            },
+        });
+        const WithSetup = defineComponent({
+            setup(_, { slots }) {
+                return () => h('section', slots.default?.());
+            },
+        });
+        const Functional = (_: unknown, { slots }: { slots: Slots }) => h('article', slots.default?.());
+
+        expect(await renderToString(h(VCPrimitive, { as: Compiled }, { default: () => 'x' }))).toBe('<aside>x</aside>');
+        expect(await renderToString(h(VCPrimitive, { as: WithSetup }, { default: () => 'x' }))).toBe('<section>x</section>');
+        expect(await renderToString(h(VCPrimitive, { as: Functional }, { default: () => 'x' }))).toBe('<article>x</article>');
+        expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('falls back to a div on the client as well', () => {
+        const wrapper = mount(VCPrimitive, {
+            props: { as: 'img src=x onerror=alert(1)' },
+            slots: { default: () => 'x' },
+        });
+
+        expect(wrapper.element.tagName).toBe('DIV');
+        expect(wrapper.text()).toBe('x');
+    });
+});
+
+describe('VCPrimitive — disabled semantics', () => {
+    it.each(['a', 'div', 'span'])('adds aria-disabled to a disabled `%s`', (as) => {
+        const wrapper = mount(VCPrimitive, { props: { as }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+    });
+
+    it.each(['img', 'area'])('adds aria-disabled to a disabled self-closing `%s`', (as) => {
+        const wrapper = mount(VCPrimitive, { props: { as }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+    });
+
+    it('leaves a native self-closing `input` to its disabled attribute', () => {
+        const wrapper = mount(VCPrimitive, { props: { as: 'input' }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('disabled')).toBe('');
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('treats an empty-string disabled attribute as disabled', () => {
+        const wrapper = mount(VCPrimitive, { props: { as: 'a' }, attrs: { disabled: '' } });
+
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+    });
+
+    it.each(['button', 'fieldset', 'select', 'textarea'])('leaves a native `%s` to its disabled attribute', (as) => {
+        const wrapper = mount(VCPrimitive, { props: { as }, attrs: { disabled: true } });
+
+        expect(wrapper.attributes('disabled')).toBe('');
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('adds nothing when not disabled', () => {
+        const wrapper = mount(VCPrimitive, { props: { as: 'a' }, attrs: { disabled: false } });
+
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('preserves an explicit consumer aria-disabled', () => {
+        const kebab = mount(VCPrimitive, { props: { as: 'a' }, attrs: { disabled: true, 'aria-disabled': 'false' } });
+        const camel = mount(VCPrimitive, { props: { as: 'a' }, attrs: { disabled: true, ariaDisabled: 'false' } });
+
+        expect(kebab.attributes('aria-disabled')).toBe('false');
+        expect(camel.attributes('aria-disabled')).toBe('false');
+    });
+
+    it('skips custom elements and components', () => {
+        const custom = mount(VCPrimitive, { props: { as: 'my-el' }, attrs: { disabled: true } });
+        const Inner = defineComponent({
+            inheritAttrs: false,
+            setup(_, { attrs }) {
+                return () => h('span', { 'data-aria': String(attrs['aria-disabled']) });
+            },
+        });
+        const component = mount(VCPrimitive, { props: { as: Inner }, attrs: { disabled: true } });
+
+        expect(custom.attributes('aria-disabled')).toBeUndefined();
+        expect(component.attributes('data-aria')).toBe('undefined');
     });
 });

@@ -16,7 +16,7 @@ import {
 import { renderToString } from 'vue/server-renderer';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { installDefaultsManager, installThemeManager } from '@vuecs/core';
 import { default as VCFormCheckbox } from '../../src/components/form-checkbox/FormCheckbox.vue';
 import { default as VCFormCheckboxGroup } from '../../src/components/form-checkbox-group/FormCheckboxGroup.vue';
@@ -1821,6 +1821,111 @@ describe('VCFormPin', () => {
         const cells = visibleCells(wrapper);
 
         expect(cells[0].attributes('inputmode')).toBe('numeric');
+    });
+
+    describe('requireComplete', () => {
+        const mountInForm = (props: Record<string, unknown>) => {
+            const onSubmit = vi.fn((event: Event) => event.preventDefault());
+            const wrapper = mount({
+                render: () => h('form', { onSubmit }, [h(VCFormPin, {
+                    length: 4, 
+                    name: 'pin', 
+                    ...props, 
+                })]), 
+            }, {
+                attachTo: document.body,
+                global: { plugins: [themePlugin] },
+            });
+            const form = wrapper.element as HTMLFormElement;
+            const hidden = wrapper.find('input[aria-hidden="true"]').element as HTMLInputElement;
+
+            return {
+                wrapper,
+                form,
+                hidden,
+                onSubmit,
+            };
+        };
+
+        afterEach(() => {
+            document.body.innerHTML = '';
+        });
+
+        it('defaults to false and forwards to Reka', () => {
+            const wrapper = mount(VCFormPin, { global: { plugins: [themePlugin] } });
+            const root = wrapper.findComponent({ name: 'PinInputRoot' });
+
+            expect(wrapper.props('requireComplete')).toBe(false);
+            expect(root.props('requireComplete')).toBe(false);
+            wrapper.unmount();
+        });
+
+        it('blocks submitting a partially filled required PIN', async () => {
+            const {
+                wrapper,
+                form,
+                hidden,
+                onSubmit,
+            } = mountInForm({
+                modelValue: ['1', '2'],
+                required: true,
+                requireComplete: true,
+            });
+
+            await flushPromises();
+
+            expect(hidden.value).toBe('12');
+            expect(hidden.validity.valid).toBe(false);
+            expect(form.checkValidity()).toBe(false);
+
+            form.requestSubmit();
+            expect(onSubmit).not.toHaveBeenCalled();
+
+            wrapper.unmount();
+            await nextTick();
+        });
+
+        it('submits once every cell is filled', async () => {
+            const {
+                wrapper,
+                form,
+                hidden,
+                onSubmit,
+            } = mountInForm({
+                modelValue: ['1', '2', '3', '4'],
+                required: true,
+                requireComplete: true,
+            });
+
+            await flushPromises();
+
+            expect(hidden.validity.valid).toBe(true);
+
+            form.requestSubmit();
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+
+            wrapper.unmount();
+            await nextTick();
+        });
+
+        it('keeps the default: a partial required PIN still submits without requireComplete', async () => {
+            const {
+                wrapper,
+                form,
+                onSubmit,
+            } = mountInForm({
+                modelValue: ['1', '2'],
+                required: true,
+            });
+
+            await flushPromises();
+
+            form.requestSubmit();
+            expect(onSubmit).toHaveBeenCalledTimes(1);
+
+            wrapper.unmount();
+            await nextTick();
+        });
     });
 });
 

@@ -154,6 +154,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 | `withText` | `boolean` | `false` | When `true`, forces the resolved label string (First / Previous / Next / Last) to render as visible text next to each edge button. When `false` (default), edge buttons are icon-only **if an icon resolves** for that button; otherwise the label string is rendered as a fallback so the button isn't empty. |
 | `siblingCount` | `number` | `1` | Number of sibling page items shown on either side of the current page; forwarded to Reka `siblingCount`. |
 | `showEdges` | `boolean` | `true` | Render First/Last edge buttons; forwarded to Reka `showEdges`. |
+| `clampPage` | `boolean` | `false` | When the `offset` points past the last page (e.g. rows were deleted or filtered), emit one `load` for the last valid page; forwarded to Reka `clampPage`. See [Keeping the page in range](#keeping-the-page-in-range). |
 | `as` | `string \| Component` | `'ul'` | Root element or component to render as. |
 | `itemAs` | `string \| Component` | `'li'` | Per-item element or component to render as. |
 | `tag` | `string \| Component` | — | **Deprecated** — use `as`. Non-breaking alias; takes precedence over `as` when set. |
@@ -171,6 +172,25 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 | `themeClass` | `Partial<PaginationThemeClasses>` | `undefined` | Per-instance theme override. |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values. |
 
+## Keeping the page in range
+
+`offset` is owned by the parent, so when `total` shrinks (rows deleted, a filter narrowed the result) it can point past the last page. Opt in with `clamp-page` to have the pagination correct it: it emits a single `load` for the last valid page, which your handler treats like any other navigation.
+
+```vue
+<VCPagination
+    :total="total"
+    :limit="limit"
+    :offset="offset"
+    :busy="busy"
+    clamp-page
+    @load="load"
+/>
+```
+
+- **Keep the previous `total` while loading.** Update `total` from the response, not to a placeholder at request start: an interim smaller total would trigger a correction for a page you didn't ask for.
+- **`busy` holds the correction.** A correction that arrives while `busy` is emitted once `busy` ends, and only if the `offset` is still out of range — so a parent that already moved the `offset` while loading gets no extra `load`.
+- A `total` of `0` renders a single page and never emits `load`.
+
 ## Slots
 
 | Slot | Description |
@@ -184,7 +204,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `load` | `{ page, offset, limit, total }` (`PaginationMeta`) | Emitted when the user navigates pages. **Note:** the emitted `total` is the total **page count** (`Math.ceil(items / limit)`), not the input `total` items. |
+| `load` | `{ page, offset, limit, total }` (`PaginationMeta`) | Emitted when the user navigates pages, or once when `clampPage` corrects an out-of-range `offset`. **Note:** the emitted `total` is the total **page count** (`Math.ceil(items / limit)`), not the input `total` items. |
 
 ## See also
 

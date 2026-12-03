@@ -6,8 +6,10 @@ import {
     nextTick,
     ref,
 } from 'vue';
+import type { VNode } from 'vue';
 import { mount } from '@vue/test-utils';
 import { VCPrimitive } from '../../../src';
+import AsChildRef from './fixtures/AsChildRef.vue';
 
 // `Slot` is intentionally not exported from the package barrel — exercise it
 // through `<VCPrimitive :as-child>` instead, which is its only consumption
@@ -121,5 +123,111 @@ describe('Slot (via VCPrimitive asChild)', () => {
         expect(consumerRef.value?.tagName).toBe('A');
         // And the same element carries the wrapper's class via mergeProps.
         expect(wrapper.element.className).toContain('wrap-cls');
+    });
+});
+
+describe('Slot (via VCPrimitive asChild) — compiled-template refs', () => {
+    it('binds every instance\'s template ref to its own child, across renders', async () => {
+        const count = ref(3);
+        const instances: InstanceType<typeof AsChildRef>[] = [];
+
+        const wrapper = mount(defineComponent({
+            setup() {
+                return () => h('div', Array.from({ length: count.value }, (_, i) => h(AsChildRef, {
+                    key: i,
+                    ref: (el: unknown) => {
+                        if (el) {
+                            instances[i] = el as InstanceType<typeof AsChildRef>;
+                        }
+                    },
+                })));
+            },
+        }));
+
+        await nextTick();
+
+        const spans = wrapper.findAll('span.target');
+
+        expect(spans).toHaveLength(3);
+
+        for (let i = 0; i < 3; i++) {
+            expect(instances[i].target).toBe(spans[i].element);
+            expect(spans[i].attributes('data-wrapper')).toBe('');
+        }
+
+        // A later instance renders the same hoisted props object again.
+        count.value = 4;
+        await nextTick();
+
+        const after = wrapper.findAll('span.target');
+
+        expect(after).toHaveLength(4);
+
+        for (let i = 0; i < 4; i++) {
+            expect(instances[i].target).toBe(after[i].element);
+        }
+    });
+
+    it('does not mutate the consumer child\'s props', () => {
+        const childProps = { ref: 'x', class: 'child' };
+
+        mount(defineComponent({
+            setup() {
+                return () => h(VCPrimitive, { asChild: true }, { default: () => h('span', childProps) });
+            },
+        }));
+
+        expect(childProps).toEqual({ ref: 'x', class: 'child' });
+    });
+});
+
+describe('Slot (via VCPrimitive asChild) — disabled semantics', () => {
+    const renderAsChild = (
+        attrs: Record<string, unknown>,
+        child: () => VNode,
+    ) => mount(defineComponent({
+        setup() {
+            return () => h(VCPrimitive, { asChild: true, ...attrs }, { default: child });
+        },
+    }));
+
+    const slotVNode = (wrapper: ReturnType<typeof renderAsChild>) => wrapper
+        .findComponent({ name: 'VCPrimitiveSlot' }).vm.$.subTree;
+
+    it('adds aria-disabled to a disabled non-button child', () => {
+        const wrapper = renderAsChild({ disabled: true }, () => h('a', { href: '/x' }, 'x'));
+
+        expect(wrapper.element.tagName).toBe('A');
+        expect(wrapper.attributes('aria-disabled')).toBe('true');
+    });
+
+    it('relies on the native attribute for a disabled button child', () => {
+        const wrapper = renderAsChild({ disabled: true }, () => h('button', 'x'));
+
+        expect(wrapper.attributes('disabled')).toBe('');
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('keeps an explicit aria-disabled set on the child', () => {
+        const wrapper = renderAsChild({ disabled: true }, () => h('a', { 'aria-disabled': 'false' }, 'x'));
+
+        expect(wrapper.attributes('aria-disabled')).toBe('false');
+    });
+
+    it('drops disabled=false on a plain child', () => {
+        const wrapper = renderAsChild({ disabled: false }, () => h('span', 'x'));
+
+        expect(slotVNode(wrapper).props?.disabled).toBeUndefined();
+        expect(wrapper.attributes('aria-disabled')).toBeUndefined();
+    });
+
+    it('keeps disabled=false on a custom element child and adds no aria-disabled', () => {
+        const enabled = renderAsChild({ disabled: false }, () => h('my-el', 'x'));
+
+        expect(slotVNode(enabled).props?.disabled).toBe(false);
+
+        const disabled = renderAsChild({ disabled: true }, () => h('my-el', 'x'));
+
+        expect(disabled.attributes('aria-disabled')).toBeUndefined();
     });
 });
