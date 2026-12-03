@@ -129,6 +129,29 @@ describe('<VCFilterSelect multiple>', () => {
         expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['identity,entity']);
     });
 
+    it('does not pick a disabled option through the dropdown', async () => {
+        const wrapper = mountMultiple({
+            modelValue: '',
+            options: [{
+                value: 'identity', 
+                label: 'Identity', 
+                disabled: true, 
+            }, ...many.slice(1)],
+        });
+
+        await wrapper.get('input').trigger('focus');
+        await nextTick();
+
+        const item = wrapper.findAll('[role="option"]').find((option) => option.text().includes('Identity'));
+
+        expect(item!.attributes('aria-disabled')).toBe('true');
+
+        await item!.trigger('mousedown');
+        await item!.trigger('click');
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
     it('shows nothing selected for a value it cannot show, and replaces it on change', async () => {
         const wrapper = mountMultiple({ modelValue: '!identity' });
         const search = wrapper.getComponent(VCFormSelectSearch);
