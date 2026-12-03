@@ -217,6 +217,7 @@ export default defineComponent({
                     {
                         id,
                         value: props.value,
+                        parent: props.parent,
                         name: props.name,
                         disabled: props.disabled,
                         required: props.required,

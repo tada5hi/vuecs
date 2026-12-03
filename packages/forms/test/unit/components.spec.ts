@@ -1921,6 +1921,31 @@ describe('VCFormCheckboxGroup options + segmented', () => {
         expect(boxes.map((b) => b.text())).toEqual(['Alpha', 'Beta']);
         expect(boxes[1].attributes('data-state')).toBe('checked');
     });
+
+    it('should keep a parent segment as the select-all box', async () => {
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: {
+                modelValue: ['a'],
+                allValues: ['a', 'b'],
+                segmented: true,
+            },
+            global: { plugins: [segmentedTheme] },
+            slots: {
+                default: () => [
+                    h(VCFormCheckbox, { parent: true, labelContent: 'All' }),
+                    h(VCFormCheckbox, { value: 'a', labelContent: 'A' }),
+                    h(VCFormCheckbox, { value: 'b', labelContent: 'B' }),
+                ],
+            },
+        });
+        const parent = wrapper.findAll('button[role="checkbox"]')[0];
+
+        expect(parent.attributes('aria-checked')).toBe('mixed');
+
+        await parent.trigger('click');
+
+        expect(wrapper.emitted('update:modelValue')![0][0]).toEqual(['a', 'b']);
+    });
 });
 
 describe('VCFormPin', () => {
