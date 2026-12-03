@@ -47,7 +47,10 @@ declare module '@vuecs/core' {
 export type PaginationStateOptions = {
     /** The store key the page is kept under. Defaults to `'page'`. */
     key?: string;
-    /** Items per page; a ref or getter is followed. */
+    /**
+     * Items per page; a ref or getter is followed. A change returns to
+     * page 1. A value that is not positive and finite reads as 0: one page.
+     */
     limit: MaybeRefOrGetter<number>;
 };
 
@@ -57,7 +60,7 @@ export type PaginationState = {
     page: ComputedRef<number>;
     /** The item offset of `page`. */
     offset: ComputedRef<number>;
-    /** Items per page. */
+    /** Items per page; 0 when the given limit is not positive and finite. */
     limit: ComputedRef<number>;
     /** Write a page; page 1 (or less) removes the key. */
     set(page: number): void;

@@ -4,7 +4,7 @@ import {
     it,
 } from 'vitest';
 import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
-import { ref, shallowRef } from 'vue';
+import { nextTick, ref, shallowRef } from 'vue';
 import { usePaginationState } from '../../src';
 import type { FilterStore, FilterStorePatch } from '@vuecs/filters';
 
@@ -74,8 +74,8 @@ describe('usePaginationState', () => {
         expect(calls).toEqual([{ p: '4' }]);
     });
 
-    it('should follow a reactive limit', () => {
-        const { store } = createStore({ page: '2' });
+    it('should follow a reactive limit and return to page 1 in one write', async () => {
+        const { store, calls } = createStore({ page: '2' });
         const limit = ref(10);
         const state = usePaginationState(store, { limit });
 
@@ -83,7 +83,47 @@ describe('usePaginationState', () => {
 
         limit.value = 25;
         expect(state.limit.value).toBe(25);
-        expect(state.offset.value).toBe(25);
+
+        await nextTick();
+        expect(calls).toEqual([{ page: '' }]);
+        expect(state.page.value).toBe(1);
+        expect(state.offset.value).toBe(0);
+    });
+
+    it('should not write on a limit change when the page is already 1', async () => {
+        const { store, calls } = createStore({ q: 'a' });
+        const limit = ref(10);
+
+        usePaginationState(store, { limit });
+
+        limit.value = 25;
+        await nextTick();
+        expect(calls).toEqual([]);
+    });
+
+    it('should keep a page that changes in the same flush as the limit', async () => {
+        const {
+            store,
+            values,
+            calls,
+        } = createStore({ limit: '10', page: '2' });
+        const state = usePaginationState(store, { limit: () => Number(values.value.limit) });
+
+        values.value = { limit: '20', page: '3' };
+        await nextTick();
+
+        expect(calls).toEqual([]);
+        expect(state.page.value).toBe(3);
+        expect(state.offset.value).toBe(40);
+    });
+
+    it.each([0, -5, NaN, Infinity])('should read the limit %s as one page from offset 0', (value) => {
+        const { store } = createStore({ page: '3' });
+        const state = usePaginationState(store, { limit: value });
+
+        expect(state.limit.value).toBe(0);
+        expect(state.page.value).toBe(1);
+        expect(state.offset.value).toBe(0);
     });
 
     it('should write the page and remove the key for page 1 or less', () => {

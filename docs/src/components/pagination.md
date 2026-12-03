@@ -151,7 +151,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `key` | `string` | `'page'` | The store key the page is kept under. |
-| `limit` | `MaybeRefOrGetter<number>` | — | Items per page. A ref or getter is followed. |
+| `limit` | `MaybeRefOrGetter<number>` | — | Items per page. A ref or getter is followed; a change returns to page 1. A value that is not positive and finite (`0`, `-5`, `NaN`, `Infinity`) reads as `0`: one page from offset 0, as `<VCPagination>` shows it. |
 
 It returns `{ page, offset, limit, set, store }`:
 
@@ -159,13 +159,15 @@ It returns `{ page, offset, limit, set, store }`:
 |---|---|
 | `page` | Computed 1-based page. A missing or malformed value (`?page=abc`, `?page=0`, `?page=-1`, `?page=1.5`) reads as page 1. |
 | `offset` | Computed item offset of `page`: `(page - 1) * limit`. |
-| `limit` | Computed items per page. |
+| `limit` | Computed items per page; `0` when the given limit is not positive and finite (then `page` reads 1 and `offset` 0). |
 | `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. |
 | `store` | The given store, wrapped. `values` passes through; a `set(patch)` that changes any other key, and does not set the page itself, also clears the page in the same patch. A patch that changes nothing keeps the page. |
 
 A change of the filters or the order must return to page 1, because an offset past the narrowed set lists nothing. Pass `store` (not the store you started from) to `useFilterState` and `useTableSort`: their writes then carry the page reset in the same patch, which a route store turns into one navigation, so a consumer that loads on route change loads once.
 
 `page` and `offset` are plain reads of the store, and nothing is written when the store changes from outside, so a page that arrives with back / forward or an edited URL is the page shown.
+
+A change of `limit` also returns to page 1: a watcher clears the page once the limit changes and the page did not change in the same flush, so back / forward over a route that holds both the limit and the page keeps the page it restores. When the limit lives in the store (`?limit=`), write it through `pagination.store`: the page reset then rides in the same patch, one navigation instead of two.
 
 Bind the result to `<VCPagination :state>`: the component reads `offset` / `limit` from it instead of the `offset` / `limit` props, and a page change calls `state.set(page)` before it emits `load`.
 
