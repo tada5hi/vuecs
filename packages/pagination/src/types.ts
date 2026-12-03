@@ -1,4 +1,6 @@
 import type { ComponentDefaultValues, CoreOptions, ThemeElementDefinition } from '@vuecs/core';
+import type { FilterStore } from '@vuecs/filters';
+import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 
 export type PaginationMeta = {
     busy?: boolean;
@@ -40,5 +42,33 @@ declare module '@vuecs/core' {
         pagination?: ComponentDefaultValues<PaginationDefaults>;
     }
 }
+
+/** Options of `usePaginationState`. */
+export type PaginationStateOptions = {
+    /** The store key the page is kept under. Defaults to `'page'`. */
+    key?: string;
+    /**
+     * Items per page; a ref or getter is followed. A change returns to
+     * page 1. A value that is not positive and finite reads as 0: one page.
+     */
+    limit: MaybeRefOrGetter<number>;
+};
+
+/** Return value of `usePaginationState`; bind it as `<VCPagination :state>`. */
+export type PaginationState = {
+    /** The 1-based page; a missing or malformed value reads as 1. */
+    page: ComputedRef<number>;
+    /** The item offset of `page`. */
+    offset: ComputedRef<number>;
+    /** Items per page; 0 when the given limit is not positive and finite. */
+    limit: ComputedRef<number>;
+    /** Write a page; page 1 (or less) removes the key. */
+    set(page: number): void;
+    /**
+     * The given store, wrapped: a patch that changes another key also clears
+     * the page in the same patch. Pass it to `useFilterState` / `useTableSort`.
+     */
+    store: FilterStore;
+};
 
 export type Options = CoreOptions;

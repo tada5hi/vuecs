@@ -10,6 +10,7 @@ import type { Options } from './types';
 export { VCPagination };
 export { paginationThemeDefaults } from './component.vue';
 export type { PaginationProps } from './component.vue';
+export { usePaginationState } from './state';
 export * from './types';
 export * from './utils';
 
