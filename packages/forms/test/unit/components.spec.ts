@@ -1797,6 +1797,132 @@ describe('VCFormRadioGroup segmented', () => {
     });
 });
 
+describe('VCFormCheckboxGroup options + segmented', () => {
+    const segmentedTheme = {
+        install: (app: any) => {
+            installThemeManager(app, {
+                themes: [{
+                    elements: {
+                        formCheckbox: {
+                            classes: {
+                                segment: 'seg',
+                                segmentActive: 'seg-on',
+                            },
+                            variants: { size: { sm: { segment: 'seg-sm' } } },
+                        },
+                        formCheckboxGroup: { classes: { segmented: 'bar' } },
+                    },
+                }],
+            });
+            installDefaultsManager(app);
+        },
+    };
+
+    const options = [
+        { value: 'read', label: 'Read' },
+        { value: 'write', label: 'Write' },
+        {
+            value: 'admin',
+            label: 'Admin',
+            disabled: true,
+        },
+    ];
+
+    it('should render one labelled checkbox per option when not segmented', () => {
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: { modelValue: ['write'], options },
+            global: { plugins: [segmentedTheme] },
+        });
+        const boxes = wrapper.findAll('button[role="checkbox"]');
+
+        expect(boxes).toHaveLength(3);
+        expect(wrapper.findAll('label').map((l) => l.text())).toEqual(['Read', 'Write', 'Admin']);
+        expect(boxes[1].attributes('data-state')).toBe('checked');
+        expect(boxes[2].attributes('disabled')).toBeDefined();
+        expect(wrapper.classes()).not.toContain('bar');
+        expect(wrapper.attributes('data-segmented')).toBeUndefined();
+    });
+
+    it('should render segmented options as toggle buttons containing their label', () => {
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: {
+                modelValue: ['read', 'write'],
+                options,
+                segmented: true,
+            },
+            attrs: { 'aria-label': 'Permissions' },
+            global: { plugins: [segmentedTheme] },
+        });
+        const boxes = wrapper.findAll('button[role="checkbox"]');
+
+        expect(boxes.map((b) => b.text())).toEqual(['Read', 'Write', 'Admin']);
+        expect(wrapper.find('label').exists()).toBe(false);
+        expect(wrapper.find('.vc-form-checkbox-indicator').exists()).toBe(false);
+        expect(boxes[0].classes()).toEqual(expect.arrayContaining(['seg', 'seg-on']));
+        expect(boxes[1].classes()).toContain('seg-on');
+        expect(boxes[2].classes()).not.toContain('seg-on');
+        expect(boxes[0].classes()).not.toContain('vc-form-checkbox');
+        expect(wrapper.classes()).toContain('bar');
+        expect(wrapper.attributes('data-segmented')).toBeDefined();
+        expect(wrapper.attributes('data-orientation')).toBe('horizontal');
+        expect(wrapper.attributes('aria-label')).toBe('Permissions');
+    });
+
+    it('should toggle values and follow model changes', async () => {
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: {
+                modelValue: ['read'],
+                options,
+                segmented: true,
+            },
+            global: { plugins: [segmentedTheme] },
+        });
+        let boxes = wrapper.findAll('button[role="checkbox"]');
+
+        await boxes[1].trigger('click');
+        expect(wrapper.emitted('update:modelValue')![0][0]).toEqual(['read', 'write']);
+
+        await boxes[0].trigger('click');
+        expect(wrapper.emitted('update:modelValue')![1][0]).toEqual([]);
+
+        await wrapper.setProps({ modelValue: ['write'] });
+        boxes = wrapper.findAll('button[role="checkbox"]');
+        expect(boxes[0].classes()).not.toContain('seg-on');
+        expect(boxes[1].classes()).toContain('seg-on');
+    });
+
+    it('should inherit the group size only when segmented', () => {
+        const segmented = mount(VCFormCheckboxGroup, {
+            props: {
+                modelValue: [],
+                options,
+                segmented: true,
+                themeVariant: { size: 'sm' },
+            },
+            global: { plugins: [segmentedTheme] },
+        });
+
+        expect(segmented.find('button[role="checkbox"]').classes()).toContain('seg-sm');
+    });
+
+    it('should render default-slot VCFormCheckbox children as segments', () => {
+        const wrapper = mount(VCFormCheckboxGroup, {
+            props: { modelValue: ['b'], segmented: true },
+            global: { plugins: [segmentedTheme] },
+            slots: {
+                default: () => [
+                    h(VCFormCheckbox, { value: 'a', labelContent: 'Alpha' }),
+                    h(VCFormCheckbox, { value: 'b' }, { label: () => 'Beta' }),
+                ],
+            },
+        });
+        const boxes = wrapper.findAll('button[role="checkbox"]');
+
+        expect(boxes.map((b) => b.text())).toEqual(['Alpha', 'Beta']);
+        expect(boxes[1].attributes('data-state')).toBe('checked');
+    });
+});
+
 describe('VCFormPin', () => {
     // Reka renders an extra `aria-hidden` <input> for native form submission
     // alongside the visible cells. Skip it.

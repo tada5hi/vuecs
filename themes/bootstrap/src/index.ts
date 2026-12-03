@@ -58,21 +58,41 @@ export default function bootstrapTheme(): Theme {
                     indicator: 'text-white',
                     label: 'form-check-label',
                     group: '',
+                    segment: 'btn btn-outline-primary',
+                    segmentActive: 'active',
                 },
                 // Bootstrap doesn't ship sm/lg form-check sizes, so fall
                 // back to the structural CSS `vc-form-checkbox-{sm,lg}`
                 // helpers (defined in @vuecs/forms styles).
                 variants: {
                     size: {
-                        xs: { root: 'vc-form-checkbox-xs', label: 'vc-fs-xs' },
-                        sm: { root: 'vc-form-checkbox-sm', label: 'small' },
+                        xs: {
+                            root: 'vc-form-checkbox-xs',
+                            label: 'vc-fs-xs',
+                            segment: 'btn-sm vc-btn-xs',
+                        },
+                        sm: {
+                            root: 'vc-form-checkbox-sm',
+                            label: 'small',
+                            segment: 'btn-sm',
+                        },
                         md: { root: '' },
-                        lg: { root: 'vc-form-checkbox-lg', label: 'fs-5' },
+                        lg: {
+                            root: 'vc-form-checkbox-lg',
+                            label: 'fs-5',
+                            segment: 'btn-lg',
+                        },
                     },
                 },
                 defaultVariants: { size: 'md' },
             },
-            formCheckboxGroup: { classes: { root: 'd-flex flex-column gap-2' } },
+            formCheckboxGroup: {
+                classes: {
+                    root: 'd-flex flex-column gap-2',
+                    // Segmented bar — replaces `root` when `segmented` is set.
+                    segmented: 'btn-group',
+                },
+            },
             formDateRange: {
                 classes: {
                     label: 'form-label mb-0',

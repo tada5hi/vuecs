@@ -13,10 +13,20 @@ import {
     defineComponent,
     h,
     mergeProps,
+    toRef,
 } from 'vue';
+import type { FormOption } from '../../types/types';
+import FormCheckbox from '../form-checkbox/FormCheckbox.vue';
+import { provideFormCheckboxGroupContext } from './context';
 
 export type FormCheckboxGroupThemeClasses = {
     root: string;
+    /**
+     * Root classes used INSTEAD of `root` when `segmented` is set (the
+     * button bar). A separate slot so the stacked `root` resolves exactly
+     * as before for non-segmented groups.
+     */
+    segmented: string;
 };
 
 declare module '@vuecs/core' {
@@ -26,13 +36,20 @@ declare module '@vuecs/core' {
     }
 }
 
-export const formCheckboxGroupThemeDefaults: ComponentThemeDefinition<FormCheckboxGroupThemeClasses> = { classes: { root: 'vc-form-checkbox-group' } };
+export const formCheckboxGroupThemeDefaults: ComponentThemeDefinition<FormCheckboxGroupThemeClasses> = {
+    classes: {
+        root: 'vc-form-checkbox-group',
+        segmented: 'vc-form-checkbox-group',
+    },
+};
 
 export type FormCheckboxGroupOrientation = 'vertical' | 'horizontal';
 
 const formCheckboxGroupProps = {
     /** Controlled array of selected values. */
     modelValue: { type: Array as PropType<unknown[]>, default: undefined },
+    /** Optional declarative shorthand — when set, renders one `<VCFormCheckbox>` per option. Mutually exclusive with the default slot. */
+    options: { type: Array as PropType<FormOption[]>, default: undefined },
     /** Every value a `<VCFormCheckbox parent>` in this group controls: checked when all are selected, indeterminate when some are. */
     allValues: { type: Array as PropType<unknown[]>, default: undefined },
     /** Disables every checkbox in the group. */
@@ -50,6 +67,11 @@ const formCheckboxGroupProps = {
     loop: { type: Boolean, default: true },
     /** When `false`, disables roving focus on group items. */
     rovingFocus: { type: Boolean, default: true },
+    /**
+     * Vuecs convention: render the options as a segmented bar of toggle buttons
+     * (label inside each checkbox, no indicator). Forces a horizontal orientation.
+     */
+    segmented: { type: Boolean, default: false },
     /** Theme-class overrides for this component instance. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<FormCheckboxGroupThemeClasses>>, default: undefined },
     /** Theme variant values for this component instance. */
@@ -70,11 +92,17 @@ export default defineComponent({
     }) {
         const theme = useComponentTheme('formCheckboxGroup', useFormInputThemeProps(props), formCheckboxGroupThemeDefaults);
 
+        provideFormCheckboxGroupContext({
+            segmented: toRef(props, 'segmented'),
+            // Only segmented items inherit the group's size.
+            size: () => (props.segmented ? props.themeVariant?.size : undefined),
+        });
+
         return () => h(
             CheckboxGroupRoot,
             mergeProps(attrs, {
                 name: props.name,
-                orientation: props.orientation,
+                orientation: props.segmented ? 'horizontal' : props.orientation,
                 loop: props.loop,
                 modelValue: props.modelValue,
                 allValues: props.allValues,
@@ -82,9 +110,25 @@ export default defineComponent({
                 required: props.required,
                 rovingFocus: props.rovingFocus,
                 'onUpdate:modelValue': (value: unknown[]) => emit('update:modelValue', value),
-                class: theme.value.root || undefined,
+                // Structural hook (`.vc-form-checkbox-group[data-segmented]`)
+                // that survives theme variants replacing the root classes.
+                'data-segmented': props.segmented ? '' : undefined,
+                class: (props.segmented ? theme.value.segmented : theme.value.root) || undefined,
             }),
-            { default: () => slots.default?.() },
+            {
+                default: () => {
+                    if (props.options) {
+                        return props.options.map((option) => h(FormCheckbox, {
+                            key: String(option.value),
+                            value: option.value,
+                            disabled: option.disabled ?? false,
+                            labelContent: option.label,
+                        }));
+                    }
+
+                    return slots.default?.();
+                },
+            },
         );
     },
 });

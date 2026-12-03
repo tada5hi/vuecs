@@ -6,6 +6,7 @@ import {
     useId,
 } from '@vuecs/core';
 import { useFormInputThemeProps } from '../form-group/context';
+import { injectFormCheckboxGroupContext } from '../form-checkbox-group/context';
 import type {
     ComponentDefaultValues,
     ComponentThemeDefinition,
@@ -14,6 +15,7 @@ import type {
     VariantValues,
 } from '@vuecs/core';
 import { CheckboxIndicator, CheckboxRoot } from 'reka-ui';
+import type { AcceptableValue } from 'reka-ui';
 import type {
     ExtractPublicPropTypes,
     PropType,
@@ -31,6 +33,10 @@ export type FormCheckboxThemeClasses = {
     indicator: string;
     label: string;
     group: string;
+    /** Segment face (the checkbox button) inside a segmented `<VCFormCheckboxGroup>`. */
+    segment: string;
+    /** Added to `segment` while the segment is checked. */
+    segmentActive: string;
 };
 
 export type FormCheckboxDefaults = {
@@ -56,6 +62,8 @@ export const formCheckboxThemeDefaults: ComponentThemeDefinition<FormCheckboxThe
         // See FormRadio.vue — collides with `vc-form-checkbox-group`
         // used by `<VCFormCheckboxGroup>` (column layout).
         group: 'vc-form-checkbox-wrapper',
+        segment: 'vc-form-checkbox-segment',
+        segmentActive: 'vc-form-checkbox-segment-active',
     },
 };
 
@@ -131,7 +139,7 @@ const formCheckboxProps = {
         default: undefined,
     },
     /** Form-submission value when the checkbox is checked. */
-    value: { type: [String, Number, Boolean, Object] as PropType<unknown>, default: 'on' },
+    value: { type: [String, Number, Boolean, Object] as PropType<AcceptableValue>, default: 'on' },
     /** Inside a `<VCFormCheckboxGroup>`: act as the "select all" box for the group's `allValues`. A parent submits no value of its own. */
     parent: { type: Boolean, default: false },
     /** When `true`, prevents the user from interacting with the checkbox. */
@@ -142,7 +150,10 @@ const formCheckboxProps = {
     name: { type: String, default: undefined },
     /** Element id; falls back to an SSR-safe generated id. */
     id: { type: String, default: undefined },
-    /** Vuecs convention: render the label by default. Internal control flow, not forwarded to Reka. */
+    /**
+     * Vuecs convention: render the label by default. Internal control flow, not forwarded to Reka.
+     * Ignored inside a segmented group (the label is the segment face).
+     */
     label: { type: Boolean, default: true },
     /** Default label text (resolved through DefaultsManager). */
     labelContent: { type: String, default: undefined },
@@ -168,7 +179,23 @@ export default defineComponent({
         emit,
         slots,
     }) {
-        const theme = useComponentTheme('formCheckbox', useFormInputThemeProps(props), formCheckboxThemeDefaults);
+        const group = injectFormCheckboxGroupContext();
+        // Inherit the group's `size` variant unless this checkbox sets its own.
+        const theme = useComponentTheme('formCheckbox', useFormInputThemeProps({
+            get themeClass() {
+                return props.themeClass;
+            },
+            get themeVariant() {
+                const own = props.themeVariant;
+                const inherited = group?.size();
+
+                if (inherited === undefined || (own && 'size' in own)) {
+                    return own;
+                }
+
+                return { ...(own ?? {}), size: inherited };
+            },
+        }), formCheckboxThemeDefaults);
         const defaults = useComponentDefaults('formCheckbox', props, behavioralDefaults);
         // SSR-safe stable id (Vue 3.5's native `useId` under the hood).
         // Replaces a `Math.random()` fallback that caused hydration
@@ -179,6 +206,36 @@ export default defineComponent({
             const resolved = theme.value;
             const resolvedDefaults = defaults.value;
             const id = props.id ?? fallbackId;
+
+            if (group?.segmented.value) {
+                // Segment face: the Reka checkbox button carries the label
+                // (no indicator, no sibling <label>). `asChild` lets us read
+                // Reka's `state` slot prop to toggle `segmentActive`, since
+                // Bootstrap / Bulma can't style off `data-state`.
+                return h(
+                    CheckboxRoot,
+                    {
+                        id,
+                        value: props.value,
+                        name: props.name,
+                        disabled: props.disabled,
+                        required: props.required,
+                        asChild: true,
+                    },
+                    {
+                        default: ({ state }: { state: FormCheckboxModelValue }) => h(
+                            'button',
+                            mergeProps(attrs, {
+                                type: 'button',
+                                class: [resolved.segment, state === true ? resolved.segmentActive : ''].filter(Boolean).join(' ') || undefined,
+                            }),
+                            slots.label ?
+                                slots.label({ class: resolved.label, id }) :
+                                [resolvedDefaults.labelContent],
+                        ),
+                    },
+                );
+            }
 
             const checkbox = h(
                 CheckboxRoot,

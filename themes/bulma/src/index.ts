@@ -122,13 +122,27 @@ export default function bulmaTheme(): Theme {
                     indicator: 'has-text-white',
                     label: '',
                     group: 'is-inline-flex is-align-items-center',
+                    segment: 'button',
+                    segmentActive: 'is-primary is-selected',
                 },
                 variants: {
                     size: {
-                        xs: { root: 'vc-form-checkbox-xs', label: 'vc-fs-xs' },
-                        sm: { root: 'vc-form-checkbox-sm', label: 'is-size-7' },
+                        xs: {
+                            root: 'vc-form-checkbox-xs',
+                            label: 'vc-fs-xs',
+                            segment: 'is-small vc-size-xs',
+                        },
+                        sm: {
+                            root: 'vc-form-checkbox-sm',
+                            label: 'is-size-7',
+                            segment: 'is-small',
+                        },
                         md: { root: '' },
-                        lg: { root: 'vc-form-checkbox-lg', label: 'is-size-5' },
+                        lg: {
+                            root: 'vc-form-checkbox-lg',
+                            label: 'is-size-5',
+                            segment: 'is-medium',
+                        },
                     },
                 },
                 defaultVariants: { size: 'md' },
@@ -136,7 +150,13 @@ export default function bulmaTheme(): Theme {
             // Bulma 1.0 doesn't ship gap utilities; use `mr-2` on the items
             // via the wrapper. The structural `vc-form-checkbox-group` rule
             // owns the flex direction.
-            formCheckboxGroup: { classes: { root: 'is-flex is-flex-direction-column' } },
+            formCheckboxGroup: {
+                classes: {
+                    root: 'is-flex is-flex-direction-column',
+                    // Segmented bar — replaces `root` when `segmented` is set.
+                    segmented: 'buttons has-addons',
+                },
+            },
             formDateRange: {
                 classes: {
                     label: 'label mb-0',

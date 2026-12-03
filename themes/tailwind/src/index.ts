@@ -129,6 +129,11 @@ export default function tailwindTheme(): Theme {
                     indicator: 'inline-flex items-center justify-center text-current',
                     label: 'text-sm text-fg cursor-pointer select-none',
                     group: 'inline-flex items-center gap-2',
+                    // Segmented group: the checkbox button is the segment face
+                    // (same look as the segmented radio group).
+                    segment: 'inline-flex cursor-pointer items-center justify-center px-3 py-1 rounded text-sm font-medium text-fg-muted transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:text-fg-muted',
+                    // `!` because segment + segmentActive are joined, not twMerged (text-fg-muted).
+                    segmentActive: 'bg-bg shadow-sm text-fg!',
                 },
                 // Sizing references the structural `vc-form-checkbox-{sm,lg}` helpers
                 // (defined in @vuecs/forms/assets/form-checkbox.css) — utility-class
@@ -138,15 +143,34 @@ export default function tailwindTheme(): Theme {
                 // the structural label rule.
                 variants: {
                     size: {
-                        xs: { root: 'vc-form-checkbox-xs', label: 'text-[0.7rem]!' },
-                        sm: { root: 'vc-form-checkbox-sm', label: 'text-xs!' },
+                        xs: {
+                            root: 'vc-form-checkbox-xs',
+                            label: 'text-[0.7rem]!',
+                            segment: 'px-1.5 py-0.5 text-[0.7rem]',
+                        },
+                        sm: {
+                            root: 'vc-form-checkbox-sm',
+                            label: 'text-xs!',
+                            segment: 'px-2 py-0.5 text-xs',
+                        },
                         md: { root: '' },
-                        lg: { root: 'vc-form-checkbox-lg', label: 'text-base!' },
+                        lg: {
+                            root: 'vc-form-checkbox-lg',
+                            label: 'text-base!',
+                            segment: 'px-4 py-1.5 text-base',
+                        },
                     },
                 },
                 defaultVariants: { size: 'md' },
             },
-            formCheckboxGroup: { classes: { root: 'flex flex-col gap-2 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center' } },
+            formCheckboxGroup: {
+                classes: {
+                    root: 'flex flex-col gap-2 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-center',
+                    // Pill bar (replaces `root` when segmented). `!` beats the
+                    // unlayered structural `gap: 0`.
+                    segmented: 'inline-flex w-fit rounded-md border border-border bg-bg-muted p-0.5 gap-0.5!',
+                },
+            },
             formDateRange: {
                 classes: {
                     // Layout mirrors @vuecs/forms' structural form-date-range.css

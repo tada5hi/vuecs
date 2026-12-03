@@ -129,6 +129,50 @@ Pass the group every value a "select all" box should control as `allValues`, and
 </VCFormCheckboxGroup>
 ```
 
+## Options
+
+Pass `options` instead of children to render one `<VCFormCheckbox>` per option (`value`, `label`, `disabled`):
+
+```vue
+<VCFormCheckboxGroup
+    v-model="selected"
+    :options="[
+        { value: 'read', label: 'Read' },
+        { value: 'write', label: 'Write' },
+        { value: 'delete', label: 'Delete', disabled: true },
+    ]"
+/>
+```
+
+## Segmented
+
+Set `segmented` on the group to render it as a bar of toggle buttons — the multi-select counterpart of the [segmented radio group](/components/form-radio#segmented), with the same look. Each item keeps the `checkbox` role, so every segment toggles independently and the model stays an array.
+
+```vue
+<VCFormCheckboxGroup
+    v-model="scopes"
+    segmented
+    aria-label="Scopes"
+    :theme-variant="{ size: 'sm' }"
+    :options="[
+        { value: 'identity', label: 'Identity' },
+        { value: 'entity', label: 'Entity' },
+        { value: 'system', label: 'System' },
+    ]"
+/>
+```
+
+- Each `<VCFormCheckbox>` (from `:options` or the default slot) renders its label **inside** the Reka checkbox button — no indicator, no sibling `<label>`. A `#label` slot becomes the segment content.
+- A checked button gets the `segment` + `segmentActive` theme classes; the root uses the `formCheckboxGroup` **`segmented`** theme class *instead of* `root` and carries a `data-segmented` attribute.
+- `segmented` forces `orientation="horizontal"`. Give the bar an accessible name with `aria-label` (or `aria-labelledby`).
+- In a segmented group, `themeVariant.size` on the group flows down to every item's `formCheckbox` size variant; an item's own `themeVariant.size` wins.
+
+| Theme | `formCheckboxGroup.segmented` | `formCheckbox.segment` | `formCheckbox.segmentActive` |
+|-------|--------------------------|-----------|-----------------|
+| Tailwind | muted pill bar | text button | raised `bg-bg` pill |
+| Bootstrap | `.btn-group` | `.btn.btn-outline-primary` | `.active` |
+| Bulma | `.buttons.has-addons` | `.button` | `.is-primary.is-selected` |
+
 ## Behavioral defaults
 
 | Key | Default | Description |
@@ -140,13 +184,13 @@ Pass the group every value a "select all" box should control as `allValues`, and
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `modelValue` | `boolean \| 'indeterminate' \| null` | `undefined` | Checked state. Pass `'indeterminate'` for tri-state. |
-| `value` | `unknown` | `'on'` | Value pushed onto the parent `<VCFormCheckboxGroup>`'s array v-model |
+| `value` | `AcceptableValue` | `'on'` | Value pushed onto the parent `<VCFormCheckboxGroup>`'s array v-model |
 | `parent` | `boolean` | `false` | Inside a `<VCFormCheckboxGroup>`: act as the "select all" box for the group's `allValues` — checked when all are selected, indeterminate when some are. Submits no value of its own. |
 | `disabled` | `boolean` | `false` | Disables interaction; reflected as `data-disabled` |
 | `required` | `boolean` | `false` | Native form-required attribute |
 | `name` | `string` | `undefined` | Form-submission name |
 | `id` | `string` | (auto) | Override the auto-generated id |
-| `label` | `boolean` | `true` | Render the label wrapper. Set `false` for the bare checkbox |
+| `label` | `boolean` | `true` | Render the label wrapper. Set `false` for the bare checkbox (ignored inside a segmented group) |
 | `labelContent` | `string` | (defaults system) | Inline label text — bypasses the `#label` slot |
 | `themeClass` | `Partial<FormCheckboxThemeClasses>` | `undefined` | Per-instance theme overrides |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values |
@@ -156,6 +200,8 @@ Pass the group every value a "select all" box should control as `allValues`, and
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `modelValue` | `unknown[]` | `undefined` | Selected values |
+| `options` | `FormOption[]` | `undefined` | Render one checkbox per option instead of the default slot |
+| `segmented` | `boolean` | `false` | Render as a segmented bar of toggle buttons (forces horizontal orientation) |
 | `allValues` | `unknown[]` | `undefined` | Every value a `parent` checkbox in the group controls |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Layout + arrow-key direction |
 | `loop` | `boolean` | `true` | Wrap arrow-key focus from last to first child |
@@ -163,12 +209,14 @@ Pass the group every value a "select all" box should control as `allValues`, and
 | `disabled` | `boolean` | `false` | Disable every child |
 | `required` | `boolean` | `false` | Form-required attribute |
 | `name` | `string` | `undefined` | Form-submission name |
+| `themeClass` | `Partial<FormCheckboxGroupThemeClasses>` | `undefined` | Per-instance theme overrides (`root`, `segmented`) |
+| `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values (`size` reaches segmented items) |
 
 ## Slots (`<VCFormCheckbox>`)
 
 | Slot | Slot props | Description |
 |------|------------|-------------|
-| `label` | `{ class, id }` | Custom label markup. `class` is the resolved `label` theme class; `id` matches the checkbox's `for` target. Replaces the default `<label>` |
+| `label` | `{ class, id }` | Custom label markup. `class` is the resolved `label` theme class; `id` matches the checkbox's `for` target. Replaces the default `<label>`; inside a segmented group it is the segment content |
 | `indicator` | `{ class, state }` | Custom checkmark content, replacing the built-in glyph. `class` is the resolved `indicator` theme class; `state` is `true` or `'indeterminate'`. Empty slot content falls back to the built-in glyph |
 
 ## See also
