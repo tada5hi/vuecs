@@ -26,7 +26,7 @@ const filterSelectProps = {
     withAny: { type: Boolean, default: true },
     /** Let several options be selected at once (a searchable multi-select). */
     multiple: { type: Boolean, default: false },
-    /** With `multiple`: the separator between the selected values in the model. */
+    /** With `multiple`: the separator between the selected values in the model. An option value must not contain it. */
     separator: { type: String, default: FILTER_VALUE_SEPARATOR },
 };
 

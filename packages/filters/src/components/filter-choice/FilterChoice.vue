@@ -20,7 +20,7 @@ const filterChoiceProps = {
     anyLabel: { type: String, default: undefined },
     /** Let several options be selected at once (segmented toggle buttons instead of a radio group). */
     multiple: { type: Boolean, default: false },
-    /** With `multiple`: the separator between the selected values in the model. */
+    /** With `multiple`: the separator between the selected values in the model. An option value must not contain it. */
     separator: { type: String, default: FILTER_VALUE_SEPARATOR },
     /** Theme variant values forwarded to the radio / checkbox group (`size` sizes the segmented buttons). */
     themeVariant: { type: Object as PropType<VariantValues>, default: undefined },
