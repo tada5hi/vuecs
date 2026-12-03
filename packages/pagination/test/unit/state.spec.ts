@@ -101,6 +101,30 @@ describe('usePaginationState', () => {
         expect(calls).toEqual([]);
     });
 
+    it('should keep the page when a store updates its values in place', async () => {
+        const values = ref<Record<string, string>>({ limit: '10', page: '2' });
+        const calls: FilterStorePatch[] = [];
+        const store: FilterStore = {
+            values,
+            set(patch) {
+                calls.push(patch);
+            },
+        };
+        const state = usePaginationState(store, { limit: () => Number(values.value.limit) });
+
+        Object.assign(values.value, { limit: '20', page: '3' });
+        await nextTick();
+
+        expect(calls).toEqual([]);
+        expect(state.page.value).toBe(3);
+        expect(state.offset.value).toBe(40);
+
+        values.value.limit = '30';
+        await nextTick();
+
+        expect(calls).toEqual([]);
+    });
+
     it('should keep the same page when the store brings a new limit with it', async () => {
         const {
             store,

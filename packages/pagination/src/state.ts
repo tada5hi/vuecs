@@ -1,4 +1,9 @@
-import { computed, toValue, watch } from 'vue';
+import {
+    computed,
+    shallowRef,
+    toValue,
+    watch,
+} from 'vue';
 import type { FilterStore } from '@vuecs/filters';
 import type { PaginationState, PaginationStateOptions } from './types';
 
@@ -58,8 +63,18 @@ export function usePaginationState(store: FilterStore, options: PaginationStateO
     // (back / forward, an edited URL), and the page that arrives along with
     // it is kept, even when it is the same number; a limit written through
     // the wrapped store already clears the page in its own patch.
-    watch([limit, store.values], ([nextLimit, nextValues], [prevLimit, prevValues]) => {
-        if (nextLimit !== prevLimit && nextValues === prevValues && raw.value !== '') {
+    //
+    // A store change is counted, not compared by identity: `FilterStore`
+    // does not promise a new record per change, and a store that updates
+    // its values in place keeps the same object.
+    const storeChanges = shallowRef(0);
+
+    watch(store.values, () => {
+        storeChanges.value++;
+    }, { deep: true, flush: 'sync' });
+
+    watch([limit, storeChanges], ([nextLimit, nextChanges], [prevLimit, prevChanges]) => {
+        if (nextLimit !== prevLimit && nextChanges === prevChanges && raw.value !== '') {
             store.set({ [key]: '' });
         }
     });
