@@ -29,6 +29,10 @@ interface PrimitiveProps {
 
 Self-closing tags (`area`, `img`, `input`) short-circuit the default slot to avoid SSR hydration mismatches.
 
+**Unsafe `as` values render a `div`.** A string that isn't a plain tag name (`'img src=x onerror=…'`, `'span>'`), a tag that runs or loads code (`script`, `iframe`, `frame`, `frameset`, `object`, `embed`, `applet`, `base`, `link`, `meta`, `noscript`) or a template-only / JSON-shaped object (a `template` with no own `render` / `setup`, a VNode or a built-in marker) is ignored, with a dev-only console warning. Custom element names (with a `-`) may also use `_` and `.`. Compiled components, components with `setup`, and functional components render as before — so an `as` built from untrusted data can't inject markup.
+
+**Disabled non-controls get `aria-disabled`.** The native `disabled` attribute only works on form controls (`button`, `input`, `select`, `textarea`, `fieldset`, `option`, `optgroup`). When `<VCPrimitive>` renders any other plain tag (`a`, `div`, `span`, …) with a truthy `disabled`, it also sets `aria-disabled="true"` so assistive technology hears the state. An explicit `aria-disabled` (pass `null` to opt out) wins; components and custom elements are left alone. This adds semantics only — it doesn't block clicks.
+
 ### Basic rendering
 
 ```vue
@@ -73,7 +77,8 @@ Notes on `asChild` semantics:
 
 - **`class`, `style`, and `on*` event listeners compose; all other attrs use child-wins precedence.** Vue's `mergeProps` special-cases these three families. For `class`, wrapper- and child-supplied values both apply (CSS specificity resolves precedence). For `style`, object-form properties last-write-wins per key; string-form concatenates. For event listeners (`onClick`, `onUpdate:modelValue`, …), `mergeProps` collects both handlers into an array so **both fire on dispatch** — useful when a themable wrapper attaches its own click logic and the consumer also passes one in. Every other attribute (`id`, `aria-label`, `data-*`, etc.) uses child-wins precedence — so a consumer can override e.g. `aria-label` from inside the slot.
 - **Comments and multi-child slots.** Comment children are skipped. If the slot has multiple element children, only the first non-comment child receives the merged attrs; the others render as-is.
-- **The slot child's `ref` is dropped** — keep template refs on the wrapper itself (via `usePrimitiveElement` below), not on the slot child.
+- **The slot child's template `ref` keeps working.** A `ref` on the slot child binds to the rendered element, in every instance of your component — the child's own props are never mutated, so compiled templates that hoist and share them stay intact.
+- **Disabled state.** With `asChild`, the `disabled` rules above apply to the slot child: a disabled `<a>` child gets `aria-disabled="true"`, and a `disabled: false` forwarded by the wrapper is dropped from a plain child (a custom element child keeps it).
 
 `asChild` is the same pattern Radix / Reka popularized: it lets a themable component render *as* a `<RouterLink>`, `<NuxtLink>`, custom `<a>`, or any other DOM element without duplicating the component's styling for each variant.
 

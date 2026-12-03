@@ -1,5 +1,7 @@
 import { defineComponent, h } from 'vue';
 import type { Component, PropType } from 'vue';
+import { ariaDisabledAttr } from './disabled';
+import { isUnsafeAs, warnUnsafeAs } from './safe-as';
 import { Slot } from './Slot';
 import type { AsTag } from './types';
 
@@ -23,6 +25,12 @@ const SELF_CLOSING_TAGS = ['area', 'img', 'input'];
  *   props win on conflict).
  * - Self-closing tags (`area`, `img`, `input`) short-circuit the default slot
  *   to avoid an SSR hydration mismatch.
+ * - An unsafe `as` (a string that isn't a plain tag name, a code-running tag
+ *   like `script` / `iframe`, or a template-only / JSON-shaped object) renders
+ *   a `div` instead, with a dev-only warning.
+ * - A `disabled` attr on a plain tag without native `disabled` support (`a`,
+ *   `div`, `span`, …) also renders `aria-disabled="true"`, unless an
+ *   `aria-disabled` is already set. Semantics only — clicks aren't blocked.
  */
 export const VCPrimitive = defineComponent({
     name: 'VCPrimitive',
@@ -45,7 +53,24 @@ export const VCPrimitive = defineComponent({
         }
 
         if (asTag !== 'template') {
-            return () => h(props.as, attrs, { default: slots.default });
+            return () => {
+                const unsafe = isUnsafeAs(props.as);
+
+                if (unsafe) {
+                    warnUnsafeAs(props.as);
+                }
+
+                const tag = unsafe ? 'div' : props.as;
+                // Native `disabled` only works on form controls, so expose it
+                // with `aria-disabled` elsewhere.
+                const ariaDisabled = ariaDisabledAttr(tag, attrs);
+
+                return h(
+                    tag,
+                    ariaDisabled ? { ...attrs, 'aria-disabled': ariaDisabled } : attrs,
+                    { default: slots.default },
+                );
+            };
         }
 
         return () => h(Slot, attrs, { default: slots.default });
