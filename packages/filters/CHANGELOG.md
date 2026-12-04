@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.2.0](https://github.com/tada5hi/vuecs/compare/filters-v0.1.3...filters-v0.2.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* FilterState.set/unset/reset return a Promise; FilterStore is now an alias of @vuecs/core KeyValueStore.
+
+### Features
+
+* **filters:** multiple selection for VCFilterChoice and VCFilterSelect ([#1851](https://github.com/tada5hi/vuecs/issues/1851)) ([ab2ab52](https://github.com/tada5hi/vuecs/commit/ab2ab52e7692176b9c88c11f2a28811b42b380bb))
+* **pagination:** add usePaginationState over a store ([#1850](https://github.com/tada5hi/vuecs/issues/1850)) ([82eed61](https://github.com/tada5hi/vuecs/commit/82eed61acfb5a2cbda7b0e33c8473cba97d1e6c0))
+* share a typed KeyValueStore across filters, table and pagination ([#1859](https://github.com/tada5hi/vuecs/issues/1859)) ([dfc2a1b](https://github.com/tada5hi/vuecs/commit/dfc2a1b91722984df2ee054cda6d68a2798b2632))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 5 updates ([#1847](https://github.com/tada5hi/vuecs/issues/1847)) ([7cde48a](https://github.com/tada5hi/vuecs/commit/7cde48adbbdedcd1b7dadc32dd33282ca66a5c39))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.1 to ^1.5.2
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/forms bumped from ^5.8.0 to ^5.9.0
+    * @vuecs/overlays bumped from ^1.5.0 to ^1.5.1
+  * peerDependencies
+    * @vuecs/button bumped from ^1.5.1 to ^1.5.2
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/forms bumped from ^5.8.0 to ^5.9.0
+    * @vuecs/overlays bumped from ^1.5.0 to ^1.5.1
+
 ## [0.1.3](https://github.com/tada5hi/vuecs/compare/filters-v0.1.2...filters-v0.1.3) (2026-12-02)
 
 

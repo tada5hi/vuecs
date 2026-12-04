@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.4](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.3...nuxt-v1.3.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 5 updates ([#1847](https://github.com/tada5hi/vuecs/issues/1847)) ([7cde48a](https://github.com/tada5hi/vuecs/commit/7cde48adbbdedcd1b7dadc32dd33282ca66a5c39))
+* **nuxt:** ship the Config augmentation inside the runtime folder ([#1855](https://github.com/tada5hi/vuecs/issues/1855)) ([7adcf5d](https://github.com/tada5hi/vuecs/commit/7adcf5d130d867b44bd93211fc211f1074bd29a1)), closes [#1853](https://github.com/tada5hi/vuecs/issues/1853)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/design bumped from ^1.3.0 to ^1.3.1
+    * @vuecs/locale bumped from ^1.2.2 to ^1.2.3
+
 ## [1.3.3](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.2...nuxt-v1.3.3) (2026-12-02)
 
 

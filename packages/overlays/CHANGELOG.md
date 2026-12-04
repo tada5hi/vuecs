@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.5.1](https://github.com/tada5hi/vuecs/compare/overlays-v1.5.0...overlays-v1.5.1) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [1.5.0](https://github.com/tada5hi/vuecs/compare/overlays-v1.4.1...overlays-v1.5.0) (2026-12-02)
 
 

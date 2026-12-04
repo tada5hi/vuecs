@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.5](https://github.com/tada5hi/vuecs/compare/icons-font-awesome-v1.3.4...icons-font-awesome-v1.3.5) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [1.3.4](https://github.com/tada5hi/vuecs/compare/icons-font-awesome-v1.3.3...icons-font-awesome-v1.3.4) (2026-12-01)
 
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.0.0](https://github.com/tada5hi/vuecs/compare/core-v3.7.1...core-v4.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* FilterState.set/unset/reset return a Promise; FilterStore is now an alias of @vuecs/core KeyValueStore.
+
+### Features
+
+* adopt reka-ui 2.12 features ([#1852](https://github.com/tada5hi/vuecs/issues/1852)) ([6372ea6](https://github.com/tada5hi/vuecs/commit/6372ea6f461f2bfb0536d4d945ee199c1a22552c))
+* share a typed KeyValueStore across filters, table and pagination ([#1859](https://github.com/tada5hi/vuecs/issues/1859)) ([dfc2a1b](https://github.com/tada5hi/vuecs/commit/dfc2a1b91722984df2ee054cda6d68a2798b2632))
+
+
+### Bug Fixes
+
+* guard dev-only warnings with isDevEnvironment() ([#1860](https://github.com/tada5hi/vuecs/issues/1860)) ([eddf834](https://github.com/tada5hi/vuecs/commit/eddf834898dc1fdf7ab760f9255ce0c9dd827cb9)), closes [#1856](https://github.com/tada5hi/vuecs/issues/1856)
+
 ## [3.7.1](https://github.com/tada5hi/vuecs/compare/core-v3.7.0...core-v3.7.1) (2026-12-01)
 
 
