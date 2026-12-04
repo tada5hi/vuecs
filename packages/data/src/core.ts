@@ -8,6 +8,7 @@ import type {
     DataSourceMetaInput,
     LoadControllerOptions,
 } from './types';
+import { isDevEnvironment } from '@vuecs/core';
 import { createMerger } from 'smob';
 import {
     computed,
@@ -159,10 +160,7 @@ export function createAsyncSourceCore() : AsyncSourceCore {
             return;
         }
 
-        // `globalThis.process` is the safe lookup in browser
-        // ESM builds where `process` isn't a global; raw
-        // `process.env.NODE_ENV` would throw ReferenceError.
-        if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+        if (isDevEnvironment()) {
             // eslint-disable-next-line no-console
             console.warn('[vuecs] autoLoad requires a component setup context; call load() manually.');
         }
