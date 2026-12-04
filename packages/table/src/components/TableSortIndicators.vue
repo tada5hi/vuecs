@@ -7,6 +7,7 @@ import {
 } from 'vue';
 import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
 import {
+    isDevEnvironment,
     themableProps,
     useComponentDefaults,
     useComponentTheme,
@@ -235,11 +236,8 @@ export default defineComponent({
                 return;
             }
 
-            // `globalThis.process` is the safe lookup in browser
-            // ESM builds where `process` isn't a global; raw
-            // `process.env.NODE_ENV` would throw ReferenceError.
             if (
-                (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production' &&
+                isDevEnvironment() &&
                 !ctx.supportsSortMutation
             ) {
                 // eslint-disable-next-line no-console

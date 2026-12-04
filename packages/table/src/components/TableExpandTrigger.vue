@@ -7,6 +7,7 @@ import {
 } from 'vue';
 import type { Component, ExtractPublicPropTypes, PropType } from 'vue';
 import {
+    isDevEnvironment,
     themableProps,
     useComponentDefaults,
     useComponentTheme,
@@ -59,7 +60,7 @@ export default defineComponent({
         const expansion = rowCtx?.expansion ?? null;
 
         if (!expansion) {
-            if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+            if (isDevEnvironment()) {
                 // eslint-disable-next-line no-console
                 console.warn('[VCTableExpandTrigger] mounted outside an expandable <VCTableRow>. Set `expandable` on the row (or `:expandable` on <VCTable>).');
             }
