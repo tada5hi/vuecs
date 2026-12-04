@@ -58,7 +58,6 @@
     },
     "peerDependencies": {
         "@vuecs/core": "^3.7.1",
-        "@vuecs/filters": "^0.1.3",
         "@vuecs/icon": "^1.1.4",
         "vue": "^3.x"
     },

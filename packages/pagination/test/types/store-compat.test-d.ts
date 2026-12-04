@@ -1,5 +1,5 @@
 import { expectTypeOf, test } from 'vitest';
-import type { FilterStore } from '@vuecs/filters';
+import type { KeyValueStore } from '@vuecs/core';
 import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
 import type { createRouteFilterStore } from '@vuecs/filters/router';
 import type { PaginationProps, PaginationState } from '../../dist';
@@ -9,11 +9,11 @@ import { usePaginationState } from '../../dist';
 // packages: `usePaginationState` takes a `@vuecs/filters` `FilterStore` and
 // returns its wrapped store as one, so it feeds `useFilterState` directly.
 
-test('usePaginationState takes a FilterStore', () => {
+test('usePaginationState takes a KeyValueStore', () => {
     const state = usePaginationState(createMemoryFilterStore(), { limit: 10 });
 
     expectTypeOf(state).toEqualTypeOf<PaginationState>();
-    expectTypeOf(usePaginationState).parameter(0).toEqualTypeOf<FilterStore>();
+    expectTypeOf(usePaginationState).parameter(0).toEqualTypeOf<KeyValueStore>();
 });
 
 test('both filters store factories feed usePaginationState', () => {
@@ -21,10 +21,10 @@ test('both filters store factories feed usePaginationState', () => {
     expectTypeOf<ReturnType<typeof createMemoryFilterStore>>().toExtend<Parameters<typeof usePaginationState>[0]>();
 });
 
-test('the wrapped store is a FilterStore', () => {
+test('the wrapped store is a KeyValueStore', () => {
     const state = usePaginationState(createMemoryFilterStore(), { limit: 10 });
 
-    expectTypeOf(state.store).toEqualTypeOf<FilterStore>();
+    expectTypeOf(state.store).toEqualTypeOf<KeyValueStore>();
 
     expectTypeOf(state.store).toExtend<Parameters<typeof useFilterState>[0]>();
 
