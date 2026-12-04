@@ -1,5 +1,6 @@
 import { Fragment, h } from 'vue';
 import type { VNode } from 'vue';
+import { isDevEnvironment } from '@vuecs/core';
 import { VCPlaceholder } from '@vuecs/placeholder';
 import VCTableBody from '../components/TableBody.vue';
 import VCTableCell from '../components/TableCell.vue';
@@ -228,7 +229,7 @@ export function composeTableInner(opts: {
     // is visible — fixing it requires either consumer-side
     // `<VCTableHeadCell aria-hidden>` or switching to auto-header.
     if (
-        (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production' &&
+        isDevEnvironment() &&
         autoRender && hasHeader && !hasBody && injectTrigger
     ) {
         // eslint-disable-next-line no-console

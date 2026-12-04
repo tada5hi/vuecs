@@ -18,7 +18,12 @@ import type {
     PublicProps,
     SlotsType,
 } from 'vue';
-import { themableProps, useComponentTheme, useThemeProps } from '@vuecs/core';
+import {
+    isDevEnvironment,
+    themableProps,
+    useComponentTheme,
+    useThemeProps,
+} from '@vuecs/core';
 import type { GenericComponentShape } from '@vuecs/core';
 import {
     provideHeadCellCountContext,
@@ -635,7 +640,7 @@ const VCTable = defineComponent({
             let finalSeed = seeds;
 
             if (props.expansionMode === 'single' && seeds.length > 1) {
-                if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+                if (isDevEnvironment()) {
                     // eslint-disable-next-line no-console
                     console.warn(
                         '[VCTable] :expansion-mode="single" but multiple rows carry _expanded: true — using the first.',

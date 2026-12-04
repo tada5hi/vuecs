@@ -1,3 +1,4 @@
+import { isDevEnvironment } from '../env';
 import { isObject } from '../object';
 
 // Ported from reka-ui's `Primitive/Primitive.ts` (MIT,
@@ -79,11 +80,10 @@ let warnedTags: Set<string> | undefined;
 let warnedObjects: WeakSet<object> | undefined;
 
 /**
- * Dev-only warning, once per value. `globalThis.process` is the safe lookup
- * in browser ESM builds where `process` isn't a global.
+ * Dev-only warning, once per value.
  */
 export function warnUnsafeAs(value: unknown): void {
-    if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV === 'production') {
+    if (!isDevEnvironment()) {
         return;
     }
 
