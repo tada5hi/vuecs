@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue';
 import { describe, expect, it } from 'vitest';
-import { useTableSort } from '../../src';
+import { useTableSort, useTableSortState } from '../../src';
 import type { TableSortStore } from '../../src';
 
 function createStore(initial: Record<string, string> = {}) {
@@ -28,13 +28,17 @@ function createStore(initial: Record<string, string> = {}) {
     return { store, calls };
 }
 
-describe('useTableSort', () => {
+describe('useTableSortState', () => {
+    it('should keep useTableSort as a deprecated alias', () => {
+        expect(useTableSort).toBe(useTableSortState);
+    });
+
     const allowed = ['name', 'createdAt', 'updatedAt'];
     const fallback = [{ key: 'createdAt', direction: 'desc' as const }];
 
     it('should fall back when the store names no order', () => {
         const { store } = createStore();
-        const sort = useTableSort(store, { allowed, fallback });
+        const sort = useTableSortState(store, { allowed, fallback });
 
         expect(sort.state.value).toEqual(fallback);
     });
@@ -42,9 +46,9 @@ describe('useTableSort', () => {
     it('should read one key unless multiple', () => {
         const { store } = createStore({ sort: 'name,-updatedAt' });
 
-        expect(useTableSort(store, { allowed, fallback }).state.value)
+        expect(useTableSortState(store, { allowed, fallback }).state.value)
             .toEqual([{ key: 'name', direction: 'asc' }]);
-        expect(useTableSort(store, {
+        expect(useTableSortState(store, {
             allowed,
             fallback,
             multiple: true,
@@ -56,7 +60,7 @@ describe('useTableSort', () => {
 
     it('should write the serialized order', () => {
         const { store, calls } = createStore();
-        const sort = useTableSort(store, {
+        const sort = useTableSortState(store, {
             allowed,
             fallback,
             multiple: true,
@@ -70,7 +74,7 @@ describe('useTableSort', () => {
 
     it('should cut a write to one key unless multiple', () => {
         const { store, calls } = createStore();
-        const sort = useTableSort(store, { allowed, fallback });
+        const sort = useTableSortState(store, { allowed, fallback });
 
         sort.state.value = [{ key: 'name', direction: 'asc' }, { key: 'updatedAt', direction: 'desc' }];
 
@@ -79,7 +83,7 @@ describe('useTableSort', () => {
 
     it('writes the fallback as no key', () => {
         const { store, calls } = createStore({ sort: 'name' });
-        const sort = useTableSort(store, { allowed, fallback });
+        const sort = useTableSortState(store, { allowed, fallback });
 
         sort.state.value = fallback;
 
@@ -89,7 +93,7 @@ describe('useTableSort', () => {
     it('limits a multi-key fallback when not multiple', () => {
         const { store, calls } = createStore();
         const long = [{ key: 'name', direction: 'asc' as const }, { key: 'updatedAt', direction: 'desc' as const }];
-        const sort = useTableSort(store, { allowed, fallback: long });
+        const sort = useTableSortState(store, { allowed, fallback: long });
 
         expect(sort.state.value).toEqual([{ key: 'name', direction: 'asc' }]);
 
@@ -100,7 +104,7 @@ describe('useTableSort', () => {
 
     it('honours a custom key', () => {
         const { store, calls } = createStore({ order: '-name' });
-        const sort = useTableSort(store, {
+        const sort = useTableSortState(store, {
             key: 'order',
             allowed,
             fallback,

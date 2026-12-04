@@ -1,3 +1,4 @@
+import { readStoreValue } from '@vuecs/core';
 import { computed } from 'vue';
 import type { TableSortState } from '../types';
 import { parseTableSort, serializeTableSort } from '../utils/sort-query';
@@ -9,7 +10,7 @@ import type { TableSort, TableSortOptions, TableSortStore } from './types';
  * `options.fallback` rather than to none; writing the fallback stores an
  * empty value so the store carries no key for the default order.
  */
-export function useTableSort(store: TableSortStore, options: TableSortOptions): TableSort {
+export function useTableSortState(store: TableSortStore, options: TableSortOptions): TableSort {
     const key = options.key ?? 'sort';
     const limit = (value: TableSortState): TableSortState => (options.multiple ? value : value.slice(0, 1));
 
@@ -17,7 +18,7 @@ export function useTableSort(store: TableSortStore, options: TableSortOptions): 
 
     const state = computed<TableSortState>({
         get: () => {
-            const parsed = limit(parseTableSort(store.values.value[key] ?? '', options.allowed));
+            const parsed = limit(parseTableSort(readStoreValue(store.values.value, key), options.allowed));
 
             return parsed.length > 0 ? parsed : fallback;
         },
@@ -30,3 +31,6 @@ export function useTableSort(store: TableSortStore, options: TableSortOptions): 
 
     return { state };
 }
+
+/** @deprecated Use `useTableSortState`. */
+export const useTableSort = useTableSortState;
