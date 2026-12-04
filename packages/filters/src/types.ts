@@ -63,12 +63,13 @@ export type FilterState<K extends string, V extends Record<K, unknown> = Record<
      * Write one key through the store; its empty value removes the key.
      * Settles once the store applied the write (see `KeyValueStore.set`).
      */
-    set<P extends K>(key: P, value: V[P]): Promise<void>,
+    set<P extends K>(key: P, value: V[P] | null): Promise<void>,
     /**
-     * Write several keys in one store write; keys outside the state are
-     * ignored. Settles once the store applied the write.
+     * Write several keys in one store write; `null` / `undefined` remove a
+     * key, keys outside the state are ignored. Settles once the store
+     * applied the write.
      */
-    set(patch: Partial<V>): Promise<void>,
+    set(patch: { [P in K]?: V[P] | null }): Promise<void>,
     /**
      * Remove the given keys in one store write.
      */

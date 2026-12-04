@@ -8,6 +8,18 @@ import type {
 } from '../../dist';
 import { createMemoryFilterStore, useFilterState } from '../../dist';
 
+test('set takes null to remove a key', () => {
+    const shorthand = useFilterState(createMemoryFilterStore(), ['q']);
+
+    void shorthand.set({ q: null });
+    void shorthand.set('q', null);
+
+    const typed = useFilterState(createMemoryFilterStore(), { status: storeParam.array() });
+
+    void typed.set({ status: null });
+    void typed.set('status', null);
+});
+
 test('the shorthand infers literal keys without `as const`', () => {
     const state = useFilterState(createMemoryFilterStore(), ['q', 'role']);
 

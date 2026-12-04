@@ -146,7 +146,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 
 ## Page in the URL
 
-`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSortStateState`](/components/table#sort-in-the-url): the store is any `KeyValueStore` from `@vuecs/core`, such as a [`@vuecs/filters`](/components/filters#stores-and-state) store (`createRouteFilterStore` or `createMemoryFilterStore`), and one store can carry the filters, the sort and the page. `@vuecs/pagination` does not depend on `@vuecs/filters`; install it for those stores.
+`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSortState`](/components/table#sort-in-the-url): the store is any `KeyValueStore` from `@vuecs/core`, such as a [`@vuecs/filters`](/components/filters#stores-and-state) store (`createRouteFilterStore` or `createMemoryFilterStore`), and one store can carry the filters, the sort and the page. `@vuecs/pagination` does not depend on `@vuecs/filters`; install it for those stores.
 
 | Option | Type | Default | Description |
 |---|---|---|---|

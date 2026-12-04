@@ -182,7 +182,13 @@ function writeRouteQuery(router: Router, patch: FilterStorePatch): Promise<void>
     let batch = pendingBatches.get(router);
 
     if (!batch) {
-        const { promise, resolve } = Promise.withResolvers<void>();
+        let resolve: () => void = () => {};
+        // Not `Promise.withResolvers`: that raises the browser floor to
+        // Baseline 2024 (Safari 17.4) for a one-line convenience.
+        // eslint-disable-next-line unicorn/prefer-promise-with-resolvers
+        const promise = new Promise<void>((done) => {
+            resolve = done;
+        });
 
         batch = {
             patch: Object.create(null),
