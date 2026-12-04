@@ -52,7 +52,7 @@ Layer 1 (depends on core):   button, data, elements, forms, list, locale, naviga
 Layer 1' (depends on elements + core):   gravatar (composes VCAvatar)
 Layer 1'' (composite):       table-card (peer deps core + table + elements + pagination + forms; @vuecs/data devDep only)
                              filters (peer deps core + forms + button + overlays; vue-router optional peer, reached only through the `/router` subpath)
-                             pagination (peer deps core + icon + filters)
+                             pagination (peer deps core + icon; store type from core, filters only a devDep for its type test)
                              assignments (table-card peers + data/overlays/button)
 Layer 2 (depends on Layer 0): themes (@vuecs/core peer dep only — pure data that targets component packages at runtime)
                               theme-tailwind also depends on @vuecs/design (composes its generic palette primitives)

@@ -689,26 +689,26 @@ complete layout replacement using the same handlers.
 
 ## Sort in the URL
 
-`@vuecs/table` ships a small set of helpers that keep the sort order in a string value, such as a route query key. They are framework-neutral; the store is any `{ values, set }` object, so a [`@vuecs/filters`](/components/filters#stores-and-state) store fits as is.
+`@vuecs/table` ships a small set of helpers that keep the sort order in a string value, such as a route query key. They are framework-neutral; the store is any `KeyValueStore` from `@vuecs/core` (`{ values, set }`), so a [`@vuecs/filters`](/components/filters#stores-and-state) store fits as is.
 
 | Helper | Description |
 |---|---|
 | `parseTableSort(value, allowed)` | Read `-createdAt,name` as `SortDescriptor[]`. A leading `-` is descending; empty, disallowed and repeated keys are dropped. |
 | `serializeTableSort(state)` | The inverse: descriptors to `-createdAt,name`, `''` for none. |
 | `withSortableColumns(columns, allowed)` | Mark the columns whose key is in `allowed` as `sortable`. |
-| `useTableSort(store, options)` | Bind a store key to `v-model:sort`. Returns `{ state }`. |
+| `useTableSortState(store, options)` | Bind a store key to `v-model:sort`. Returns `{ state }`. `useTableSort` is a deprecated alias. |
 
-`useTableSort` options: `key` (store key, default `'sort'`), `allowed` (accepted sort keys), `fallback` (the order used when the store names none) and `multiple` (keep several keys; default one). Clearing every column falls back to `fallback`, and writing the fallback stores an empty value, so the URL carries no key for the default order.
+`useTableSortState` options: `key` (store key, default `'sort'`), `allowed` (accepted sort keys), `fallback` (the order used when the store names none) and `multiple` (keep several keys; default one). Clearing every column falls back to `fallback`, and writing the fallback stores an empty value, so the URL carries no key for the default order.
 
 ```vue
 <script setup lang="ts">
 import { createRouteFilterStore } from '@vuecs/filters/router';
-import { useTableSort, withSortableColumns } from '@vuecs/table';
+import { useTableSortState, withSortableColumns } from '@vuecs/table';
 import { useRouter } from 'vue-router';
 
 const allowed = ['name', 'role'];
 const store = createRouteFilterStore(useRouter());
-const { state } = useTableSort(store, {
+const { state } = useTableSortState(store, {
     allowed,
     fallback: [{ key: 'name', direction: 'asc' }],
 });

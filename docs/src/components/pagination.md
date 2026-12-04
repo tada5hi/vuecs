@@ -146,7 +146,7 @@ Set all of them app-wide through `defaults.pagination` (as above), or per instan
 
 ## Page in the URL
 
-`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSort`](/components/table#sort-in-the-url): the store is a [`@vuecs/filters`](/components/filters#stores-and-state) store (`createRouteFilterStore` or `createMemoryFilterStore`), and one store can carry the filters, the sort and the page. `@vuecs/filters` is a peer dependency of `@vuecs/pagination`.
+`usePaginationState(store, options)` keeps the page in a string-valued store, such as a route query key. It is the page counterpart of [`useTableSortStateState`](/components/table#sort-in-the-url): the store is any `KeyValueStore` from `@vuecs/core`, such as a [`@vuecs/filters`](/components/filters#stores-and-state) store (`createRouteFilterStore` or `createMemoryFilterStore`), and one store can carry the filters, the sort and the page. `@vuecs/pagination` does not depend on `@vuecs/filters`; install it for those stores.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -160,10 +160,10 @@ It returns `{ page, offset, limit, set, store }`:
 | `page` | Computed 1-based page. A missing or malformed value (`?page=abc`, `?page=0`, `?page=-1`, `?page=1.5`) reads as page 1. |
 | `offset` | Computed item offset of `page`: `(page - 1) * limit`. |
 | `limit` | Computed items per page; `0` when the given limit is not positive and finite (then `page` reads 1 and `offset` 0). |
-| `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. |
+| `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. Returns what the store's `set` returns: a route store's promise settles once the page is in the URL. |
 | `store` | The given store, wrapped. `values` passes through; a `set(patch)` that changes any other key, and does not set the page itself, also clears the page in the same patch. A patch that changes nothing keeps the page. |
 
-A change of the filters or the order must return to page 1, because an offset past the narrowed set lists nothing. Pass `store` (not the store you started from) to `useFilterState` and `useTableSort`: their writes then carry the page reset in the same patch, which a route store turns into one navigation, so a consumer that loads on route change loads once.
+A change of the filters or the order must return to page 1, because an offset past the narrowed set lists nothing. Pass `store` (not the store you started from) to `useFilterState` and `useTableSortState`: their writes then carry the page reset in the same patch, which a route store turns into one navigation, so a consumer that loads on route change loads once.
 
 `page` and `offset` are plain reads of the store, and nothing is written when the store changes from outside, so a page that arrives with back / forward or an edited URL is the page shown.
 
@@ -176,14 +176,14 @@ Bind the result to `<VCPagination :state>`: the component reads `offset` / `limi
 import { useFilterState } from '@vuecs/filters';
 import { createRouteFilterStore } from '@vuecs/filters/router';
 import { VCPagination, usePaginationState } from '@vuecs/pagination';
-import { useTableSort } from '@vuecs/table';
+import { useTableSortState } from '@vuecs/table';
 import { useRouter } from 'vue-router';
 
 const pagination = usePaginationState(createRouteFilterStore(useRouter()), { limit: 10 });
 
 // Writes through pagination.store clear the page in the same navigation.
 const filters = useFilterState(pagination.store, ['q', 'role'], { extra: ['sort'] });
-const sort = useTableSort(pagination.store, {
+const sort = useTableSortState(pagination.store, {
     allowed: ['name', 'role'],
     fallback: [{ key: 'name', direction: 'asc' }],
 });
@@ -201,8 +201,8 @@ Leave the page key out of `useFilterState`'s `keys` and `extra`: it is not a fil
 
 When you wire it up:
 
-- **Always pass `pagination.store`** to `useFilterState` and `useTableSort`, never the store you started from. The raw store works, so nothing warns, but its writes leave the page alone and a narrowed list can open on an empty page.
-- **Create the pagination first.** `useFilterState` and `useTableSort` take its `store`, so `usePaginationState` has to run before them.
+- **Always pass `pagination.store`** to `useFilterState` and `useTableSortState`, never the store you started from. The raw store works, so nothing warns, but its writes leave the page alone and a narrowed list can open on an empty page.
+- **Create the pagination first.** `useFilterState` and `useTableSortState` take its `store`, so `usePaginationState` has to run before them.
 - **Two paginations on one store** (two lists on one page, keys `a` and `b`) need chained wrappers: `const b = usePaginationState(a.store, { key: 'b', limit })`, and the filters write through `b.store`, so a filter write resets both. The chain runs one way: `b`'s page writes go through `a.store` and reset `a`'s page, while `a`'s page writes leave `b`'s page alone.
 - **Load from one place.** A page change both writes the store and emits `load`. Fetch either in a `@load` handler or in a watcher on the store (the route), not both, or a page change loads twice. A watcher also covers filter, sort and back / forward changes.
 
