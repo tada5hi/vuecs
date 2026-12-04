@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import type { LocationQueryRaw, RouteLocationNormalized, Router } from 'vue-router';
-import { NavigationFailureType, START_LOCATION, isNavigationFailure } from 'vue-router';
+import { START_LOCATION } from 'vue-router';
 import type { FilterStore, FilterStorePatch } from '../types';
 
 type Batch = {
@@ -141,18 +141,15 @@ function flush(router: Router): void {
 
     waiting.push(batch.resolve);
 
-    const settle = (result?: unknown) => {
-        const latest = requestedQueries.get(router) === entry;
-
-        if (latest) {
-            requestedQueries.delete(router);
-        }
-
-        // Cancelled by a newer write's navigation: that one carries these
-        // keys too and settles this batch once the route reflects them.
-        if (!latest && isNavigationFailure(result, NavigationFailureType.cancelled)) {
+    const settle = () => {
+        // A newer write's navigation was requested since: it carries these
+        // keys too, however this one ended (cancelled, aborted, failed),
+        // and settles this batch once the route reflects them.
+        if (requestedQueries.get(router) !== entry) {
             return;
         }
+
+        requestedQueries.delete(router);
 
         // Done, or the write is lost (aborted, redirected, failed): settle
         // this batch and every earlier one still waiting.
@@ -163,7 +160,7 @@ function flush(router: Router): void {
         }
     };
 
-    router.replace({ query, hash: current.hash }).then(settle, () => settle());
+    router.replace({ query, hash: current.hash }).then(settle, settle);
 }
 
 /**
@@ -177,7 +174,8 @@ function flush(router: Router): void {
  * navigation). Never rejects.
  */
 function writeRouteQuery(router: Router, patch: FilterStorePatch): Promise<void> {
-    if (isLeaving(router)) {
+    // An empty patch changes nothing: it joins no batch and starts no navigation.
+    if (isLeaving(router) || Object.keys(patch).length === 0) {
         return Promise.resolve();
     }
 

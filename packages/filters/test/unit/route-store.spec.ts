@@ -380,6 +380,78 @@ describe('createRouteFilterStore', () => {
         expect(query()).toEqual({ q: 'a', r: 'b' });
     });
 
+    it.each([
+        ['aborted', () => false],
+        ['rejected', () => {
+            throw new Error('guard failed');
+        }],
+    ])('should resolve a superseded write whose navigation was %s only with the navigation that carries it', async (_, fail) => {
+        // the first held navigation fails in its guard, the second passes
+        const gates: PromiseWithResolvers<void>[] = [];
+        let hold = false;
+        const router = await createTestRouter();
+
+        router.beforeEach(async () => {
+            if (!hold) {
+                return undefined;
+            }
+
+            const gate = Promise.withResolvers<void>();
+            const first = gates.length === 0;
+
+            gates.push(gate);
+            await gate.promise;
+
+            return first ? fail() : undefined;
+        });
+        router.onError(() => {});
+
+        const store = createRouteFilterStore(router);
+        const query = () => ({ ...router.currentRoute.value.query });
+        let seen: Record<string, unknown> | undefined;
+
+        hold = true;
+
+        const p1 = store.set({ q: 'a' });
+
+        Promise.resolve(p1).then(() => {
+            seen = query();
+        });
+        await flushMicrotasks();
+
+        const p2 = store.set({ r: 'b' });
+
+        await flushMicrotasks();
+        expect(gates).toHaveLength(2);
+
+        gates[0].resolve();
+        await flushMicrotasks();
+
+        expect(seen).toBeUndefined();
+
+        gates[1].resolve();
+        await p1;
+        await p2;
+
+        expect(seen).toEqual({ q: 'a', r: 'b' });
+    });
+
+    it('should resolve an empty write at once without navigating', async () => {
+        const router = await createTestRouter();
+        const replace = vi.spyOn(router, 'replace');
+        const store = createRouteFilterStore(router);
+        const settled = vi.fn();
+
+        Promise.resolve(store.set({})).then(settled);
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(settled).toHaveBeenCalled();
+
+        await flushMicrotasks();
+        expect(replace).not.toHaveBeenCalled();
+    });
+
     it('should resolve a write whose navigation a guard aborted', async () => {
         let block = false;
         const router = await createTestRouter();

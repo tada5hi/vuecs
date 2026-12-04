@@ -81,8 +81,10 @@ export function useFilterState(
             // A key outside the schema is ignored, even one `Object.prototype` has.
             const param: StoreParam<unknown> | undefined = Object.hasOwn(schema, key) ? schema[key] : undefined;
 
+            // `undefined` / `null` remove the key; a param such as
+            // `storeParam.array()` cannot serialize them.
             if (param) {
-                patch[key] = param.serialize(entry);
+                patch[key] = entry === undefined || entry === null ? '' : param.serialize(entry);
             }
         }
 

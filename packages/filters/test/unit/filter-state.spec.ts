@@ -173,6 +173,17 @@ describe('useFilterState with a schema', () => {
         expect(settled).toHaveBeenCalledTimes(3);
     });
 
+    it('removes a key written undefined or null without serializing it', async () => {
+        const store = createStore();
+        const spy = vi.spyOn(store, 'set');
+        const state = useFilterState(store, schema);
+        const patch: Record<string, unknown> = { status: undefined, role: null };
+
+        await state.set(patch);
+        expect(spy).toHaveBeenCalledWith({ status: '', role: '' });
+        expect(state.values.value.status).toEqual([]);
+    });
+
     it('binds a key to its raw store string', () => {
         const store = createStore();
         const state = useFilterState(store, schema);
