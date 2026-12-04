@@ -47,7 +47,7 @@
         "test": "vitest --config test/vitest.config.ts --run"
     },
     "devDependencies": {
-        "@vitejs/plugin-vue": "^6.0.11",
+        "@vitejs/plugin-vue": "^6.1.0",
         "@vue/test-utils": "^2.6.0",
         "@vuecs/core": "^4.0.0",
         "jsdom": "^31.0.1",
