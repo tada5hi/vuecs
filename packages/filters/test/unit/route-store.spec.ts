@@ -323,6 +323,123 @@ describe('createRouteFilterStore', () => {
         expect(router.currentRoute.value.hash).toBe('#section');
     });
 
+    it('should resolve a write once the route holds it', async () => {
+        const router = await createTestRouter();
+        const store = createRouteFilterStore(router);
+
+        await store.set({ q: 'a' });
+
+        expect(store.values.value.q).toBe('a');
+    });
+
+    it('should resolve a superseded write only with the navigation that carries it', async () => {
+        // each held navigation waits on its own gate
+        const gates: PromiseWithResolvers<void>[] = [];
+        let hold = false;
+        const router = await createTestRouter(() => {
+            if (!hold) {
+                return Promise.resolve();
+            }
+
+            const gate = Promise.withResolvers<void>();
+
+            gates.push(gate);
+
+            return gate.promise;
+        });
+        const store = createRouteFilterStore(router);
+        const query = () => ({ ...router.currentRoute.value.query });
+        let seen: Record<string, unknown> | undefined;
+
+        hold = true;
+
+        const p1 = store.set({ q: 'a' });
+
+        Promise.resolve(p1).then(() => {
+            seen = query();
+        });
+        await flushMicrotasks();
+
+        const p2 = store.set({ r: 'b' });
+
+        await flushMicrotasks();
+        expect(gates).toHaveLength(2);
+
+        // the first navigation passes its guard and is cancelled by the
+        // second, which carries its key and is still held
+        gates[0].resolve();
+        await flushMicrotasks();
+
+        expect(seen).toBeUndefined();
+
+        gates[1].resolve();
+        await p1;
+        await p2;
+
+        expect(seen).toEqual({ q: 'a', r: 'b' });
+        expect(query()).toEqual({ q: 'a', r: 'b' });
+    });
+
+    it('should resolve a write whose navigation a guard aborted', async () => {
+        let block = false;
+        const router = await createTestRouter();
+
+        router.beforeEach(() => !block);
+
+        const store = createRouteFilterStore(router);
+
+        block = true;
+        await store.set({ q: 'a' });
+
+        expect(store.values.value.q).toBeUndefined();
+    });
+
+    it('should resolve a write whose navigation a guard failed with an error', async () => {
+        let fail = false;
+        const router = await createTestRouter();
+
+        router.beforeEach(() => {
+            if (fail) {
+                throw new Error('guard failed');
+            }
+        });
+        router.onError(() => {});
+
+        const store = createRouteFilterStore(router);
+
+        fail = true;
+        await store.set({ q: 'a' });
+
+        expect(store.values.value.q).toBeUndefined();
+    });
+
+    it('should resolve a write dropped while leaving the page at once', async () => {
+        const gate = Promise.withResolvers<void>();
+        const router = createRouter({
+            history: createMemoryHistory(),
+            routes: ['/a', '/b'].map((path) => ({ path, component: { template: '<div />' } })),
+        });
+
+        router.beforeResolve((to) => (to.path === '/b' ? gate.promise : undefined));
+        await router.push('/a');
+
+        const store = createRouteFilterStore(router);
+        const leaving = router.push('/b');
+
+        await flushMicrotasks();
+
+        const settled = vi.fn();
+
+        Promise.resolve(store.set({ q: 'a' })).then(settled);
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(settled).toHaveBeenCalled();
+
+        gate.resolve();
+        await leaving;
+    });
+
     it('should not leave an unhandled rejection when a guard throws', async () => {
         let fail = false;
         const router = await createTestRouter(async () => {

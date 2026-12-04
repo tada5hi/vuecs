@@ -1,10 +1,23 @@
 import { computed } from 'vue';
 import type { LocationQueryRaw, RouteLocationNormalized, Router } from 'vue-router';
-import { START_LOCATION } from 'vue-router';
+import { NavigationFailureType, START_LOCATION, isNavigationFailure } from 'vue-router';
 import type { FilterStore, FilterStorePatch } from '../types';
 
+type Batch = {
+    patch: FilterStorePatch,
+    promise: Promise<void>,
+    resolve: () => void,
+};
+
 /** The writes waiting for the next navigation, one batch per router. */
-const pendingPatches = new WeakMap<Router, FilterStorePatch>();
+const pendingBatches = new WeakMap<Router, Batch>();
+
+/**
+ * The resolvers of the batches flushed but not yet settled, in flush order.
+ * A navigation that settles settles every batch up to its own: a later
+ * batch builds on the earlier ones' query.
+ */
+const settlingBatches = new WeakMap<Router, Array<() => void>>();
 
 /**
  * The query of the navigation this module requested and is still waiting
@@ -82,13 +95,21 @@ function trackNavigation(router: Router): void {
 }
 
 function flush(router: Router): void {
-    const patch = pendingPatches.get(router) ?? {};
+    const batch = pendingBatches.get(router);
 
-    pendingPatches.delete(router);
+    pendingBatches.delete(router);
 
-    if (isLeaving(router)) {
+    if (!batch) {
         return;
     }
+
+    if (isLeaving(router)) {
+        batch.resolve();
+
+        return;
+    }
+
+    const { patch } = batch;
 
     // Build on the query still on its way, not on the current route: the
     // route only changes once a navigation passed its guards, and a write
@@ -111,13 +132,38 @@ function flush(router: Router): void {
 
     requestedQueries.set(router, entry);
 
-    const cleanup = () => {
-        if (requestedQueries.get(router) === entry) {
+    let waiting = settlingBatches.get(router);
+
+    if (!waiting) {
+        waiting = [];
+        settlingBatches.set(router, waiting);
+    }
+
+    waiting.push(batch.resolve);
+
+    const settle = (result?: unknown) => {
+        const latest = requestedQueries.get(router) === entry;
+
+        if (latest) {
             requestedQueries.delete(router);
+        }
+
+        // Cancelled by a newer write's navigation: that one carries these
+        // keys too and settles this batch once the route reflects them.
+        if (!latest && isNavigationFailure(result, NavigationFailureType.cancelled)) {
+            return;
+        }
+
+        // Done, or the write is lost (aborted, redirected, failed): settle
+        // this batch and every earlier one still waiting.
+        const index = waiting.indexOf(batch.resolve);
+
+        for (const resolve of waiting.splice(0, index + 1)) {
+            resolve();
         }
     };
 
-    router.replace({ query, hash: current.hash }).then(cleanup, cleanup);
+    router.replace({ query, hash: current.hash }).then(settle, () => settle());
 }
 
 /**
@@ -125,31 +171,44 @@ function flush(router: Router): void {
  * tick become one navigation and a write made while a navigation is
  * pending builds on it: two independent `router.replace` calls each spread
  * the query they read, and the second drops the first one's key.
+ *
+ * Resolves once the route reflects the write, or once the write is lost
+ * (dropped while leaving the page, an aborted, redirected or failed
+ * navigation). Never rejects.
  */
-function writeRouteQuery(router: Router, patch: FilterStorePatch): void {
+function writeRouteQuery(router: Router, patch: FilterStorePatch): Promise<void> {
     if (isLeaving(router)) {
-        return;
+        return Promise.resolve();
     }
 
-    let pending = pendingPatches.get(router);
+    let batch = pendingBatches.get(router);
 
-    if (!pending) {
-        pending = {};
-        pendingPatches.set(router, pending);
+    if (!batch) {
+        const { promise, resolve } = Promise.withResolvers<void>();
+
+        batch = {
+            patch: Object.create(null),
+            promise,
+            resolve,
+        };
+        pendingBatches.set(router, batch);
         queueMicrotask(() => flush(router));
     }
 
-    Object.assign(pending, patch);
+    Object.assign(batch.patch, patch);
+
+    return batch.promise;
 }
 
 /**
  * A filter store held in the route query. Stores created for one router
- * share one write batch.
+ * share one write batch. `set` resolves once the route reflects the write,
+ * or once the write is lost; it never rejects.
  */
 export function createRouteFilterStore(router: Router): FilterStore {
     trackNavigation(router);
 
-    const values = computed<Record<string, string>>(() => {
+    const values = computed<Readonly<Record<string, string>>>(() => {
         const record: Record<string, string> = Object.create(null);
 
         for (const [key, value] of Object.entries(router.currentRoute.value.query)) {
