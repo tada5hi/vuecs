@@ -1,5 +1,6 @@
 export * from './collection';
 export * from './composables';
+export * from './env';
 export * from './has-own-property';
 export * from './evaluate';
 export * from './inject';

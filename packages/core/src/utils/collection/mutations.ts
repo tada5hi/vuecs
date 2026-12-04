@@ -1,3 +1,4 @@
+import { isDevEnvironment } from '../env';
 import { resolveItemIdentity } from './identity';
 import type { CollectionMutationFlags, CollectionMutations, CollectionMutationsOptions } from './types';
 
@@ -43,10 +44,7 @@ export function createCollectionMutations<T>(
             if (options.merge) {
                 next[idx] = options.merge(current[idx] as object, item as object) as T;
             } else {
-                // `globalThis.process` is the safe lookup in browser
-                // ESM builds where `process` isn't a global; raw
-                // `process.env.NODE_ENV` would throw ReferenceError.
-                if ((globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== 'production') {
+                if (isDevEnvironment()) {
                     // eslint-disable-next-line no-console
                     console.warn('createCollectionMutations: mergeOnUpdated is set but no merge fn was provided; falling back to replace.');
                 }
