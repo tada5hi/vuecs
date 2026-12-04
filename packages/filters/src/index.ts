@@ -15,6 +15,7 @@ import './vue';
 
 export * from './components';
 export * from './constants';
+export { joinFilterValues, splitFilterValues } from './helpers';
 export * from './state';
 export * from './store';
 export * from './types';

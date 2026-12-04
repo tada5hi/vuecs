@@ -191,11 +191,46 @@ A select with an "any" option. The select refuses an option valued `''`, so "any
 | `options` | `FormOption[]` | required | The selectable options. |
 | `label` | `string` | required | Accessible name. |
 | `anyLabel` | `string` | `'Any'` | Label of the "any" option. |
-| `withAny` | `boolean` | `true` | Offer the "any" option. |
+| `withAny` | `boolean` | `true` | Offer the "any" option. Ignored with `multiple`. |
+| `multiple` | `boolean` | `false` | Select several values (see [Multiple values](#multiple-values)). |
+| `separator` | `string` | `','` | With `multiple`: separator between the values in the model. A single character; an option value must not contain it. |
+
+With `multiple`, the control is a searchable multi-select (`<VCFormSelectSearch>` with an array model). An empty selection is "any", so there is no "any" option; `anyLabel` is the placeholder while the model is `''`.
 
 ### `<VCFilterChoice>`
 
-A segmented control with an "any" segment first. Props: `modelValue`, `options`, `label` and `anyLabel` as on the select, plus `themeVariant`, which is forwarded to the radio group (`{ size: 'sm' }` sizes the segments).
+A segmented control with an "any" segment first. Props: `modelValue`, `options`, `label`, `anyLabel`, `multiple` and `separator` as on the select, plus `themeVariant`, which is forwarded to the radio or checkbox group (`{ size: 'sm' }` sizes the segments).
+
+With `multiple`, the segments are toggle buttons (a segmented `<VCFormCheckboxGroup>`) with the same look. Picking "any" clears the selection; picking a value while "any" is active deselects "any"; deselecting the last value selects "any" again.
+
+### Multiple values
+
+`multiple` keeps the model a string, so a store (memory or route query) holds it like any other filter: the selected values in option order, joined by `separator`, and `''` for "any".
+
+```vue
+<VCFilterChoice
+    :model-value="values.scope"
+    :options="scopeOptions"
+    label="Scope"
+    multiple
+    @update:model-value="set({ scope: $event })"
+/>
+<!-- values.scope === 'identity,entity' -->
+```
+
+Read the value back with the helpers the controls use, so a query builder sees the same values the control writes:
+
+```ts
+import { joinFilterValues, splitFilterValues } from '@vuecs/filters';
+
+splitFilterValues('identity,entity'); // ['identity', 'entity']
+splitFilterValues(''); // []
+joinFilterValues(['identity', 'entity'], ';'); // 'identity;entity'
+```
+
+`splitFilterValues(value, separator = ',')` drops empty entries and does not trim; `joinFilterValues(values, separator = ',')` drops empty values. An option value must not contain the separator.
+
+A model value the control cannot show as a list of its options — an entry that is not an option value, such as one carrying a query-syntax marker (`!identity`) or a value written by another writer — shows nothing selected (not even "any") rather than a partial selection. The next pick replaces the whole value.
 
 ### `<VCFilterSearch>`
 

@@ -682,3 +682,68 @@ describe('VCFormSelectSearch', () => {
         });
     });
 });
+
+describe('VCFormSelectSearch: disabled options', () => {
+    const withDisabled: FormOption[] = [
+        {
+            value: 'alice', 
+            label: 'Alice', 
+            disabled: true, 
+        },
+        { value: 'bob', label: 'Bob' },
+    ];
+
+    const mountSearch = (modelValue: string[] | string | null) => mount(VCFormSelectSearch, {
+        props: { options: withDisabled, modelValue },
+        global: { plugins: [themePlugin] },
+    });
+
+    it('marks a disabled option and ignores a click on it', async () => {
+        const wrapper = mountSearch([]);
+
+        await wrapper.find('input').trigger('click');
+
+        const items = wrapper.findAll('.vc-form-select-search-item');
+
+        expect(items[0].attributes('aria-disabled')).toBe('true');
+        expect(items[0].attributes('data-disabled')).toBe('');
+        expect(items[1].attributes('aria-disabled')).toBeUndefined();
+
+        await items[0].trigger('click');
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+        await items[1].trigger('click');
+        expect(wrapper.emitted('update:modelValue')).toEqual([[['bob']]]);
+    });
+
+    it('does not pick a disabled option through the Enter shortcut', async () => {
+        const wrapper = mountSearch(null);
+        const input = wrapper.find('input');
+
+        await input.trigger('click');
+        await input.setValue('ali');
+        expect(wrapper.findAll('.vc-form-select-search-item').map((item) => item.text())).toEqual(['Alice']);
+        await input.trigger('keydown', { key: 'Enter' });
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('does not pick a highlighted disabled option on Enter', async () => {
+        const wrapper = mountSearch([]);
+        const input = wrapper.find('input');
+
+        await input.trigger('click');
+        await input.trigger('keyup', { key: 'ArrowDown' });
+        await input.trigger('keydown', { key: 'Enter' });
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('still removes a selected disabled option through its chip', async () => {
+        const wrapper = mountSearch(['alice']);
+
+        await wrapper.find('.vc-form-select-search-selected-item').trigger('click');
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([[[]]]);
+    });
+});

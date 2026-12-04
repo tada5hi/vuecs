@@ -170,6 +170,8 @@ Enter picks only an item highlighted with the arrow keys: while a new term is de
 
 ## Search semantics
 
+An option with `disabled: true` renders with `aria-disabled` and can't be picked by mouse or keyboard. If the model already holds it, its chip can still remove it.
+
 Without `remote`, filtering matches the `label` field with a case-insensitive `RegExp`. The optional `description` and `meta` fields are not searched today (consumers who need richer matching can pre-filter their `options` array). With `remote`, no local filtering happens at all, and `update:search` fires (it does not fire without `remote`).
 
 ## Clearing a single selection

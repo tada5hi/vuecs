@@ -553,7 +553,18 @@ export default defineComponent({
             emit('change', null);
         };
 
-        const pick = (row: FormOption | null) => (row ? toggle(row) : clear());
+        // A dropdown pick. A disabled option can't be chosen, by mouse or
+        // keyboard; `toggle` itself stays open to the selected chips, so a
+        // disabled option the model already holds can still be removed.
+        const choose = (option: FormOption) => {
+            if (option.disabled) {
+                return;
+            }
+
+            toggle(option);
+        };
+
+        const pick = (row: FormOption | null) => (row ? choose(row) : clear());
 
         const display = () => {
             if (props.disabled) {
@@ -644,14 +655,14 @@ export default defineComponent({
                 // previous term (debounce / load window), so only an
                 // explicitly highlighted item is picked.
                 if (!props.remote && itemsDisplayed.value.length === 1) {
-                    toggle(itemsDisplayed.value[0]);
+                    choose(itemsDisplayed.value[0]);
 
                     return;
                 }
 
                 if (!props.remote && selected.value.length === 0) {
                     if (itemsDisplayed.value[0]) {
-                        toggle(itemsDisplayed.value[0]);
+                        choose(itemsDisplayed.value[0]);
                     }
 
                     return;
@@ -696,6 +707,7 @@ export default defineComponent({
 
             isMulti,
             toggle,
+            choose,
             pick,
             currentIndex,
             q,
@@ -803,6 +815,8 @@ export default defineComponent({
                             :id="optionId(index)"
                             role="option"
                             :aria-selected="active ? 'true' : 'false'"
+                            :aria-disabled="entry.disabled ? 'true' : undefined"
+                            :data-disabled="entry.disabled ? '' : undefined"
                             :class="[
                                 theme.item,
                                 {
@@ -811,7 +825,7 @@ export default defineComponent({
                                 },
                             ]"
                             @mousedown.prevent
-                            @click="toggle(entry)"
+                            @click="choose(entry)"
                         >
                             {{ entry.label }}
                             <span
