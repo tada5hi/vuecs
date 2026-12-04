@@ -1,25 +1,29 @@
-import type { CoreOptions } from '@vuecs/core';
-import type { ComputedRef, Ref } from 'vue';
+import type {
+    CoreOptions,
+    KeyValueStore,
+    KeyValueStorePatch,
+    StoreParam,
+} from '@vuecs/core';
+import type { ComputedRef } from 'vue';
 
 /**
  * A write to a filter store. `''`, `null` and `undefined` remove the key.
+ * An alias of `KeyValueStorePatch` from `@vuecs/core`.
  */
-export type FilterStorePatch = Record<string, string | null | undefined>;
+export type FilterStorePatch = KeyValueStorePatch;
 
 /**
- * Where filter values live (memory, the route query, ...). Structurally
- * compatible with the table's sort store.
+ * Where filter values live (memory, the route query, ...). An alias of
+ * `KeyValueStore` from `@vuecs/core`, the store the table's sort and the
+ * pagination bind to as well.
  */
-export type FilterStore = {
-    /**
-     * The current non-empty values by key.
-     */
-    values: Readonly<Ref<Record<string, string>>>,
-    /**
-     * Apply a patch; keys written empty are removed.
-     */
-    set(patch: FilterStorePatch): void,
-};
+export type FilterStore = KeyValueStore;
+
+/**
+ * The typed keys of a filter state: a `StoreParam` from `@vuecs/core`
+ * (`storeParam.boolean()`, `storeParam.array()`, ...) per key.
+ */
+export type FilterStateSchema = Record<string, StoreParam<unknown>>;
 
 /**
  * Options of `useFilterState`.
@@ -33,25 +37,57 @@ export type FilterStateOptions = {
 };
 
 /**
- * The filter state of one page over a {@link FilterStore}.
+ * The props binding a filter control to the raw store string of one key.
  */
-export type FilterState<K extends string> = {
+export type FilterBinding = {
     /**
-     * Every declared key, `''` when unset.
+     * The raw store value, `''` when unset.
      */
-    values: ComputedRef<Record<K, string>>,
+    modelValue: string,
     /**
-     * Write a patch through the store.
+     * Write the raw value through the store as-is.
      */
-    set(patch: Partial<Record<K, string | null | undefined>>): void,
+    'onUpdate:modelValue': (value: string) => void,
+};
+
+/**
+ * The filter state of one page over a {@link FilterStore}. `V` holds the
+ * typed value per key; it defaults to strings (the key-list shorthand).
+ */
+export type FilterState<K extends string, V extends Record<K, unknown> = Record<K, string>> = {
     /**
-     * Clear the declared and the extra keys, and nothing else.
+     * Every declared key, parsed by its param (`''` for an unset string key).
      */
-    reset(): void,
+    values: ComputedRef<Readonly<V>>,
+    /**
+     * Write one key through the store; its empty value removes the key.
+     * Settles once the store applied the write (see `KeyValueStore.set`).
+     */
+    set<P extends K>(key: P, value: V[P]): Promise<void>,
+    /**
+     * Write several keys in one store write; keys outside the state are
+     * ignored. Settles once the store applied the write.
+     */
+    set(patch: Partial<V>): Promise<void>,
+    /**
+     * Remove the given keys in one store write.
+     */
+    unset(...keys: K[]): Promise<void>,
+    /**
+     * Clear the declared and the extra keys, and nothing else, in one
+     * store write.
+     */
+    reset(): Promise<void>,
     /**
      * Whether any declared or extra key is set.
      */
     active: ComputedRef<boolean>,
+    /**
+     * Bind a control (`<VCFilterSelect v-bind="state.bind('status')">`) to
+     * the raw store string of a key. Reads the store when called: call it
+     * in a template or render function.
+     */
+    bind(key: K): FilterBinding,
 };
 
 /**
