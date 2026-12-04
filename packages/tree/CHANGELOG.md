@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/tada5hi/vuecs/compare/tree-v1.1.1...tree-v1.1.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 2 updates ([#1862](https://github.com/tada5hi/vuecs/issues/1862)) ([7d81849](https://github.com/tada5hi/vuecs/commit/7d818493588382fef3c6a6031b5dbfaa5a453707))
+
 ## [1.1.1](https://github.com/tada5hi/vuecs/compare/tree-v1.1.0...tree-v1.1.1) (2026-12-04)
 
 

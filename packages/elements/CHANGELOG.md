@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.9.2](https://github.com/tada5hi/vuecs/compare/elements-v1.9.1...elements-v1.9.2) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+  * peerDependencies
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+
 ## [1.9.1](https://github.com/tada5hi/vuecs/compare/elements-v1.9.0...elements-v1.9.1) (2026-12-04)
 
 

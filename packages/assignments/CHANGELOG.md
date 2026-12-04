@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.3](https://github.com/tada5hi/vuecs/compare/assignments-v0.1.2...assignments-v0.1.3) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/table bumped from ^2.0.0 to ^2.0.1
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+  * peerDependencies
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+
 ## [0.1.2](https://github.com/tada5hi/vuecs/compare/assignments-v0.1.1...assignments-v0.1.2) (2026-12-04)
 
 
