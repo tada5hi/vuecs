@@ -11,6 +11,7 @@ import { isObject } from './utils';
 export * from './config';
 export * from './theme';
 export * from './defaults';
+export * from './store';
 export * from './utils';
 export * from './types';
 

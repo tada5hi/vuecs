@@ -4,7 +4,8 @@ import {
     toValue,
     watch,
 } from 'vue';
-import type { FilterStore } from '@vuecs/filters';
+import { readStoreValue } from '@vuecs/core';
+import type { KeyValueStore } from '@vuecs/core';
 import type { PaginationState, PaginationStateOptions } from './types';
 
 const PAGE_PATTERN = /^[0-9]+$/;
@@ -29,13 +30,8 @@ function normalizeLimit(value: number): number {
     return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-/** A key the record does not own reads as unset, even when `Object.prototype` has it. */
-function readOwn(record: Record<string, string>, key: string): string {
-    return Object.hasOwn(record, key) ? record[key] ?? '' : '';
-}
-
 /**
- * A pagination's page, read from and written to a `@vuecs/filters` store
+ * A pagination's page, read from and written to a core `KeyValueStore`
  * (memory or the route query). Page 1 is stored as no key, so an
  * unpaged view keeps a clean URL.
  *
@@ -49,10 +45,10 @@ function readOwn(record: Record<string, string>, key: string): string {
  * the same flush; a limit read from the store (back / forward over a route
  * that holds both) keeps the page that arrives with it.
  */
-export function usePaginationState(store: FilterStore, options: PaginationStateOptions): PaginationState {
+export function usePaginationState(store: KeyValueStore, options: PaginationStateOptions): PaginationState {
     const key = options.key ?? 'page';
 
-    const raw = computed(() => readOwn(store.values.value, key));
+    const raw = computed(() => readStoreValue(store.values.value, key));
     const limit = computed(() => normalizeLimit(toValue(options.limit)));
     const page = computed(() => (limit.value > 0 ? parsePage(raw.value) : 1));
     const offset = computed(() => (page.value - 1) * limit.value);
@@ -64,7 +60,7 @@ export function usePaginationState(store: FilterStore, options: PaginationStateO
     // it is kept, even when it is the same number; a limit written through
     // the wrapped store already clears the page in its own patch.
     //
-    // A store change is counted, not compared by identity: `FilterStore`
+    // A store change is counted, not compared by identity: `KeyValueStore`
     // does not promise a new record per change, and a store that updates
     // its values in place keeps the same object.
     const storeChanges = shallowRef(0);
@@ -79,15 +75,15 @@ export function usePaginationState(store: FilterStore, options: PaginationStateO
         }
     });
 
-    const set = (next: number): void => {
+    const set = (next: number): void | Promise<void> => {
         const value = Math.floor(next);
 
         // A page that does not read back (`Infinity`, beyond the safe
         // integers) is not written: it would sit in the URL as page 1.
-        store.set({ [key]: Number.isSafeInteger(value) && value > 1 ? String(value) : '' });
+        return store.set({ [key]: Number.isSafeInteger(value) && value > 1 ? String(value) : '' });
     };
 
-    const wrapped: FilterStore = {
+    const wrapped: KeyValueStore = {
         values: store.values,
         set(patch) {
             const current = store.values.value;
@@ -96,9 +92,9 @@ export function usePaginationState(store: FilterStore, options: PaginationStateO
             // still on its way (a route store's batch or pending navigation),
             // and clearing an unset key changes nothing.
             const resets = !Object.hasOwn(patch, key) &&
-                Object.entries(patch).some(([name, value]) => (value ?? '') !== readOwn(current, name));
+                Object.entries(patch).some(([name, value]) => (value ?? '') !== readStoreValue(current, name));
 
-            store.set(resets ? { ...patch, [key]: '' } : patch);
+            return store.set(resets ? { ...patch, [key]: '' } : patch);
         },
     };
 

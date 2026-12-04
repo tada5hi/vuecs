@@ -15,6 +15,7 @@ npm install @vuecs/filters @vuecs/forms @vuecs/button @vuecs/overlays
 
 ```vue [Vue]
 <script setup lang="ts">
+import { storeParam } from '@vuecs/core';
 import {
     VCFilterChoice,
     VCFilterField,
@@ -27,20 +28,26 @@ import {
 } from '@vuecs/filters';
 import { computed } from 'vue';
 
-const filters = useFilterState(createMemoryFilterStore(), ['q', 'in', 'active', 'role']);
+const filters = useFilterState(createMemoryFilterStore(), {
+    q: storeParam.string(),
+    in: storeParam.enum(['name', 'email']),
+    active: storeParam.boolean(),
+    role: storeParam.enum(['admin', 'viewer']),
+});
 const users = [
     { id: 1, name: 'Alice Johnson', email: 'alice@example.com', role: 'admin', active: true },
     { id: 2, name: 'Bob Smith', email: 'bob@example.com', role: 'viewer', active: false },
 ];
 const visibleUsers = computed(() => {
+    // q: string, in: 'name' | 'email' | undefined, active: boolean | undefined, role: 'admin' | 'viewer' | undefined
     const { q, in: field, active, role } = filters.values.value;
     const term = q.toLowerCase();
 
     return users.filter((user) => {
-        const haystack = field === 'name' || field === 'email' ? user[field] : `${user.name} ${user.email}`;
+        const haystack = field ? user[field] : `${user.name} ${user.email}`;
 
         return haystack.toLowerCase().includes(term) &&
-            (!active || user.active === (active === 'yes')) &&
+            (active === undefined || user.active === active) &&
             (!role || user.role === role);
     });
 });
@@ -56,27 +63,24 @@ const visibleUsers = computed(() => {
             <VCFilterPanel :active="filters.active.value" @reset="filters.reset()">
                 <VCFilterField label="Search">
                     <VCFilterSearch
-                        :model-value="filters.values.value.q"
-                        :field="filters.values.value.in"
+                        v-bind="filters.bind('q')"
+                        :field="filters.bind('in').modelValue"
                         :fields="[{ value: 'name', label: 'Name' }, { value: 'email', label: 'Email' }]"
-                        @update:model-value="filters.set({ q: $event })"
-                        @update:field="filters.set({ in: $event })"
+                        @update:field="filters.bind('in')['onUpdate:modelValue']"
                     />
                 </VCFilterField>
                 <VCFilterField label="Status">
                     <VCFilterChoice
-                        :model-value="filters.values.value.active"
-                        :options="[{ value: 'yes', label: 'Active' }, { value: 'no', label: 'Inactive' }]"
+                        v-bind="filters.bind('active')"
+                        :options="[{ value: 'true', label: 'Active' }, { value: 'false', label: 'Inactive' }]"
                         label="Status"
-                        @update:model-value="filters.set({ active: $event })"
                     />
                 </VCFilterField>
                 <VCFilterField label="Role">
                     <VCFilterSelect
-                        :model-value="filters.values.value.role"
+                        v-bind="filters.bind('role')"
                         :options="[{ value: 'admin', label: 'Admin' }, { value: 'viewer', label: 'Viewer' }]"
                         label="Role"
-                        @update:model-value="filters.set({ role: $event })"
                     />
                 </VCFilterField>
             </VCFilterPanel>
@@ -103,25 +107,63 @@ The components render nothing you must style structurally beyond the imported CS
 
 ## Stores and state
 
-A store is `{ values, set }`: `values` is a ref of the non-empty values by key, `set(patch)` applies a patch, and a key written as `''`, `null` or `undefined` is removed.
+A store is `KeyValueStore` from `@vuecs/core` (`FilterStore` is an alias): `values` is a readonly ref of the non-empty values by key, and `set(patch)` applies a patch, where a key written as `''`, `null` or `undefined` is removed. A store holds strings only, like a URL query: an array query value (`?status=a&status=b`) is not read. Typed values are parsed by the state on top of it. The same store type backs [`useTableSortState`](/components/table#sort-in-the-url) and [`usePaginationState`](/components/pagination#page-in-the-url), so one store carries the filters, the sort and the page.
 
 | Store | Import | Held in |
 |---|---|---|
 | `createMemoryFilterStore(initial?)` | `@vuecs/filters` | memory |
 | `createRouteFilterStore(router)` | `@vuecs/filters/router` | the route query |
 
-`useFilterState(store, keys, { extra? })` returns:
+`useFilterState(store, schema, { extra? })` takes a param per key from `storeParam` in `@vuecs/core`:
+
+```ts
+import { storeParam } from '@vuecs/core';
+import { useFilterState } from '@vuecs/filters';
+
+const filters = useFilterState(store, {
+    q: storeParam.string(), // string, '' when unset
+    archived: storeParam.boolean(), // boolean | undefined ('true' / 'false')
+    minAge: storeParam.number(), // number | undefined
+    role: storeParam.enum(['admin', 'editor']), // 'admin' | 'editor' | undefined
+    status: storeParam.array(), // string[], joined by ','
+    size: storeParam.number({ default: 20 }), // number; 20 is stored as no key
+});
+
+filters.values.value.archived; // boolean | undefined
+await filters.set('archived', true);
+await filters.set({ role: 'admin', status: ['a', 'b'] }); // one store write
+```
+
+| Param | Value | Unset or invalid reads as |
+|---|---|---|
+| `storeParam.string()` | `string` | `''` |
+| `storeParam.number({ default? })` | `number` (finite) | `undefined`, or `default` |
+| `storeParam.boolean()` | `boolean` (`'true'` / `'false'`) | `undefined` |
+| `storeParam.enum(values)` | one of `values` | `undefined` |
+| `storeParam.array({ separator? })` | `string[]` (default separator `','`) | `[]` |
+
+A param's empty value (`''`, `undefined`, `[]`, or the `default`) is written as no key, so the URL stays clean. Malformed input (`?minAge=abc`) reads as unset rather than throwing. For another type, pass any `{ parse(raw: string): T, serialize(value: T): string }`.
+
+A list of keys is the shorthand for string params: `useFilterState(store, ['q', 'role'])` types every value as `string`.
+
+It returns:
 
 | Member | Description |
 |---|---|
-| `values` | A computed record with every declared key, `''` when unset. |
-| `set(patch)` | Write a patch through the store. |
+| `values` | A computed, readonly record with every declared key, parsed by its param. |
+| `set(key, value)` / `set(patch)` | Write one key or several in one store write. Keys outside the state are ignored. |
+| `unset(...keys)` | Remove keys in one store write. |
 | `reset()` | Clear the declared keys and the `extra` keys, and nothing else. |
 | `active` | Whether any declared or `extra` key is set. |
+| `bind(key)` | `{ modelValue, 'onUpdate:modelValue' }` over the raw store string, for `v-bind` on a control. |
+
+`set`, `unset` and `reset` return a promise that settles once the store applied the write: right away for a memory store, after the navigation (or once the write is known lost) for a route store (see below). It never rejects. Await it before reading `values` or loading from the query.
+
+`bind` hands a control the raw string the store holds, which is what the controls take: `<VCFilterSelect v-bind="filters.bind('status')" multiple />` binds a `storeParam.array()` key, since the control joins its selection with the same `,` separator. Call it in the template, not once in setup: it reads the store when called.
 
 `extra` names keys another composable writes (a table's `sort`, for example): reset clears them and they count towards `active`, but they never appear in `values`.
 
-Keep the page out of `keys` and `extra`: it is not a filter, so it must not count towards `active`. [`usePaginationState`](/components/pagination#page-in-the-url) returns a wrapped `store`; pass that to `useFilterState`, and every filter write (including `reset()`) clears the page in the same patch, so `reset()` never needs to know the page key and a route store navigates once.
+Keep the page out of the schema and `extra`: it is not a filter, so it must not count towards `active`. [`usePaginationState`](/components/pagination#page-in-the-url) returns a wrapped `store`; pass that to `useFilterState`, and every filter write (including `reset()`) clears the page in the same patch, so `reset()` never needs to know the page key and a route store navigates once.
 
 ```ts
 import { createRouteFilterStore } from '@vuecs/filters/router';
@@ -134,7 +176,7 @@ const filters = useFilterState(store, ['q', 'role'], { extra: ['sort'] });
 
 ### Route query
 
-Writes to a route store made in one tick become one `router.replace`, and a write made while a navigation is pending builds on it. Stores created for the same router share that batch, so a filter store and [`useTableSort`](/components/table#sort-in-the-url) over the same router never drop each other's keys. While a navigation to another path is in flight, the store drops writes: a debounced search that fires after the visitor clicked a link would otherwise replace the outgoing route and cancel that navigation. It accepts writes again once the navigation completes, is aborted, is cancelled or fails with an error. To see the last case, the store registers a `router.onError` listener; vue-router only prints unexpected navigation errors to the console while no such listener exists, so register your own `router.onError` to report them. Do not write the same query with `router.replace` yourself while a route store is in use.
+Writes to a route store made in one tick become one `router.replace`, and a write made while a navigation is pending builds on it. Stores created for the same router share that batch, so a filter store and [`useTableSortState`](/components/table#sort-in-the-url) over the same router never drop each other's keys. `set` returns a promise that settles once `values` holds the write, or once the write is known lost (the navigation was aborted, redirected or failed, or the visitor is leaving the page). A write whose navigation is superseded by a later write settles with the later navigation, which carries its keys. While a navigation to another path is in flight, the store drops writes: a debounced search that fires after the visitor clicked a link would otherwise replace the outgoing route and cancel that navigation. It accepts writes again once the navigation completes, is aborted, is cancelled or fails with an error. To see the last case, the store registers a `router.onError` listener; vue-router only prints unexpected navigation errors to the console while no such listener exists, so register your own `router.onError` to report them. Do not write the same query with `router.replace` yourself while a route store is in use.
 
 ## Layout
 
@@ -208,17 +250,23 @@ With `multiple`, the segments are toggle buttons (a segmented `<VCFormCheckboxGr
 `multiple` keeps the model a string, so a store (memory or route query) holds it like any other filter: the selected values in option order, joined by `separator`, and `''` for "any".
 
 ```vue
-<VCFilterChoice
-    :model-value="values.scope"
-    :options="scopeOptions"
-    label="Scope"
-    multiple
-    @update:model-value="set({ scope: $event })"
-/>
-<!-- values.scope === 'identity,entity' -->
+<script setup lang="ts">
+const filters = useFilterState(store, { scope: storeParam.array() });
+// filters.values.value.scope: string[]
+</script>
+
+<template>
+    <VCFilterChoice
+        v-bind="filters.bind('scope')"
+        :options="scopeOptions"
+        label="Scope"
+        multiple
+    />
+    <!-- stored as 'identity,entity' -->
+</template>
 ```
 
-Read the value back with the helpers the controls use, so a query builder sees the same values the control writes:
+With `storeParam.array()` the state reads the value as a list. Without typed state, read it back with the helpers the controls use, so a query builder sees the same values the control writes:
 
 ```ts
 import { joinFilterValues, splitFilterValues } from '@vuecs/filters';

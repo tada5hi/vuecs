@@ -7,6 +7,7 @@ import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
 import { nextTick, ref, shallowRef } from 'vue';
 import { usePaginationState } from '../../src';
 import type { FilterStore, FilterStorePatch } from '@vuecs/filters';
+import type { KeyValueStore } from '@vuecs/core';
 
 function createStore(initial: Record<string, string> = {}) {
     const values = shallowRef<Record<string, string>>(initial);
@@ -38,6 +39,15 @@ function createStore(initial: Record<string, string> = {}) {
 }
 
 describe('usePaginationState', () => {
+    it('should return what the inner store set returns', () => {
+        const pending = Promise.resolve();
+        const store: KeyValueStore = { values: shallowRef<Record<string, string>>({}), set: () => pending };
+        const state = usePaginationState(store, { limit: 10 });
+
+        expect(state.set(2)).toBe(pending);
+        expect(state.store.set({ q: 'a' })).toBe(pending);
+    });
+
     it('should read page 1 and offset 0 when the store has no key', () => {
         const { store } = createStore();
         const state = usePaginationState(store, { limit: 10 });

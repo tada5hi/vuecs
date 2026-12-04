@@ -1,5 +1,9 @@
-import type { ComponentDefaultValues, CoreOptions, ThemeElementDefinition } from '@vuecs/core';
-import type { FilterStore } from '@vuecs/filters';
+import type {
+    ComponentDefaultValues,
+    CoreOptions,
+    KeyValueStore,
+    ThemeElementDefinition,
+} from '@vuecs/core';
 import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 
 export type PaginationMeta = {
@@ -63,12 +67,12 @@ export type PaginationState = {
     /** Items per page; 0 when the given limit is not positive and finite. */
     limit: ComputedRef<number>;
     /** Write a page; page 1 (or less) removes the key. */
-    set(page: number): void;
+    set(page: number): void | Promise<void>;
     /**
      * The given store, wrapped: a patch that changes another key also clears
-     * the page in the same patch. Pass it to `useFilterState` / `useTableSort`.
+     * the page in the same patch. Pass it to `useFilterState` / `useTableSortState`.
      */
-    store: FilterStore;
+    store: KeyValueStore;
 };
 
 export type Options = CoreOptions;

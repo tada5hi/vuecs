@@ -1,3 +1,4 @@
+import type { KeyValueStore } from '@vuecs/core';
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
 import type {
     SortDirection,
@@ -213,19 +214,16 @@ export type UseSortMachineOptions<Row = unknown> = {
 };
 
 // ──────────────────────────────────────────────────────────────────────────
-// useTableSort
+// useTableSortState
 // ──────────────────────────────────────────────────────────────────────────
 
 /**
- * The string-valued store `useTableSort` reads and writes. Structural, so
- * any store of this shape (e.g. a `@vuecs/filters` `FilterStore`) fits.
+ * The string-valued store `useTableSortState` reads and writes: the core
+ * `KeyValueStore` (a route query, a `@vuecs/filters` store).
  */
-export type TableSortStore = {
-    values: Readonly<Ref<Record<string, string>>>;
-    set(patch: Record<string, string | null | undefined>): void;
-};
+export type TableSortStore = KeyValueStore;
 
-/** Options of `useTableSort`. */
+/** Options of `useTableSortState`. */
 export type TableSortOptions = {
     /** The store key the sort is kept under. Defaults to `'sort'`. */
     key?: string;
@@ -237,7 +235,7 @@ export type TableSortOptions = {
     multiple?: boolean;
 };
 
-/** Return value of `useTableSort`. */
+/** Return value of `useTableSortState`. */
 export type TableSort = {
     /** The table's `v-model:sort`. */
     state: WritableComputedRef<TableSortState>;
