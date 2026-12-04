@@ -1,0 +1,1 @@
+import{o as e}from"./Primitive-DbbC_xP3.js";import{At as t}from"./iframe-bridge-DGi-nvCU.js";function n(n,r=`reka`){if(n)return n;let i=e({useId:void 0}),a=i.useId?i.useId():t();return r?`${r}-${a}`:a}export{n as t};
