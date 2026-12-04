@@ -436,6 +436,47 @@ describe('createRouteFilterStore', () => {
         expect(seen).toEqual({ q: 'a', r: 'b' });
     });
 
+    it('should resolve a write that router.replace rejects synchronously and accept the next write', async () => {
+        const router = await createTestRouter();
+        const store = createRouteFilterStore(router);
+
+        // a lone surrogate cannot be URI-encoded: `replace` throws before it returns a promise
+        await store.set({ q: '\uD800' });
+
+        expect(router.currentRoute.value.query).toEqual({});
+
+        await store.set({ r: 'b' });
+
+        expect(router.currentRoute.value.query).toEqual({ r: 'b' });
+    });
+
+    it('should keep an earlier pending write waiting when a later write throws synchronously', async () => {
+        const gate = Promise.withResolvers<void>();
+        let hold = false;
+        const router = await createTestRouter(() => (hold ? gate.promise : Promise.resolve()));
+        const store = createRouteFilterStore(router);
+        let settled = false;
+
+        hold = true;
+
+        const p1 = store.set({ a: '1' });
+
+        Promise.resolve(p1).then(() => {
+            settled = true;
+        });
+        await flushMicrotasks();
+
+        hold = false;
+        await store.set({ q: '\uD800' });
+
+        expect(settled).toBe(false);
+
+        gate.resolve();
+        await p1;
+
+        expect(router.currentRoute.value.query).toEqual({ a: '1' });
+    });
+
     it('should resolve an empty write at once without navigating', async () => {
         const router = await createTestRouter();
         const replace = vi.spyOn(router, 'replace');

@@ -160,7 +160,29 @@ function flush(router: Router): void {
         }
     };
 
-    router.replace({ query, hash: current.hash }).then(settle, settle);
+    let navigation: Promise<unknown>;
+
+    try {
+        navigation = router.replace({ query, hash: current.hash });
+    } catch {
+        // `replace` resolves the location before it returns a promise, so a
+        // value it cannot encode (a lone surrogate) throws here. The write
+        // is lost: settle this batch alone, and hand the newest request back
+        // to the earlier navigation still on its way, which settles the
+        // batches before this one once the route reflects them.
+        if (requested) {
+            requestedQueries.set(router, requested);
+        } else {
+            requestedQueries.delete(router);
+        }
+
+        waiting.splice(waiting.indexOf(batch.resolve), 1);
+        batch.resolve();
+
+        return;
+    }
+
+    navigation.then(settle, settle);
 }
 
 /**

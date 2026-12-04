@@ -20,6 +20,20 @@ test('set takes null to remove a key', () => {
     void typed.set('status', null);
 });
 
+test('set takes undefined to remove a key', () => {
+    const shorthand = useFilterState(createMemoryFilterStore(), ['q']);
+
+    void shorthand.set('q', undefined);
+
+    const typed = useFilterState(createMemoryFilterStore(), {
+        status: storeParam.array(),
+        page: storeParam.number({ default: 1 }),
+    });
+
+    void typed.set('status', undefined);
+    void typed.set('page', undefined);
+});
+
 test('the shorthand infers literal keys without `as const`', () => {
     const state = useFilterState(createMemoryFilterStore(), ['q', 'role']);
 

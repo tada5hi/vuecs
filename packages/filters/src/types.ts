@@ -60,10 +60,11 @@ export type FilterState<K extends string, V extends Record<K, unknown> = Record<
      */
     values: ComputedRef<Readonly<V>>,
     /**
-     * Write one key through the store; its empty value removes the key.
+     * Write one key through the store; its empty value, `null` or
+     * `undefined` removes the key.
      * Settles once the store applied the write (see `KeyValueStore.set`).
      */
-    set<P extends K>(key: P, value: V[P] | null): Promise<void>,
+    set<P extends K>(key: P, value: V[P] | null | undefined): Promise<void>,
     /**
      * Write several keys in one store write; `null` / `undefined` remove a
      * key, keys outside the state are ignored. Settles once the store

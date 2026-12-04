@@ -160,7 +160,7 @@ It returns `{ page, offset, limit, set, store }`:
 | `page` | Computed 1-based page. A missing or malformed value (`?page=abc`, `?page=0`, `?page=-1`, `?page=1.5`) reads as page 1. |
 | `offset` | Computed item offset of `page`: `(page - 1) * limit`. |
 | `limit` | Computed items per page; `0` when the given limit is not positive and finite (then `page` reads 1 and `offset` 0). |
-| `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. Returns what the store's `set` returns: a route store's promise settles once the page is in the URL. |
+| `set(page)` | Write the page. Page 1 (or less) removes the key, so an unpaged view keeps a clean URL. Returns what the store's `set` returns: a route store's promise settles once the page is in the URL, or once the write is known lost (the navigation was aborted or failed, or the visitor is leaving the page). |
 | `store` | The given store, wrapped. `values` passes through; a `set(patch)` that changes any other key, and does not set the page itself, also clears the page in the same patch. A patch that changes nothing keeps the page. |
 
 A change of the filters or the order must return to page 1, because an offset past the narrowed set lists nothing. Pass `store` (not the store you started from) to `useFilterState` and `useTableSortState`: their writes then carry the page reset in the same patch, which a route store turns into one navigation, so a consumer that loads on route change loads once.

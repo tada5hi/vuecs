@@ -157,7 +157,7 @@ It returns:
 | `active` | Whether any declared or `extra` key is set. |
 | `bind(key)` | `{ modelValue, 'onUpdate:modelValue' }` over the raw store string, for `v-bind` on a control. |
 
-`set`, `unset` and `reset` return a promise that settles once the store applied the write: right away for a memory store, after the navigation for a route store (see below). It never rejects. Await it before reading `values` or loading from the query.
+`set`, `unset` and `reset` return a promise that settles once the store applied the write: right away for a memory store, after the navigation (or once the write is known lost) for a route store (see below). It never rejects. Await it before reading `values` or loading from the query.
 
 `bind` hands a control the raw string the store holds, which is what the controls take: `<VCFilterSelect v-bind="filters.bind('status')" multiple />` binds a `storeParam.array()` key, since the control joins its selection with the same `,` separator. Call it in the template, not once in setup: it reads the store when called.
 
