@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.6.5](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.6.4...examples-nuxt-v6.6.5) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/gravatar bumped from ^2.1.9 to ^2.1.10
+    * @vuecs/theme-tailwind bumped from ^6.11.0 to ^6.11.1
+
 ## [6.6.4](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.6.3...examples-nuxt-v6.6.4) (2026-12-04)
 
 

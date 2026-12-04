@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.10.1](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.10.0...theme-bulma-v5.10.1) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/assignments bumped from ^0.1.2 to ^0.1.3
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/gravatar bumped from ^2.1.9 to ^2.1.10
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+    * @vuecs/table bumped from ^2.0.0 to ^2.0.1
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+    * @vuecs/tree bumped from ^1.1.1 to ^1.1.2
+
 ## [5.10.0](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.9.1...theme-bulma-v5.10.0) (2026-12-04)
 
 
