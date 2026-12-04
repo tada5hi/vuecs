@@ -6,8 +6,9 @@ import type { PaginationProps, PaginationState } from '../../dist';
 import { usePaginationState } from '../../dist';
 
 // Pins the store binding against the BUILT `dist` declarations of both
-// packages: `usePaginationState` takes a `@vuecs/filters` `FilterStore` and
-// returns its wrapped store as one, so it feeds `useFilterState` directly.
+// packages: `usePaginationState` takes the core `KeyValueStore` and returns its
+// wrapped store as one; `@vuecs/filters` stores fit structurally, so it feeds
+// `useFilterState` directly.
 
 test('usePaginationState takes a KeyValueStore', () => {
     const state = usePaginationState(createMemoryFilterStore(), { limit: 10 });
