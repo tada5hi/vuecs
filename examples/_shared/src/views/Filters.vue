@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { storeParam } from '@vuecs/core';
 import {
     VCFilterChoice,
     VCFilterField,
@@ -85,7 +86,12 @@ const store: FilterStore = {
     set: (patch) => (keepInURL.value && routeStore ? routeStore : memoryStore).set(patch),
 };
 
-const filters = useFilterState(store, FILTER_KEYS);
+const filters = useFilterState(store, {
+    q: storeParam.string(),
+    in: storeParam.enum(['name', 'email']),
+    active: storeParam.boolean(),
+    role: storeParam.enum(['admin', 'editor', 'viewer']),
+});
 
 const roleOptions = [
     { value: 'admin', label: 'Admin' },
@@ -93,8 +99,8 @@ const roleOptions = [
     { value: 'viewer', label: 'Viewer' },
 ];
 const activeOptions = [
-    { value: 'yes', label: 'Active' },
-    { value: 'no', label: 'Inactive' },
+    { value: 'true', label: 'Active' },
+    { value: 'false', label: 'Inactive' },
 ];
 const searchFields = [
     { value: 'name', label: 'Name' },
@@ -112,7 +118,7 @@ const visible = computed(() => {
 
     return users.filter((user) => {
         if (term) {
-            const haystack = field === 'name' || field === 'email' ?
+            const haystack = field ?
                 user[field] :
                 `${user.name} ${user.email}`;
 
@@ -121,7 +127,7 @@ const visible = computed(() => {
             }
         }
 
-        if (active && user.active !== (active === 'yes')) {
+        if (active !== undefined && user.active !== active) {
             return false;
         }
 
@@ -176,27 +182,24 @@ const visible = computed(() => {
                 >
                     <VCFilterField label="Search">
                         <VCFilterSearch
-                            :model-value="filters.values.value.q"
-                            :field="filters.values.value.in"
+                            v-bind="filters.bind('q')"
+                            :field="filters.bind('in').modelValue"
                             :fields="searchFields"
-                            @update:model-value="filters.set({ q: $event })"
-                            @update:field="filters.set({ in: $event })"
+                            @update:field="filters.bind('in')['onUpdate:modelValue']"
                         />
                     </VCFilterField>
                     <VCFilterField label="Status">
                         <VCFilterChoice
-                            :model-value="filters.values.value.active"
+                            v-bind="filters.bind('active')"
                             :options="activeOptions"
                             label="Status"
-                            @update:model-value="filters.set({ active: $event })"
                         />
                     </VCFilterField>
                     <VCFilterField label="Role">
                         <VCFilterSelect
-                            :model-value="filters.values.value.role"
+                            v-bind="filters.bind('role')"
                             :options="roleOptions"
                             label="Role"
-                            @update:model-value="filters.set({ role: $event })"
                         />
                     </VCFilterField>
                 </VCFilterPanel>

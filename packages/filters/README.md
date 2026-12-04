@@ -13,16 +13,23 @@ npm install @vuecs/filters
 ## Usage
 
 ```ts
+import { storeParam } from '@vuecs/core';
 import { createMemoryFilterStore, useFilterState } from '@vuecs/filters';
 
 const store = createMemoryFilterStore();
-const filters = useFilterState(store, ['q', 'status'] as const);
+const filters = useFilterState(store, {
+    q: storeParam.string(),
+    archived: storeParam.boolean(),
+    status: storeParam.array(),
+});
 
-filters.set({ q: 'alice' });
-filters.values.value.q; // 'alice'
+await filters.set({ q: 'alice', status: ['open', 'closed'] });
+filters.values.value.status; // ['open', 'closed']
 filters.active.value; // true
-filters.reset();
+await filters.reset();
 ```
+
+The store (`KeyValueStore` from `@vuecs/core`) holds strings, as a URL query does; `useFilterState` parses each key through its param. `useFilterState(store, ['q', 'status'])` is the shorthand for string keys.
 
 ## License
 
