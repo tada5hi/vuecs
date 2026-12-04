@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.5](https://github.com/tada5hi/vuecs/compare/timeago-v2.2.4...timeago-v2.2.5) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [2.2.4](https://github.com/tada5hi/vuecs/compare/timeago-v2.2.3...timeago-v2.2.4) (2026-12-01)
 
 

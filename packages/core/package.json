@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/core",
-    "version": "3.7.1",
+    "version": "4.0.0",
     "type": "module",
     "description": "",
     "exports": {

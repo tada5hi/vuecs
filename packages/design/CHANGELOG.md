@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.1](https://github.com/tada5hi/vuecs/compare/design-v1.3.0...design-v1.3.1) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [1.3.0](https://github.com/tada5hi/vuecs/compare/design-v1.2.4...design-v1.3.0) (2026-12-02)
 
 

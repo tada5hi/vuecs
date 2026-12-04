@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.0.0](https://github.com/tada5hi/vuecs/compare/table-v1.7.1...table-v2.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* FilterState.set/unset/reset return a Promise; FilterStore is now an alias of @vuecs/core KeyValueStore.
+
+### Features
+
+* share a typed KeyValueStore across filters, table and pagination ([#1859](https://github.com/tada5hi/vuecs/issues/1859)) ([dfc2a1b](https://github.com/tada5hi/vuecs/commit/dfc2a1b91722984df2ee054cda6d68a2798b2632))
+
+
+### Bug Fixes
+
+* guard dev-only warnings with isDevEnvironment() ([#1860](https://github.com/tada5hi/vuecs/issues/1860)) ([eddf834](https://github.com/tada5hi/vuecs/commit/eddf834898dc1fdf7ab760f9255ce0c9dd827cb9)), closes [#1856](https://github.com/tada5hi/vuecs/issues/1856)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/placeholder bumped from ^1.1.4 to ^1.1.5
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/placeholder bumped from ^1.1.4 to ^1.1.5
+
 ## [1.7.1](https://github.com/tada5hi/vuecs/compare/table-v1.7.0...table-v1.7.1) (2026-12-01)
 
 

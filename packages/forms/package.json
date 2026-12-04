@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/forms",
-    "version": "5.8.0",
+    "version": "5.9.0",
     "type": "module",
     "description": "Form controls (inputs, checkbox, switch, select, textarea, range slider) on Reka UI primitives.",
     "exports": {
@@ -55,12 +55,12 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^3.7.1",
+        "@vuecs/core": "^4.0.0",
         "jsdom": "^31.0.1",
         "vue": "^3.5.46"
     },
     "peerDependencies": {
-        "@vuecs/core": "^3.7.1",
+        "@vuecs/core": "^4.0.0",
         "vue": "^3.x"
     },
     "engines": {

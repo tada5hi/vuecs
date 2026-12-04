@@ -1,5 +1,21 @@
 # Changelog
 
+## [4.6.3](https://github.com/tada5hi/vuecs/compare/navigation-v4.6.2...navigation-v4.6.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 5 updates ([#1847](https://github.com/tada5hi/vuecs/issues/1847)) ([7cde48a](https://github.com/tada5hi/vuecs/commit/7cde48adbbdedcd1b7dadc32dd33282ca66a5c39))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [4.6.2](https://github.com/tada5hi/vuecs/compare/navigation-v4.6.1...navigation-v4.6.2) (2026-12-02)
 
 

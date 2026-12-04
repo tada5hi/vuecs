@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.5](https://github.com/tada5hi/vuecs/compare/countdown-v2.1.4...countdown-v2.1.5) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [2.1.4](https://github.com/tada5hi/vuecs/compare/countdown-v2.1.3...countdown-v2.1.4) (2026-12-01)
 
 

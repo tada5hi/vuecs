@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/table-card",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "type": "module",
     "description": "Collection card for vuecs — a card frame around a table with title, search, actions, pagination and empty / no-results states.",
     "exports": {
@@ -43,21 +43,21 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^3.7.1",
-        "@vuecs/data": "^1.0.1",
-        "@vuecs/elements": "^1.9.0",
-        "@vuecs/forms": "^5.8.0",
-        "@vuecs/pagination": "^2.4.1",
-        "@vuecs/table": "^1.7.1",
+        "@vuecs/core": "^4.0.0",
+        "@vuecs/data": "^1.0.2",
+        "@vuecs/elements": "^1.9.1",
+        "@vuecs/forms": "^5.9.0",
+        "@vuecs/pagination": "^3.0.0",
+        "@vuecs/table": "^2.0.0",
         "jsdom": "^31.0.1",
         "vue": "^3.5.46"
     },
     "peerDependencies": {
-        "@vuecs/core": "^3.7.1",
-        "@vuecs/elements": "^1.9.0",
-        "@vuecs/forms": "^5.8.0",
-        "@vuecs/pagination": "^2.4.1",
-        "@vuecs/table": "^1.7.1",
+        "@vuecs/core": "^4.0.0",
+        "@vuecs/elements": "^1.9.1",
+        "@vuecs/forms": "^5.9.0",
+        "@vuecs/pagination": "^3.0.0",
+        "@vuecs/table": "^2.0.0",
         "vue": "^3.x"
     },
     "engines": {

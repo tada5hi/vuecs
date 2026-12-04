@@ -1,5 +1,39 @@
 # Changelog
 
+## [6.11.0](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.10.1...theme-tailwind-v6.11.0) (2026-12-04)
+
+
+### Features
+
+* **filters:** multiple selection for VCFilterChoice and VCFilterSelect ([#1851](https://github.com/tada5hi/vuecs/issues/1851)) ([ab2ab52](https://github.com/tada5hi/vuecs/commit/ab2ab52e7692176b9c88c11f2a28811b42b380bb))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/assignments bumped from ^0.1.1 to ^0.1.2
+    * @vuecs/button bumped from ^1.5.1 to ^1.5.2
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/countdown bumped from ^2.1.4 to ^2.1.5
+    * @vuecs/design bumped from ^1.3.0 to ^1.3.1
+    * @vuecs/elements bumped from ^1.9.0 to ^1.9.1
+    * @vuecs/filters bumped from ^0.1.3 to ^0.2.0
+    * @vuecs/forms bumped from ^5.8.0 to ^5.9.0
+    * @vuecs/gravatar bumped from ^2.1.8 to ^2.1.9
+    * @vuecs/list bumped from ^1.4.1 to ^1.4.2
+    * @vuecs/navigation bumped from ^4.6.2 to ^4.6.3
+    * @vuecs/overlays bumped from ^1.5.0 to ^1.5.1
+    * @vuecs/pagination bumped from ^2.4.1 to ^3.0.0
+    * @vuecs/placeholder bumped from ^1.1.4 to ^1.1.5
+    * @vuecs/table bumped from ^1.7.1 to ^2.0.0
+    * @vuecs/table-card bumped from ^0.1.5 to ^0.1.6
+    * @vuecs/timeago bumped from ^2.2.4 to ^2.2.5
+    * @vuecs/tree bumped from ^1.1.0 to ^1.1.1
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+    * @vuecs/design bumped from ^1.3.0 to ^1.3.1
+
 ## [6.10.1](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.10.0...theme-tailwind-v6.10.1) (2026-12-02)
 
 

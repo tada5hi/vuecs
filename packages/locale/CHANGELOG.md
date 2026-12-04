@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.3](https://github.com/tada5hi/vuecs/compare/locale-v1.2.2...locale-v1.2.3) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [1.2.2](https://github.com/tada5hi/vuecs/compare/locale-v1.2.1...locale-v1.2.2) (2026-12-01)
 
 

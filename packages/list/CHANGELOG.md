@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.2](https://github.com/tada5hi/vuecs/compare/list-v1.4.1...list-v1.4.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* guard dev-only warnings with isDevEnvironment() ([#1860](https://github.com/tada5hi/vuecs/issues/1860)) ([eddf834](https://github.com/tada5hi/vuecs/commit/eddf834898dc1fdf7ab760f9255ce0c9dd827cb9)), closes [#1856](https://github.com/tada5hi/vuecs/issues/1856)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+  * peerDependencies
+    * @vuecs/core bumped from ^3.7.1 to ^4.0.0
+
 ## [1.4.1](https://github.com/tada5hi/vuecs/compare/list-v1.4.0...list-v1.4.1) (2026-12-01)
 
 
