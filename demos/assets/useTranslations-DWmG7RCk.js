@@ -1,0 +1,1 @@
+import{o as e,s as t}from"./Primitive-383lBXcu.js";function n(){return e(null)?.translate??t}export{n as t};
