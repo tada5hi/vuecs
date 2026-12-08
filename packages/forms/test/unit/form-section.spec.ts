@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import {
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import { mount } from '@vue/test-utils';
 import type { DefaultsManagerOptions } from '@vuecs/core';
 import { installDefaultsManager, installThemeManager } from '@vuecs/core';
@@ -216,5 +221,33 @@ describe('VCFormSwitchRow', () => {
 
         expect(hint.find('strong').text()).toBe('Rich hint');
         expect(wrapper.find('button[role="switch"]').attributes('aria-describedby')).toBe(hint.attributes('id'));
+    });
+
+    it('takes its label from the #label slot alone (#1866)', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const wrapper = mount(VCFormSwitchRow, {
+            slots: { label: '<em>Rich label</em>' },
+            global: { plugins: [plugin()] },
+        });
+
+        const control = wrapper.find('button[role="switch"]');
+        const label = wrapper.find('label.vc-form-switch-row-label');
+
+        expect(label.find('em').text()).toBe('Rich label');
+        expect(label.attributes('for')).toBe(control.attributes('id'));
+        expect(warn).not.toHaveBeenCalled();
+
+        warn.mockRestore();
+    });
+
+    it('warns in development when neither label nor #label is given (#1866)', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        mount(VCFormSwitchRow, { global: { plugins: [plugin()] } });
+
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('[VCFormSwitchRow]'));
+
+        warn.mockRestore();
     });
 });
