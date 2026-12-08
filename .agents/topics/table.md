@@ -24,7 +24,7 @@ override only the header band, etc.
 
 ### Generic over `Row` (issue #1601)
 
-`<VCTable>` and `<VCTableLite>` are published as **generic components**
+`<VCTable>`, `<VCTableLite>` and `<VCTableSortIndicators>` are published as **generic components**
 — `Row` is inferred from `:data` / `:columns` and flows into the shared
 slot props (`#cell-<key>` → `{ row: Row }`, `#header-<key>` →
 `{ column: TableColumn<Row> }`, `#default` → `{ data: Row[] }`).
@@ -47,8 +47,10 @@ rows infer cleanly. See
 [Conventions → Generic-over-data components](../conventions.md#generic-over-data-components--definecomponent--cast-not-script-setup-generic)
 for the full pattern and rules. **Scope:** the driver path only — the
 manual-compound parts (`<VCTableRow>` / `<VCTableCell>` /
-`<VCTableHeadCell>`, `<VCTableSortIndicators>`) stay non-generic, so
-hand-written compound markup casts its own row.
+`<VCTableHeadCell>`) stay non-generic, so hand-written compound markup
+casts its own row. `<VCTableSortIndicators>` takes `:columns`, so it
+carries the facade too (#1854): a bare `TableColumn[]` prop rejects
+`TableColumn<User>[]` under `strictFunctionTypes`.
 
 ### Driver auto-render
 

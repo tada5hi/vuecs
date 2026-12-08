@@ -34,7 +34,7 @@ They run via each package's Vitest `typecheck` block (its own
 `test/tsconfig.json`), not the runtime `.spec.ts` path:
 
 ```
-packages/table/test/types/generic-row.test-d.ts        # <VCTable> Row inference
+packages/table/test/types/generic-row.test-d.ts        # <VCTable>/<VCTableLite>/<VCTableSortIndicators> Row inference
 packages/list/test/types/generic-item.test-d.ts        # <VCList>/<VCListItem> Item inference
 packages/tree/test/types/generic-item.test-d.ts        # <VCTree>/<VCTreeItem> Item inference
 packages/navigation/test/types/breadcrumb.test-d.ts    # <VCBreadcrumb> Item inference

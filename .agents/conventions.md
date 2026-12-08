@@ -223,7 +223,7 @@ inference channel. So make generic only the components a consumer passes
 data to:
 
 - `@vuecs/table` — `<VCTable>` / `<VCTableLite>` (the `:data :columns`
-  drivers). The manual-compound parts (`<VCTableRow>` / `<VCTableCell>`
+  drivers) and `<VCTableSortIndicators>` (`:columns`). The manual-compound parts (`<VCTableRow>` / `<VCTableCell>`
   / `<VCTableHeadCell>` / `<VCTableSortIndicators>`) read from context
   and stay non-generic — hand-written compound markup casts its own row.
 - `@vuecs/list` — `<VCList>` (driver, holds `:data` / `:state`) and

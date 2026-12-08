@@ -40,5 +40,9 @@ export type {
     TableSortIndicatorsAddSlotProps,
     TableSortIndicatorsChipSlotProps,
     TableSortIndicatorsClearSlotProps,
+    TableSortIndicatorsDefaultSlotProps,
     TableSortIndicatorsProps,
+    TableSortIndicatorsPropsGeneric,
+    TableSortIndicatorsSlots,
+    VCTableSortIndicatorsComponent,
 } from './TableSortIndicators.vue';

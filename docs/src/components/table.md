@@ -617,12 +617,25 @@ For an icon, or to make ascending point down, use the `#sort-indicator`
 slot. `<VCTable>` and `<VCTableLite>` pass it to every auto-rendered
 head cell; a manual `<VCTableHeadCell>` takes it directly. It is only
 called while the column is sorted, and receives
-`{ key, direction, index }` (`index` is the 1-based sort position):
+`{ key, direction, index, glyph }` (`index` is the 1-based sort position,
+`glyph` the arrow the head cell renders without the slot):
 
 ```vue
 <VCTable v-model:sort="sort" :columns :data>
     <template #sort-indicator="{ direction }">
         <VCIcon :name="direction === 'asc' ? 'lucide:chevron-up' : 'lucide:chevron-down'" />
+    </template>
+</VCTable>
+```
+
+To add something next to the default arrow, such as the sort position in a
+multi-sort table, render `glyph`. It honours the `tableHeadCell` defaults, so
+the slot needs no copy of them:
+
+```vue
+<VCTable v-model:sort="sort" :columns :data multi-sort>
+    <template #sort-indicator="{ glyph, index }">
+        {{ glyph }}<sup>{{ index }}</sup>
     </template>
 </VCTable>
 ```
@@ -644,6 +657,10 @@ Bind `v-model:sort` to the same ref the table uses — both stay in
 sync without prop forwarding. Place the chip row above or below the
 table; it renders a `<div>`, so it can't live as a slot child of
 `<VCTable>` (the default slot goes inside `<table>`).
+
+Like `<VCTable>`, the component is generic over the row type: pass the
+same typed `TableColumn<User>[]` and the `#chip` / `#add` / `#default`
+slot props carry typed columns.
 
 All text strings are customisable. Per-instance via props
 (`:label`, `:emptyContent`, `:addLabel`, `:clearLabel`,
