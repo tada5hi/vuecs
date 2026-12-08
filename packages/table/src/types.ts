@@ -378,6 +378,12 @@ export type TableSortIndicatorSlotProps = {
     direction: SortDirection;
     /** 1-based position of the column in the sort state (`1` = primary key). */
     index: number;
+    /**
+     * The glyph the indicator renders without the slot: the resolved
+     * `tableHeadCell` `arrowAsc` / `arrowDesc` default for `direction`.
+     * Render it to add something next to the default glyph.
+     */
+    glyph: string;
 };
 
 export type TableExpansionSlotProps<Row = unknown> = {
