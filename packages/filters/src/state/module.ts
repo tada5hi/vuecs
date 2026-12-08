@@ -64,8 +64,8 @@ export function useFilterState(
     const values = computed(() => {
         const output: Record<string, unknown> = Object.create(null);
 
-        for (const key of declared) {
-            output[key] = schema[key].parse(readStoreValue(store.values.value, key));
+        for (const [key, param] of Object.entries(schema)) {
+            output[key] = param.parse(readStoreValue(store.values.value, key));
         }
 
         return output;

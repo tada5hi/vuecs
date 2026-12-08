@@ -74,12 +74,14 @@ function mergePalette(themes: Theme[]): PaletteHook | undefined {
  * also exported as a standalone helper for advanced composition.
  */
 export function mergeThemes(themes: Theme[]): Theme {
-    if (themes.length === 0) {
+    const [first] = themes;
+
+    if (!first) {
         return { elements: {} };
     }
 
     if (themes.length === 1) {
-        return { ...themes[0] };
+        return { ...first };
     }
 
     const classesMergeFn = pickClassesMergeFn(themes);

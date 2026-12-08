@@ -136,7 +136,7 @@ export function useSelectionMachine(args: UseSelectionMachineArgs): SelectionSta
         let normalized: SelectionValue<SelectionMode> | null = next;
 
         if (m === 'single' && Array.isArray(next)) {
-            normalized = next.length > 0 ? next[next.length - 1] : null;
+            normalized = next.at(-1) ?? null;
         } else if (m === 'multi' && next !== null && !Array.isArray(next)) {
             normalized = [next];
         }
@@ -151,7 +151,7 @@ export function useSelectionMachine(args: UseSelectionMachineArgs): SelectionSta
             return;
         }
 
-        rangeAnchor.value = Array.isArray(normalized) ? normalized[normalized.length - 1] : normalized;
+        rangeAnchor.value = Array.isArray(normalized) ? (normalized.at(-1) ?? null) : normalized;
     };
 
     return {

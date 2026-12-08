@@ -66,7 +66,7 @@ export const VCLink = defineComponent({
 
                 searchParams = url.searchParams;
 
-                [link] = link.split('?');
+                link = link.slice(0, link.indexOf('?'));
             } else {
                 searchParams = new URLSearchParams(query);
             }

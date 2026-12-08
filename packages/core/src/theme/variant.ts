@@ -30,15 +30,20 @@ export function extractVariantConfig(
         const names = Object.keys(source);
 
         for (const name of names) {
-            if (!variants[name]) {
-                variants[name] = {};
+            const def = source[name];
+
+            if (!def) {
+                continue;
             }
 
-            const def = source[name];
+            const target = variants[name] ?? {};
+
+            variants[name] = target;
+
             const values = Object.keys(def);
 
             for (const value of values) {
-                variants[name][value] = { ...def[value] };
+                target[value] = { ...def[value] };
             }
         }
     }
@@ -142,8 +147,7 @@ export function resolveVariantClasses(
             continue;
         }
 
-        const definition = variants[name];
-        const slotClasses = definition[key];
+        const slotClasses = variants[name]?.[key];
 
         if (!slotClasses) {
             continue;

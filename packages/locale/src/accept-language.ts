@@ -20,7 +20,7 @@ export function parseAcceptLanguage(header?: string | null): string[] {
     return header
         .split(',')
         .map((part) => {
-            const [tag, ...params] = part.trim().split(';');
+            const [tag = '', ...params] = part.trim().split(';');
             // RFC 9110: parameter names are case-insensitive (`Q=0.5`).
             const qParam = params.find((p) => p.trimStart().toLowerCase().startsWith('q='));
             const q = qParam ? Number.parseFloat(qParam.trim().slice(2)) : 1;

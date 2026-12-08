@@ -525,8 +525,8 @@ const VCTable = defineComponent({
                     return init;
                 }
 
-                if (Array.isArray(init) && init.length > 0) {
-                    return init[0];
+                if (Array.isArray(init)) {
+                    return init[0] ?? null;
                 }
 
                 return null;
@@ -561,7 +561,7 @@ const VCTable = defineComponent({
                 }
 
                 if (Array.isArray(source)) {
-                    return source.length > 0 ? source[0] : null;
+                    return source[0] ?? null;
                 }
 
                 return null;
@@ -623,7 +623,9 @@ const VCTable = defineComponent({
 
             seedAttempted = true;
 
-            if (seeds.length === 0) {
+            const [firstSeed] = seeds;
+
+            if (firstSeed === undefined) {
                 return;
             }
 
@@ -647,10 +649,10 @@ const VCTable = defineComponent({
                     );
                 }
 
-                finalSeed = [seeds[0]];
+                finalSeed = [firstSeed];
             }
 
-            const writeBack = props.expansionMode === 'single' ? finalSeed[0] : finalSeed;
+            const writeBack = props.expansionMode === 'single' ? firstSeed : finalSeed;
 
             if (hasExpandedVModel) {
                 emit('update:expanded', writeBack);

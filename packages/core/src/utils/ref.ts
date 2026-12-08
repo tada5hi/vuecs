@@ -74,7 +74,7 @@ export function extendMaybeRefArrayValue<T>(
         return input;
     }
 
-    const item : T = getMaybeRefArrayValue(input, index);
+    const item = getMaybeRefArrayValue(input, index);
 
     if (
         isObject(item) ||

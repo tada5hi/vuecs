@@ -81,10 +81,11 @@ export function applyAsChild(
     extra: Record<string, unknown> = {},
 ): VNode | null {
     const meaningful = meaningfulVNodes(nodes);
+    const [only] = meaningful;
 
-    if (meaningful.length !== 1) {
+    if (meaningful.length !== 1 || !only) {
         return null;
     }
 
-    return cloneVNode(meaningful[0], extra, true);
+    return cloneVNode(only, extra, true);
 }

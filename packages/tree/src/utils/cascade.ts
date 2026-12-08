@@ -41,7 +41,8 @@ export function normalize<Item>(index: TreeIndex<Item>, selected: Set<string>): 
     const indeterminate = new Set<string>();
 
     for (let i = index.order.length - 1; i >= 0; i -= 1) {
-        const node = index.nodes.get(index.order[i]);
+        const key = index.order[i];
+        const node = key === undefined ? undefined : index.nodes.get(key);
 
         if (!node || !node.resolved || node.childKeys.length === 0) {
             continue;

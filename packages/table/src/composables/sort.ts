@@ -101,7 +101,9 @@ export function useSortMachine<Row = unknown>(
 
         // Append mode — Shift-click semantics. Cycle just this key's
         // direction within the array; respect maxSortKeys when adding.
-        if (idx < 0) {
+        const existing = idx >= 0 ? current[idx] : undefined;
+
+        if (!existing) {
             // Not currently in the sort — append at the end.
             const next = appendCapped(current, {
                 key,
@@ -115,7 +117,6 @@ export function useSortMachine<Row = unknown>(
         }
 
         // Key already present in append mode — cycle direction OR remove.
-        const existing = current[idx];
         let next: SortDescriptor[];
 
         if (existing.direction === initial) {

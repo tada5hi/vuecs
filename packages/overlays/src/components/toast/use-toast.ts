@@ -125,10 +125,7 @@ export function useToast(): UseToastReturn {
             return;
         }
 
-        const next = [...entries.value];
-
-        next[idx] = { ...next[idx], ...patch };
-        entries.value = next;
+        entries.value = entries.value.map((entry, index) => (index === idx ? { ...entry, ...patch } : entry));
     }
 
     function clear(): void {

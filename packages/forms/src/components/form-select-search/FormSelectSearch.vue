@@ -413,9 +413,14 @@ export default defineComponent({
         // A new array with the same entries (an inline `:options` mapped on
         // every parent render) keeps the highlight and the loaded page.
         const isSameList = (a: FormOption[], b: FormOption[]) => a.length === b.length && a.every(
-            (option, index) => option.value === b[index].value &&
-                option.label === b[index].label &&
-                option.description === b[index].description,
+            (option, index) => {
+                const other = b[index];
+
+                return !!other &&
+                    option.value === other.value &&
+                    option.label === other.label &&
+                    option.description === other.description;
+            },
         );
 
         watch(items, (next, previous) => {
@@ -575,11 +580,14 @@ export default defineComponent({
         };
 
         const hide = () => {
+            const [first] = selected.value;
+
             if (
                 !isMulti.value &&
-                selected.value.length === 1
+                selected.value.length === 1 &&
+                first
             ) {
-                q.value = selected.value[0].label;
+                q.value = first.label;
             }
 
             isDisplayed.value = false;
@@ -645,8 +653,12 @@ export default defineComponent({
 
                 // An explicitly highlighted row (the `clearable` entry
                 // included) wins over the shortcuts below.
-                if (currentIndex.value >= 0 && currentIndex.value < rows.value.length) {
-                    pick(rows.value[currentIndex.value]);
+                const highlighted = currentIndex.value >= 0 ?
+                    rows.value[currentIndex.value] :
+                    undefined;
+
+                if (highlighted !== undefined) {
+                    pick(highlighted);
 
                     return;
                 }
@@ -654,15 +666,17 @@ export default defineComponent({
                 // Remote mode: the listed matches may still belong to the
                 // previous term (debounce / load window), so only an
                 // explicitly highlighted item is picked.
-                if (!props.remote && itemsDisplayed.value.length === 1) {
-                    choose(itemsDisplayed.value[0]);
+                const [firstDisplayed] = itemsDisplayed.value;
+
+                if (!props.remote && itemsDisplayed.value.length === 1 && firstDisplayed) {
+                    choose(firstDisplayed);
 
                     return;
                 }
 
                 if (!props.remote && selected.value.length === 0) {
-                    if (itemsDisplayed.value[0]) {
-                        choose(itemsDisplayed.value[0]);
+                    if (firstDisplayed) {
+                        choose(firstDisplayed);
                     }
 
                     return;

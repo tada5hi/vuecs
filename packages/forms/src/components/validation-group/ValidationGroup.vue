@@ -114,10 +114,8 @@ export default defineComponent({
             } else {
                 errors = [];
 
-                const keys = Object.keys(props.messages);
-
-                for (const key of keys) {
-                    errors.push({ key, value: props.messages[key] });
+                for (const [key, value] of Object.entries(props.messages)) {
+                    errors.push({ key, value });
                 }
             }
 

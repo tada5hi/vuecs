@@ -2,7 +2,11 @@ import { installLocale, parseAcceptLanguage } from '@vuecs/locale';
 import type { LocaleSource } from '@vuecs/locale';
 import { ref } from 'vue';
 import type { App } from 'vue';
-// @ts-expect-error resolved by Nuxt at build time
+// `#imports` resolves inside a Nuxt app (whose type check then sees the
+// real types) but not in this package's standalone build, so the directive
+// must tolerate both outcomes — `@ts-expect-error` fails in the app.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRequestHeaders, useRuntimeConfig } from '#imports';
 import { readCookieOptions, readString, readStringArray } from '../utils/config';
@@ -28,8 +32,16 @@ type NuxtAppLike = { vueApp: App };
  * `enforce: 'post'` so it runs after the user's `app.use(vuecs)` (and the
  * auto-generated themes plugin) — `installConfigManager` merges into the
  * already-registered manager.
+ *
+ * The type annotation is required: inferring it from the initializer is
+ * circular inside a Nuxt app, whose generated `NuxtApp` / Vue
+ * `ComponentCustomProperties` types are built from every plugin's export
+ * type, this one included. `Record<never, never>` says the plugin provides
+ * nothing: the bare `ReturnType<typeof defineNuxtPlugin>` falls back to
+ * `Record<string, unknown>`, which adds a `$${string}` index signature to
+ * the app types and hides misspelled `$`-members.
  */
-export default defineNuxtPlugin({
+const plugin: ReturnType<typeof defineNuxtPlugin<Record<never, never>>> = defineNuxtPlugin({
     name: 'vuecs-locale',
     enforce: 'post',
     setup(nuxtApp: NuxtAppLike) {
@@ -84,3 +96,5 @@ export default defineNuxtPlugin({
         }
     },
 });
+
+export default plugin;
