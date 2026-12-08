@@ -1,0 +1,1 @@
+import{o as e}from"./Primitive-CNRcEXZS.js";import{At as t}from"./iframe-bridge-CATl6Uz2.js";function n(n,r=`reka`){if(n)return n;let i=e({useId:void 0}),a=i.useId?i.useId():t();return r?`${r}-${a}`:a}export{n as t};
