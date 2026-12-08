@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.0.1](https://github.com/tada5hi/vuecs/compare/pagination-v3.0.0...pagination-v3.0.1) (2026-12-08)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/filters bumped from ^0.2.0 to ^0.2.1
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+
 ## [3.0.0](https://github.com/tada5hi/vuecs/compare/pagination-v2.4.1...pagination-v3.0.0) (2026-12-04)
 
 

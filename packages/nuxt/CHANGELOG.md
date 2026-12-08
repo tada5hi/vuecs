@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.4...nuxt-v1.4.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/design bumped from ^1.3.1 to ^1.4.0
+    * @vuecs/locale bumped from ^1.2.3 to ^1.3.0
+
 ## [1.3.4](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.3...nuxt-v1.3.4) (2026-12-04)
 
 

@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/link",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "type": "module",
     "description": "A package containing a link component.",
     "exports": {

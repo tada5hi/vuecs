@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.1.3](https://github.com/tada5hi/vuecs/compare/assignments-v0.1.2...assignments-v0.1.3) (2026-12-08)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/data bumped from ^1.0.2 to ^1.0.3
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+    * @vuecs/pagination bumped from ^3.0.0 to ^3.0.1
+    * @vuecs/table bumped from ^2.0.0 to ^2.1.0
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+  * peerDependencies
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/data bumped from ^1.0.2 to ^1.0.3
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+    * @vuecs/pagination bumped from ^3.0.0 to ^3.0.1
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+
 ## [0.1.2](https://github.com/tada5hi/vuecs/compare/assignments-v0.1.1...assignments-v0.1.2) (2026-12-04)
 
 

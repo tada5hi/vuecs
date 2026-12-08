@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/gravatar",
-    "version": "2.1.9",
+    "version": "2.1.10",
     "type": "module",
     "description": "A package containing a gravatar component.",
     "exports": {
@@ -48,13 +48,13 @@
     },
     "devDependencies": {
         "@types/md5": "^2.3.5",
-        "@vuecs/core": "^4.0.0",
-        "@vuecs/elements": "^1.9.1",
+        "@vuecs/core": "^4.1.0",
+        "@vuecs/elements": "^1.9.2",
         "vue": "^3.5.46"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.0.0",
-        "@vuecs/elements": "^1.9.1",
+        "@vuecs/core": "^4.1.0",
+        "@vuecs/elements": "^1.9.2",
         "vue": "^3.x"
     },
     "engines": {

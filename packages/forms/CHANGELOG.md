@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.10.0](https://github.com/tada5hi/vuecs/compare/forms-v5.9.0...forms-v5.10.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+
 ## [5.9.0](https://github.com/tada5hi/vuecs/compare/forms-v5.8.0...forms-v5.9.0) (2026-12-04)
 
 

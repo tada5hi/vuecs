@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/tada5hi/vuecs/compare/link-v2.2.0...link-v2.3.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
 ## [2.2.0](https://github.com/tada5hi/vuecs/compare/link-v2.1.4...link-v2.2.0) (2026-12-02)
 
 

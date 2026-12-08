@@ -1,5 +1,39 @@
 # Changelog
 
+## [6.11.1](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.11.0...theme-tailwind-v6.11.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 2 updates ([#1862](https://github.com/tada5hi/vuecs/issues/1862)) ([7d81849](https://github.com/tada5hi/vuecs/commit/7d818493588382fef3c6a6031b5dbfaa5a453707))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/assignments bumped from ^0.1.2 to ^0.1.3
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/countdown bumped from ^2.1.5 to ^2.1.6
+    * @vuecs/design bumped from ^1.3.1 to ^1.4.0
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/filters bumped from ^0.2.0 to ^0.2.1
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/gravatar bumped from ^2.1.9 to ^2.1.10
+    * @vuecs/list bumped from ^1.4.2 to ^1.5.0
+    * @vuecs/navigation bumped from ^4.6.3 to ^4.7.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+    * @vuecs/pagination bumped from ^3.0.0 to ^3.0.1
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+    * @vuecs/table bumped from ^2.0.0 to ^2.1.0
+    * @vuecs/table-card bumped from ^0.1.6 to ^0.1.7
+    * @vuecs/timeago bumped from ^2.2.5 to ^2.3.0
+    * @vuecs/tree bumped from ^1.1.1 to ^1.2.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/design bumped from ^1.3.1 to ^1.4.0
+
 ## [6.11.0](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.10.1...theme-tailwind-v6.11.0) (2026-12-04)
 
 
