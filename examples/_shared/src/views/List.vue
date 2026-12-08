@@ -59,23 +59,26 @@ function remove(id: number): void {
 
                 <VCListBody>
                     <template #item="{ data: item }">
+                        <!-- `<VCListBody>` reads its rows from context, so its
+                             `#item` data is `unknown`; `<VCListItem :data>` is
+                             the generic part that carries the row type. -->
                         <VCListItem
-                            :data="item"
+                            :data="(item as Fruit)"
                             :selectable="true"
                             :theme-variant="themeVariant"
                         >
-                            <template #default="{ classes: itemClasses }">
+                            <template #default="{ classes: itemClasses, data: fruit }">
                                 <span :class="itemClasses.text">
-                                    <span style="font-weight: 500;">{{ item.name }}</span>
+                                    <span style="font-weight: 500;">{{ fruit.name }}</span>
                                     <span style="font-size: 0.75rem; color: var(--vc-color-fg-muted);">
-                                        {{ item.stock }} in stock
+                                        {{ fruit.stock }} in stock
                                     </span>
                                 </span>
                                 <span :class="itemClasses.actions">
                                     <button
                                         type="button"
                                         class="vc-demo-btn"
-                                        @click="remove(item.id)"
+                                        @click="remove(fruit.id)"
                                     >
                                         Remove
                                     </button>
