@@ -23,7 +23,8 @@ function getActiveElement(): Element | null {
 export function wrapArray<T>(array: T[], startIndex: number): T[] {
     const offset = array.length > 0 ? startIndex % array.length : 0;
 
-    return [...array.slice(offset), ...array.slice(0, offset)];
+    // `concat`, not spread: spread turns holes of a sparse array into `undefined`.
+    return array.slice(offset).concat(array.slice(0, offset));
 }
 
 /**
