@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.2.0](https://github.com/tada5hi/vuecs/compare/tree-v1.1.1...tree-v1.2.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group with 2 updates ([#1862](https://github.com/tada5hi/vuecs/issues/1862)) ([7d81849](https://github.com/tada5hi/vuecs/commit/7d818493588382fef3c6a6031b5dbfaa5a453707))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+
 ## [1.1.1](https://github.com/tada5hi/vuecs/compare/tree-v1.1.0...tree-v1.1.1) (2026-12-04)
 
 

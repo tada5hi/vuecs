@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.1](https://github.com/tada5hi/vuecs/compare/filters-v0.2.0...filters-v0.2.1) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+  * peerDependencies
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+
 ## [0.2.0](https://github.com/tada5hi/vuecs/compare/filters-v0.1.3...filters-v0.2.0) (2026-12-04)
 
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.3](https://github.com/tada5hi/vuecs/compare/data-v1.0.2...data-v1.0.3) (2026-12-08)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/list bumped from ^1.4.2 to ^1.5.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+
 ## [1.0.2](https://github.com/tada5hi/vuecs/compare/data-v1.0.1...data-v1.0.2) (2026-12-04)
 
 

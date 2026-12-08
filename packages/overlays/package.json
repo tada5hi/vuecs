@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/overlays",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "type": "module",
     "description": "Overlay components (Modal, Popover, Tooltip, DropdownMenu, ContextMenu) for vuecs, built on Reka UI primitives.",
     "exports": {
@@ -49,12 +49,12 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^4.0.0",
+        "@vuecs/core": "^4.1.0",
         "jsdom": "^31.0.1",
         "vue": "^3.5.46"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.0.0",
+        "@vuecs/core": "^4.1.0",
         "vue": "^3.x"
     },
     "engines": {

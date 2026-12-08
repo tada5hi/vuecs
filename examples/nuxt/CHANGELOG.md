@@ -1,5 +1,33 @@
 # Changelog
 
+## [6.7.0](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.6.4...examples-nuxt-v6.7.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.2 to ^1.5.3
+    * @vuecs/countdown bumped from ^2.1.5 to ^2.1.6
+    * @vuecs/design bumped from ^1.3.1 to ^1.4.0
+    * @vuecs/elements bumped from ^1.9.1 to ^1.9.2
+    * @vuecs/forms bumped from ^5.9.0 to ^5.10.0
+    * @vuecs/gravatar bumped from ^2.1.9 to ^2.1.10
+    * @vuecs/icons-font-awesome bumped from ^1.3.5 to ^1.3.6
+    * @vuecs/link bumped from ^2.2.0 to ^2.3.0
+    * @vuecs/list bumped from ^1.4.2 to ^1.5.0
+    * @vuecs/navigation bumped from ^4.6.3 to ^4.7.0
+    * @vuecs/nuxt bumped from ^1.3.4 to ^1.4.0
+    * @vuecs/overlays bumped from ^1.5.1 to ^1.6.0
+    * @vuecs/pagination bumped from ^3.0.0 to ^3.0.1
+    * @vuecs/theme-tailwind bumped from ^6.11.0 to ^6.11.1
+    * @vuecs/timeago bumped from ^2.2.5 to ^2.3.0
+
 ## [6.6.4](https://github.com/tada5hi/vuecs/compare/examples-nuxt-v6.6.3...examples-nuxt-v6.6.4) (2026-12-04)
 
 

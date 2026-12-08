@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.1.0](https://github.com/tada5hi/vuecs/compare/table-v2.0.0...table-v2.1.0) (2026-12-08)
+
+
+### Features
+
+* switch-row label slot, sort glyph slot prop, strict nuxt example type-check ([#1868](https://github.com/tada5hi/vuecs/issues/1868)) ([9e35f3d](https://github.com/tada5hi/vuecs/commit/9e35f3de5aa4bcddc1bc19012b6d035138049686))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+  * peerDependencies
+    * @vuecs/core bumped from ^4.0.0 to ^4.1.0
+    * @vuecs/placeholder bumped from ^1.1.5 to ^1.1.6
+
 ## [2.0.0](https://github.com/tada5hi/vuecs/compare/table-v1.7.1...table-v2.0.0) (2026-12-04)
 
 
