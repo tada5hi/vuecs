@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
     afterEach,
+    beforeEach,
     describe,
     expect,
     it,
@@ -150,5 +151,57 @@ describe('bindColorPalette (generic)', () => {
         const style = document.getElementById(COLOR_PALETTE_STYLE_ELEMENT_ID);
 
         expect(style?.hasAttribute('nonce')).toBe(false);
+    });
+
+    describe('cascade (computed style)', () => {
+        let probe: HTMLElement;
+
+        beforeEach(() => {
+            probe = document.createElement('div');
+            probe.style.color = 'var(--primary)';
+            document.body.appendChild(probe);
+        });
+
+        afterEach(() => {
+            probe.remove();
+        });
+
+        it('resolves the bound palette through var() on an attached element', () => {
+            const source = ref<FakePalette>({ primary: 'rgb(255, 0, 0)' });
+
+            bindColorPalette(source, { render: renderFake, extend: shallowMerge });
+
+            expect(getComputedStyle(probe).color).toBe('rgb(255, 0, 0)');
+        });
+
+        it('updates the resolved color (and a retained declaration) on source mutation', async () => {
+            const source = ref<FakePalette>({ primary: 'rgb(255, 0, 0)' });
+
+            bindColorPalette(source, { render: renderFake, extend: shallowMerge });
+
+            const computed = getComputedStyle(probe);
+
+            expect(computed.color).toBe('rgb(255, 0, 0)');
+
+            source.value = { primary: 'rgb(0, 0, 255)' };
+            await nextTick();
+
+            expect(getComputedStyle(probe).color).toBe('rgb(0, 0, 255)');
+            expect(computed.color).toBe('rgb(0, 0, 255)');
+        });
+
+        it('updates the resolved color through set() and extend()', async () => {
+            const source = ref<FakePalette>({ primary: 'rgb(255, 0, 0)' });
+            const { set, extend } = bindColorPalette(source, { render: renderFake, extend: shallowMerge });
+            const computed = getComputedStyle(probe);
+
+            set({ primary: 'rgb(0, 128, 0)' });
+            await nextTick();
+            expect(computed.color).toBe('rgb(0, 128, 0)');
+
+            extend({ primary: 'rgb(0, 0, 255)' });
+            await nextTick();
+            expect(computed.color).toBe('rgb(0, 0, 255)');
+        });
     });
 });

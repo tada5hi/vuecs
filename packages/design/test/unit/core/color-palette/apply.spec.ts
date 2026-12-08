@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
     afterEach,
+    beforeEach,
     describe,
     expect,
     it,
@@ -71,5 +72,48 @@ describe('applyColorPaletteCss', () => {
         const style = document.getElementById(COLOR_PALETTE_STYLE_ELEMENT_ID);
 
         expect(style?.hasAttribute('nonce')).toBe(false);
+    });
+
+    describe('cascade (computed style)', () => {
+        let probe: HTMLElement;
+
+        beforeEach(() => {
+            probe = document.createElement('div');
+            probe.style.color = 'var(--primary)';
+            document.body.appendChild(probe);
+        });
+
+        afterEach(() => {
+            probe.remove();
+        });
+
+        it('resolves the applied token through var() on an attached element', () => {
+            applyColorPaletteCss(':root { --primary: rgb(255, 0, 0); }');
+
+            expect(getComputedStyle(probe).getPropertyValue('--primary').trim()).toBe('rgb(255, 0, 0)');
+            expect(getComputedStyle(probe).color).toBe('rgb(255, 0, 0)');
+        });
+
+        it('changes the resolved color when the palette is replaced', () => {
+            applyColorPaletteCss(':root { --primary: rgb(255, 0, 0); }');
+            expect(getComputedStyle(probe).color).toBe('rgb(255, 0, 0)');
+
+            applyColorPaletteCss(':root { --primary: rgb(0, 0, 255); }');
+            expect(getComputedStyle(probe).color).toBe('rgb(0, 0, 255)');
+        });
+
+        it('keeps a retained computed-style declaration live across replacements', () => {
+            applyColorPaletteCss(':root { --primary: rgb(255, 0, 0); }');
+
+            const computed = getComputedStyle(probe);
+
+            expect(computed.color).toBe('rgb(255, 0, 0)');
+
+            applyColorPaletteCss(':root { --primary: rgb(0, 128, 0); }');
+            expect(computed.color).toBe('rgb(0, 128, 0)');
+
+            applyColorPaletteCss(':root { --primary: rgb(0, 0, 255); }');
+            expect(computed.color).toBe('rgb(0, 0, 255)');
+        });
     });
 });
