@@ -71,7 +71,7 @@ export function auditTheme(theme: Theme, expected: ExpectedThemeCatalog): AuditR
         const expectedDef = expected[name];
         const themeDef = themeElements[name];
 
-        if (!themeDef) {
+        if (!expectedDef || !themeDef) {
             continue;
         }
 
@@ -144,6 +144,26 @@ export function isAuditClean(result: AuditResult): boolean {
         Object.keys(result.redundantStructural).length === 0;
 }
 
+function pushSlotGroups(
+    lines: string[],
+    heading: string,
+    groups: Record<string, string[]>,
+): void {
+    const names = Object.keys(groups).sort();
+
+    if (names.length === 0) {
+        return;
+    }
+
+    lines.push(heading);
+
+    for (const name of names) {
+        const slots = groups[name] ?? [];
+
+        lines.push(`    - ${name}: ${[...slots].sort().join(', ')}`);
+    }
+}
+
 /**
  * Format an `AuditResult` as a human-readable multi-line string for
  * test assertions, CI logs, or interactive output. Returns an empty
@@ -180,39 +200,15 @@ export function formatAuditResult(
     }
 
     if (!skipSet.has('missingSlots')) {
-        const names = Object.keys(result.missingSlots).sort();
-
-        if (names.length > 0) {
-            lines.push('  Missing slots:');
-
-            for (const name of names) {
-                lines.push(`    - ${name}: ${[...result.missingSlots[name]].sort().join(', ')}`);
-            }
-        }
+        pushSlotGroups(lines, '  Missing slots:', result.missingSlots);
     }
 
     if (!skipSet.has('unknownSlots')) {
-        const names = Object.keys(result.unknownSlots).sort();
-
-        if (names.length > 0) {
-            lines.push('  Unknown slots:');
-
-            for (const name of names) {
-                lines.push(`    - ${name}: ${[...result.unknownSlots[name]].sort().join(', ')}`);
-            }
-        }
+        pushSlotGroups(lines, '  Unknown slots:', result.unknownSlots);
     }
 
     if (!skipSet.has('redundantStructural')) {
-        const names = Object.keys(result.redundantStructural).sort();
-
-        if (names.length > 0) {
-            lines.push('  Redundant structural (theme value === default):');
-
-            for (const name of names) {
-                lines.push(`    - ${name}: ${[...result.redundantStructural[name]].sort().join(', ')}`);
-            }
-        }
+        pushSlotGroups(lines, '  Redundant structural (theme value === default):', result.redundantStructural);
     }
 
     if (lines.length === 0) {

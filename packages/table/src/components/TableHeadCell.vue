@@ -345,17 +345,15 @@ export default defineComponent({
             }
 
             const slot = slots['sort-indicator'];
-            let content: unknown;
-
-            if (slot) {
-                content = slot({
+            const glyph = direction === 'asc' ? defaults.value.arrowAsc : defaults.value.arrowDesc;
+            const content: unknown = slot ?
+                slot({
                     key: props.columnKey,
                     direction,
                     index: sortIndex.value ?? 1,
-                });
-            } else {
-                content = direction === 'asc' ? defaults.value.arrowAsc : defaults.value.arrowDesc;
-            }
+                    glyph,
+                }) :
+                glyph;
 
             return h('span', {
                 class: theme.value.sortIcon || undefined,

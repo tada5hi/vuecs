@@ -39,8 +39,12 @@ import VCTableRowExpansion from './TableRowExpansion.vue';
 const tableRowThemeDefaults = { classes: { root: 'vc-table-row' } };
 
 const tableRowProps = {
-    /** Current row data — used to resolve `_rowVariant` / `_cellVariants` and to emit `@row-click`. */
-    row: { type: null as unknown as PropType<unknown>, default: undefined },
+    /**
+     * Current row data — used to resolve `_rowVariant` / `_cellVariants` and to emit `@row-click`.
+     * No `default`: for a `PropType<unknown>` prop Vue types the public prop
+     * from the default's type, so `default: undefined` would narrow it to `undefined`.
+     */
+    row: { type: null as unknown as PropType<unknown> },
     /** Row index — used by row keyboard navigation + focused-row tracking. */
     index: { type: Number, default: undefined },
     /** Mark the row disabled — forwarded to `themeVariant.disabled`. */
@@ -475,12 +479,12 @@ export default defineComponent({
             const moveTo = (target: number) => {
                 event.preventDefault();
 
-                if (sorted.length === 0) {
-                    return;
-                }
-
                 const clamped = Math.max(0, Math.min(sorted.length - 1, target));
                 const nextIdx = sorted[clamped];
+
+                if (nextIdx === undefined) {
+                    return;
+                }
 
                 ctx?.setFocusedRow(nextIdx);
 

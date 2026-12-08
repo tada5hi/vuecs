@@ -123,6 +123,14 @@ app.use(vuecs, {
 
 Renders the label and hint beside a bare [`<VCFormSwitch>`](/components/form-switch). The `<label>` targets the switch, and the hint is wired as the switch's description (`aria-describedby`) through an SSR-safe generated id.
 
+For a label with markup, pass the `#label` slot instead of the `label` prop. A row needs one of the two: in development it warns when neither is given, since an unlabelled switch is an accessibility defect.
+
+```vue
+<VCFormSwitchRow v-model="matchAll">
+    <template #label>Match <strong>every</strong> realm</template>
+</VCFormSwitchRow>
+```
+
 ## Props
 
 ### VCFormSection
@@ -142,7 +150,7 @@ Renders the label and hint beside a bare [`<VCFormSwitch>`](/components/form-swi
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `modelValue` | `boolean \| null` | `undefined` | Switch state (`v-model`) |
-| `label` | `string` | required | The option's label |
+| `label` | `string` | `undefined` | The option's label; optional when the `label` slot is given |
 | `hint` | `string` | `undefined` | One line explaining the option; the switch's `aria-describedby` |
 | `disabled` | `boolean` | `false` | Prevents toggling |
 | `themeClass` | `Partial<FormSwitchRowThemeClasses>` | `undefined` | Per-instance theme overrides |

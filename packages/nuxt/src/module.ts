@@ -96,10 +96,16 @@ export default defineNuxtModule<ModuleOptions>({
         // Merge into any existing public.vuecs config (set by the user
         // in nuxt.config or by another module) instead of overwriting,
         // so we don't clobber unrelated keys.
-        const existingPublic = (nuxt.options.runtimeConfig.public || {}) as Record<string, any>;
+        //
+        // Written through a `Record<string, unknown>` view: Nuxt generates
+        // the app's `PublicRuntimeConfig` type from the values written here,
+        // so checking this write against it is circular (e.g. the generated
+        // `cookie.maxAge: number` rejects `CookieOptions`' optional fields).
+        const runtimeConfigView: { public: Record<string, unknown> } = nuxt.options.runtimeConfig;
+        const existingPublic = (runtimeConfigView.public || {}) as Record<string, any>;
         const existingVuecs = (existingPublic.vuecs || {}) as Record<string, any>;
 
-        nuxt.options.runtimeConfig.public = {
+        runtimeConfigView.public = {
             ...existingPublic,
             vuecs: {
                 ...existingVuecs,

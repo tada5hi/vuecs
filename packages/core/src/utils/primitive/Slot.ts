@@ -33,11 +33,11 @@ export const Slot = defineComponent({
                 (child) => child.type !== Comment,
             );
 
-            if (firstNonCommentChildrenIndex === -1) {
+            const firstNonCommentChildren = children[firstNonCommentChildrenIndex];
+
+            if (!firstNonCommentChildren) {
                 return children;
             }
-
-            const firstNonCommentChildren = children[firstNonCommentChildrenIndex];
 
             // `mergeProps(attrs, child.props)` — child props take precedence
             // over wrapper attrs on conflict, so consumer class on the slot

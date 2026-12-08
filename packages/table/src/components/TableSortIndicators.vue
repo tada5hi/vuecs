@@ -5,7 +5,13 @@ import {
     h,
     mergeProps,
 } from 'vue';
-import type { ExtractPublicPropTypes, PropType, SlotsType } from 'vue';
+import type {
+    ExtractPublicPropTypes,
+    PropType,
+    PublicProps,
+    SlotsType,
+} from 'vue';
+import type { GenericComponentShape } from '@vuecs/core';
 import {
     isDevEnvironment,
     themableProps,
@@ -98,22 +104,23 @@ const tableSortIndicatorsProps = {
 
 export type TableSortIndicatorsProps = ExtractPublicPropTypes<typeof tableSortIndicatorsProps>;
 
-export type TableSortIndicatorsChipSlotProps = {
+export type TableSortIndicatorsChipSlotProps<Row = unknown> = {
     descriptor: SortDescriptor;
     /** 0-based index in the sort array. */
     index: number;
     /** 1-based position (`index + 1`). */
     position: number;
-    column: TableColumn | undefined;
+    /** The column the descriptor sorts by; `undefined` when `:columns` has no such key. */
+    column: TableColumn<Row> | undefined;
     /** Toggle this descriptor's direction (asc ↔ desc). */
     toggle: () => void;
     /** Remove this descriptor from the sort. */
     remove: () => void;
 };
 
-export type TableSortIndicatorsAddSlotProps = {
+export type TableSortIndicatorsAddSlotProps<Row = unknown> = {
     /** Columns that are `:sortable` but not currently in the sort array. */
-    options: TableColumn[];
+    options: TableColumn<Row>[];
     /** Append a column to the sort with `asc` direction. */
     add: (key: string) => void;
 };
@@ -122,6 +129,46 @@ export type TableSortIndicatorsClearSlotProps = {
     /** Clear the entire sort. */
     clear: () => void;
 };
+
+export type TableSortIndicatorsDefaultSlotProps<Row = unknown> = {
+    sort: SortDescriptor[];
+    chips: TableSortIndicatorsChipSlotProps<Row>[];
+    add: TableSortIndicatorsAddSlotProps<Row>;
+    clear: TableSortIndicatorsClearSlotProps;
+};
+
+// ──────────────────────────────────────────────────────────────────────────
+// Generic-over-`Row` facade (#1854). Same mechanism as `<VCTable>`: `Row`
+// is inferred from `:columns`, so a strict consumer can pass the
+// `TableColumn<User>[]` it hands to `<VCTable>` (a bare `TableColumn[]`
+// prop rejects it, since `accessor` / `formatter` take a `Row`), and the
+// `#chip` / `#add` / `#default` slot props carry typed columns.
+// ──────────────────────────────────────────────────────────────────────────
+
+// eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public contract.
+export interface TableSortIndicatorsSlots<Row> {
+    default?: (props: TableSortIndicatorsDefaultSlotProps<Row>) => unknown;
+    label?: () => unknown;
+    empty?: () => unknown;
+    chip?: (props: TableSortIndicatorsChipSlotProps<Row>) => unknown;
+    add?: (props: TableSortIndicatorsAddSlotProps<Row>) => unknown;
+    clear?: (props: TableSortIndicatorsClearSlotProps) => unknown;
+}
+
+export type TableSortIndicatorsPropsGeneric<Row> = Omit<TableSortIndicatorsProps, 'columns'> &
+    {
+        columns?: TableColumn<Row>[];
+        'onUpdate:sort'?: (value: TableSortState) => void;
+    } &
+    PublicProps;
+
+/**
+ * Generic `<VCTableSortIndicators>` type. `Row` is unconstrained, like
+ * `<VCTable>`'s, so interface-typed rows infer cleanly.
+ */
+export type VCTableSortIndicatorsComponent = <Row = Record<string, unknown>>(
+    ...args: Parameters<GenericComponentShape<TableSortIndicatorsPropsGeneric<Row>, TableSortIndicatorsSlots<Row>>>
+) => ReturnType<GenericComponentShape<TableSortIndicatorsPropsGeneric<Row>, TableSortIndicatorsSlots<Row>>>;
 
 /**
  * Discoverable, modifier-key-free alternative to Shift-click for
@@ -162,18 +209,13 @@ export type TableSortIndicatorsClearSlotProps = {
  * so consumers can localize via
  * `app.use(vuecs, { defaults: { tableSortIndicators: { … } } })`.
  */
-export default defineComponent({
+const VCTableSortIndicators = defineComponent({
     name: 'VCTableSortIndicators',
     inheritAttrs: false,
     props: tableSortIndicatorsProps,
     emits: ['update:sort'] as ['update:sort'],
     slots: Object as SlotsType<{
-        default(props: {
-            sort: SortDescriptor[];
-            chips: TableSortIndicatorsChipSlotProps[];
-            add: TableSortIndicatorsAddSlotProps;
-            clear: TableSortIndicatorsClearSlotProps;
-        }): unknown;
+        default(props: TableSortIndicatorsDefaultSlotProps): unknown;
         label(): unknown;
         empty(): unknown;
         chip(props: TableSortIndicatorsChipSlotProps): unknown;
@@ -495,4 +537,6 @@ export default defineComponent({
         };
     },
 });
+
+export default VCTableSortIndicators as unknown as VCTableSortIndicatorsComponent;
 </script>

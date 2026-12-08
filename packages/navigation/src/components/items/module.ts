@@ -237,9 +237,7 @@ export const VCNavItems = defineComponent({
             const resolvedTheme = theme.value;
             const vNodes: VNodeArrayChildren = [];
 
-            for (let i = 0; i < tree.value.length; i++) {
-                const item = tree.value[i];
-
+            for (const [i, item] of tree.value.entries()) {
                 if (!item.display && !item.displayChildren) {
                     continue;
                 }

@@ -93,8 +93,9 @@ export function bindLocale(
     // With `supported`, the fallback itself is matched too; an unmatched
     // fallback degrades to the first supported entry so the resolved value
     // is always one of `supported`.
-    const supportedFallback = hasSupported ?
-        (matchLocale([fallback], supported) ?? supported[0]) :
+    const [firstSupported] = supported;
+    const supportedFallback = firstSupported ?
+        (matchLocale([fallback], supported) ?? firstSupported) :
         fallback;
 
     const resolved = computed<string>(() => {

@@ -1,6 +1,7 @@
 import { assertType, expectTypeOf, test } from 'vitest';
 import type VCTable from '../../dist/components/Table.vue';
 import type VCTableLite from '../../dist/components/TableLite.vue';
+import type VCTableSortIndicators from '../../dist/components/TableSortIndicators.vue';
 import type {
     TableColumn,
     TableLiteProps,
@@ -10,9 +11,13 @@ import type {
     TablePropsGeneric,
     TableSlots,
     TableSortIndicatorSlotProps,
+    TableSortIndicatorsProps,
+    TableSortIndicatorsPropsGeneric,
+    TableSortIndicatorsSlots,
     TableSortState,
     VCTableComponent,
     VCTableLiteComponent,
+    VCTableSortIndicatorsComponent,
 } from '../../dist';
 
 // Drift guard for the generic-over-`Row` facade (#1601).
@@ -68,8 +73,9 @@ test('VCTable threads Row into slot props', () => {
     expectTypeOf<Parameters<NonNullable<TableUserSlots['default']>>[0]['data']>().toEqualTypeOf<User[]>();
     // `#expansion` → { row: Row } (VCTable-only)
     expectTypeOf<Parameters<NonNullable<TableUserSlots['expansion']>>[0]['row']>().toEqualTypeOf<User>();
-    // `#sort-indicator` → { key, direction, index } (#1800)
+    // `#sort-indicator` → { key, direction, index, glyph } (#1800, #1867)
     expectTypeOf<Parameters<NonNullable<TableUserSlots['sort-indicator']>>[0]>().toEqualTypeOf<TableSortIndicatorSlotProps>();
+    expectTypeOf<TableSortIndicatorSlotProps['glyph']>().toEqualTypeOf<string>();
 });
 
 test('VCTable threads Row into props + event handlers', () => {
@@ -141,4 +147,36 @@ test('the generic facade types stay nameable by consumers (#1704)', () => {
     expectTypeOf<NonNullable<TablePropsGeneric<User>['data']>>().toEqualTypeOf<User[]>();
     expectTypeOf<NonNullable<TableLitePropsGeneric<User>['data']>>().toEqualTypeOf<User[]>();
     expectTypeOf<Parameters<TableSlots<User>[`cell-${string}`]>[0]['row']>().toEqualTypeOf<User>();
+});
+
+// ── <VCTableSortIndicators> (#1854) ────────────────────────────────────────
+// `:columns` is the inference source. A bare `TableColumn[]` prop rejected
+// the `TableColumn<User>[]` a strict consumer passes to `<VCTable>`, because
+// `accessor` / `formatter` take a `Row` (contravariant).
+
+declare const sortIndicatorsOfUser: typeof VCTableSortIndicators<User>;
+type SortIndicatorsUserProps = Parameters<typeof sortIndicatorsOfUser>[0];
+type SortIndicatorsUserSlots = NonNullable<ReturnType<typeof sortIndicatorsOfUser>['__ctx']>['slots'];
+
+test('VCTableSortIndicators accepts TableColumn<Row>[] and threads Row into slots', () => {
+    expectTypeOf(sortIndicatorsOfUser).not.toBeAny();
+    expectTypeOf<NonNullable<SortIndicatorsUserProps['columns']>>().toEqualTypeOf<TableColumn<User>[]>();
+    expectTypeOf<NonNullable<SortIndicatorsUserProps['onUpdate:sort']>>()
+        .toEqualTypeOf<(value: TableSortState) => void>();
+
+    expectTypeOf<Parameters<NonNullable<SortIndicatorsUserSlots['chip']>>[0]['column']>()
+        .toEqualTypeOf<TableColumn<User> | undefined>();
+    expectTypeOf<Parameters<NonNullable<SortIndicatorsUserSlots['add']>>[0]['options']>()
+        .toEqualTypeOf<TableColumn<User>[]>();
+    expectTypeOf<Parameters<NonNullable<SortIndicatorsUserSlots['default']>>[0]['chips'][number]['column']>()
+        .toEqualTypeOf<TableColumn<User> | undefined>();
+});
+
+test('the VCTableSortIndicators facade types stay nameable (#1704)', () => {
+    expectTypeOf<VCTableSortIndicatorsComponent>().toEqualTypeOf<typeof VCTableSortIndicators>();
+    expectTypeOf<TableSortIndicatorsSlots<User>>().not.toBeAny();
+    expectTypeOf<TableSortIndicatorsPropsGeneric<User>>().not.toBeAny();
+
+    type ColumnsKeyValid = 'columns' extends keyof TableSortIndicatorsProps ? true : never;
+    assertType<ColumnsKeyValid>(true);
 });

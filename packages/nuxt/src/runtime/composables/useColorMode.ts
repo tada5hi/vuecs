@@ -2,7 +2,11 @@
 import { bindColorMode, isColorMode } from '@vuecs/design';
 import type { ColorMode, UseColorModeReturn } from '@vuecs/design';
 import { computed } from 'vue';
-// @ts-expect-error resolved by Nuxt at build time
+// `#imports` resolves inside a Nuxt app (whose type check then sees the
+// real types) but not in this package's standalone build, so the directive
+// must tolerate both outcomes — `@ts-expect-error` fails in the app.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore resolved by Nuxt at build time
 import { useCookie, useRuntimeConfig } from '#imports';
 import { readColorMode, readCookieOptions, readString } from '../utils/config';
 

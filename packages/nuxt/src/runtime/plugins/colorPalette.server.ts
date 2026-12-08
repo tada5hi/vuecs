@@ -7,7 +7,11 @@ import {
 import { inject } from 'vue';
 // Side-effect import: loads the `Config['nonce']` augmentation.
 import '../config';
-// @ts-expect-error resolved by Nuxt at build time
+// `#imports` resolves inside a Nuxt app (whose type check then sees the
+// real types) but not in this package's standalone build, so the directive
+// must tolerate both outcomes — `@ts-expect-error` fails in the app.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore resolved by Nuxt at build time
 // eslint-disable-next-line @stylistic/exp-list-style
 import { defineNuxtPlugin, useCookie, useHead, useRuntimeConfig } from '#imports';
 import { readString, readStringRecord } from '../utils/config';
@@ -39,8 +43,15 @@ type NuxtAppLike = {
  * `enforce: 'post'` ensures this runs after user-defined plugins (and
  * the auto-generated themes plugin) that register vuecs so the
  * ThemeManager is reachable via inject.
+ * The type annotation is required: inferring it from the initializer is
+ * circular inside a Nuxt app, whose generated `NuxtApp` / Vue
+ * `ComponentCustomProperties` types are built from every plugin's export
+ * type, this one included. `Record<never, never>` says the plugin provides
+ * nothing: the bare `ReturnType<typeof defineNuxtPlugin>` falls back to
+ * `Record<string, unknown>`, which adds a `$${string}` index signature to
+ * the app types and hides misspelled `$`-members.
  */
-export default defineNuxtPlugin({
+const plugin: ReturnType<typeof defineNuxtPlugin<Record<never, never>>> = defineNuxtPlugin({
     name: 'vuecs-color-palette-server',
     enforce: 'post',
     setup(nuxtApp: NuxtAppLike) {
@@ -114,17 +125,20 @@ export default defineNuxtPlugin({
         }
 
         /*
-         * `children` (textContent) instead of `innerHTML` for the head
-         * style block: textContent is the safe path that avoids the
-         * `</style>` HTML-injection surface entirely. unhead's
-         * type-validated `children` field maps to textContent.
+         * `textContent` for the head style block. unhead 3 dropped the
+         * deprecated `children` field (only its opt-in legacy
+         * `DeprecationsPlugin`, which Nuxt does not install, still maps
+         * it), so `children` rendered an empty `<style>`. unhead escapes
+         * `</style` in `textContent` on the server.
          */
         useHead({
             style: [{
                 id: COLOR_PALETTE_STYLE_ELEMENT_ID,
-                children: css,
+                textContent: css,
                 ...(nonce ? { nonce } : {}),
             }],
         });
     },
 });
+
+export default plugin;

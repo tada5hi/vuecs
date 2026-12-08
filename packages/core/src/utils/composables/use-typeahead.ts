@@ -21,7 +21,10 @@ function getActiveElement(): Element | null {
  * current match. `wrapArray(['a','b','c','d'], 2)` → `['c','d','a','b']`.
  */
 export function wrapArray<T>(array: T[], startIndex: number): T[] {
-    return array.map((_, index) => array[(startIndex + index) % array.length]);
+    const offset = array.length > 0 ? startIndex % array.length : 0;
+
+    // `concat`, not spread: spread turns holes of a sparse array into `undefined`.
+    return array.slice(offset).concat(array.slice(0, offset));
 }
 
 /**
@@ -31,7 +34,7 @@ export function wrapArray<T>(array: T[], startIndex: number): T[] {
  */
 export function getNextMatch(values: string[], search: string, currentMatch?: string): string | undefined {
     const isRepeated = search.length > 1 && Array.from(search).every((c) => c === search[0]);
-    const normalized = isRepeated ? search[0] : search;
+    const normalized = isRepeated ? search.charAt(0) : search;
     const currentIndex = currentMatch ? values.indexOf(currentMatch) : -1;
     let wrapped = wrapArray(values, Math.max(currentIndex, 0));
 

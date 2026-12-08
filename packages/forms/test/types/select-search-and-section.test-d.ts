@@ -55,6 +55,9 @@ test('VCFormSwitchRow types v-model as boolean', () => {
         hint: 'Hint',
     });
 
+    // `label` is optional: the `#label` slot alone may name the switch (#1866).
+    assertType<FormSwitchRowProps>({ modelValue: true });
+
     expectTypeOf<InstanceType<typeof VCFormSwitchRow>['$props']['onUpdate:modelValue']>()
         .toEqualTypeOf<((value: boolean) => any) | undefined>();
 });

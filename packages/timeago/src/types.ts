@@ -4,7 +4,7 @@ import type { Locale } from 'date-fns';
 import type { timeagoProps } from './props';
 import type { ExtractPublicPropTypes } from 'vue';
 
-export {
+export type {
     Locale,
 };
 
@@ -13,7 +13,7 @@ export type ConverterOptions = {
     addSuffix?: boolean | undefined,
 };
 
-export type Converter = (date: number | Date, locale: Locale, options?: ConverterOptions) => string;
+export type Converter = (date: number | Date, locale?: Locale, options?: ConverterOptions) => string;
 
 export type Locales = Record<string, Locale>;
 

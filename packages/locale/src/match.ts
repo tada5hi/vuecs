@@ -3,7 +3,9 @@
  * (`'de-AT'` → `'de'`, `'zh_Hant_TW'` → `'zh'`).
  */
 function primarySubtag(tag: string): string {
-    return tag.split(/[-_]/)[0].toLowerCase();
+    const [primary = ''] = tag.split(/[-_]/);
+
+    return primary.toLowerCase();
 }
 
 /**

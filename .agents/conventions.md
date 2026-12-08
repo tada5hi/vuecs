@@ -39,7 +39,7 @@ npm run lint:fix      # Auto-fix style issues
 - **`types.ts` files** contain only `type` and `interface` declarations — no `const`, `enum`, or runtime values
 - **`constants.ts` files** contain `const`, `enum`, and other runtime value exports
 - **Object type checks**: Always use the `isObject()` helper from `@vuecs/core/src/utils/object.ts`. Never use inline `typeof x === 'object' && x !== null` checks
-- **Dev-only warnings**: Guard them with `isDevEnvironment()` from `@vuecs/core`. Its body keeps the literal `process.env.NODE_ENV` that consumer bundlers replace; a `globalThis.process` lookup is never replaced, so it stays active in production browser builds (#1857)
+- **Dev-only warnings**: Guard them with `isDevEnvironment()` from `@vuecs/core`. Its body keeps the literal `process.env.NODE_ENV` that consumer bundlers replace; a `globalThis.process` lookup is never replaced, so it stays active in production browser builds (#1857). Nor may it guard with `typeof process`: that is not replaced either, so it reads as production in a Vite dev browser, where no `process` global exists; a try/catch around the literal read covers unbundled ESM
 - **Typed slot props**: Every component slot must have an exported slot-prop type (e.g. `ListItemSlotProps`, `NavItemLinkSlotProps`, `CountdownSlotProps`) wired into the component's `SlotsType<...>`. Render-function consumers rely on these exports for type safety (#1488). Use generics (`<T>`, `<META>`) for entity-typed props.
 - **Slot-prop callbacks use the bare action name** — `remove`, `select`, `close`; never `onRemove` / `onSelect` / `onClose`. Slot props are a payload object, not Vue listeners (where the `onXxx` form is meaningful because Vue maps `@xxx` to `onXxx` internally), so they take the same naming style as Reka UI / Headless UI scoped slots. JSDoc the field as `Invoke to …` so the call signature reads obviously at the use site (`<template #remove="{ remove }">…@click="remove"`). When a slot exposes both data and a callback, name the type `<Component><Slot>SlotProps` and put the callback alongside the data fields (see `TagRemoveSlotProps` — `class` + `remove`).
 
@@ -223,7 +223,7 @@ inference channel. So make generic only the components a consumer passes
 data to:
 
 - `@vuecs/table` — `<VCTable>` / `<VCTableLite>` (the `:data :columns`
-  drivers). The manual-compound parts (`<VCTableRow>` / `<VCTableCell>`
+  drivers) and `<VCTableSortIndicators>` (`:columns`). The manual-compound parts (`<VCTableRow>` / `<VCTableCell>`
   / `<VCTableHeadCell>` / `<VCTableSortIndicators>`) read from context
   and stay non-generic — hand-written compound markup casts its own row.
 - `@vuecs/list` — `<VCList>` (driver, holds `:data` / `:state`) and

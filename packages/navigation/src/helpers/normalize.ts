@@ -25,8 +25,8 @@ function normalizeItemIF(
         return output;
     }
 
-    for (let i = 0; i < item.children.length; i++) {
-        output.children.push(normalizeItemIF(item.children[i], output.trace));
+    for (const child of item.children) {
+        output.children.push(normalizeItemIF(child, output.trace));
     }
 
     return output;

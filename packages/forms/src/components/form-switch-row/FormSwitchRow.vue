@@ -1,5 +1,6 @@
 <script lang="ts">
 import {
+    isDevEnvironment,
     isMeaningfulSlotContent,
     themableProps,
     useComponentTheme,
@@ -34,8 +35,8 @@ export const formSwitchRowThemeDefaults: ComponentThemeDefinition<FormSwitchRowT
 const formSwitchRowProps = {
     /** Controlled checked state. `null` is accepted as the documented "unset" value. */
     modelValue: { type: [Boolean, null] as PropType<boolean | null | undefined>, default: undefined },
-    /** The option's label. */
-    label: { type: String, required: true as const },
+    /** The option's label. Optional when the `#label` slot names the switch instead. */
+    label: { type: String, default: undefined },
     /** One line explaining the option; wired as the switch's description (`aria-describedby`). */
     hint: { type: String, default: undefined },
     /** When `true`, prevents the user from toggling the switch. */
@@ -64,16 +65,25 @@ export default defineComponent({
         const baseId = useId(undefined, 'vc-form-switch-row');
         const controlId = `${baseId}-control`;
         const hintId = `${baseId}-hint`;
+        let warnedUnlabelled = false;
 
         return () => {
             const classes = theme.value;
 
             const labelContent = slots.label?.({ for: controlId });
+            const hasLabelSlot = isMeaningfulSlotContent(labelContent);
+
+            if (!hasLabelSlot && !props.label && !warnedUnlabelled && isDevEnvironment()) {
+                // An unlabelled switch is an accessibility defect.
+                warnedUnlabelled = true;
+                console.warn('[VCFormSwitchRow] Pass a `label` prop or a `#label` slot to name the switch.');
+            }
+
             const children: VNodeChild[] = [
                 h(
                     'label',
                     { class: classes.label || undefined, for: controlId },
-                    isMeaningfulSlotContent(labelContent) ? labelContent : props.label,
+                    hasLabelSlot ? labelContent : props.label,
                 ),
             ];
 

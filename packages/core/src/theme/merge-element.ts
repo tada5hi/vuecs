@@ -55,15 +55,20 @@ export function mergeVariants(
         const names = Object.keys(layer);
 
         for (const name of names) {
-            if (!merged[name]) {
-                merged[name] = {};
+            const def = layer[name];
+
+            if (!def) {
+                continue;
             }
 
-            const def = layer[name];
+            const target = merged[name] ?? {};
+
+            merged[name] = target;
+
             const values = Object.keys(def);
 
             for (const value of values) {
-                merged[name][value] = { ...def[value] };
+                target[value] = { ...def[value] };
             }
         }
     }

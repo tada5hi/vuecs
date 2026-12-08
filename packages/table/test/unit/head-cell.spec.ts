@@ -112,16 +112,29 @@ describe('<VCTableHeadCell> sort indicator (#1800)', () => {
         expect(icons[1].find('i.icon-desc').exists()).toBe(true);
         expect(calls).toEqual([
             {
-                key: 'id', 
-                direction: 'asc', 
-                index: 2, 
+                key: 'id',
+                direction: 'asc',
+                index: 2,
+                glyph: '↑',
             },
             {
-                key: 'name', 
-                direction: 'desc', 
-                index: 1, 
+                key: 'name',
+                direction: 'desc',
+                index: 1,
+                glyph: '↓',
             },
         ]);
+    });
+
+    it('passes the resolved default glyph to the #sort-indicator slot (#1867)', () => {
+        const wrapper = mountTable([{ key: 'name', direction: 'desc' }, { key: 'id', direction: 'asc' }], {
+            pluginOptions: { defaults: { tableHeadCell: { arrowAsc: '▲', arrowDesc: '▼' } } },
+            slots: { 'sort-indicator': ({ glyph, index }) => [glyph, h('sup', String(index))] },
+        });
+
+        const icons = wrapper.findAll('.vc-table-head-cell-sort-icon');
+
+        expect(icons.map((i) => i.text())).toEqual(['▲2', '▼1']);
     });
 
     it('renders no indicator for unsorted columns, even with the slot', () => {
