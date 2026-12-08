@@ -88,6 +88,20 @@ reset();      // back to the browser language
 | `themeClass` | `Partial<TimeagoThemeClasses>` | `undefined` | Per-instance theme override |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values |
 
+A custom `converter` receives `(date, locale, options)`. `locale` is the
+date-fns `Locale` registered for the active locale tag, and `undefined` when
+no locale is registered for it, so declare the parameter optional:
+
+```ts
+import { formatDistanceToNow } from 'date-fns';
+import type { Converter } from '@vuecs/timeago';
+
+const converter: Converter = (date, locale, options) => formatDistanceToNow(date, { ...options, locale });
+```
+
+A converter typed `(date: Date, locale: Locale) => string` no longer assigns to
+`Converter` under `strictFunctionTypes`; widen it to `locale?: Locale`.
+
 ## See also
 
 - [Theme System](/guide/theme-system)
