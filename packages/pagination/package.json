@@ -52,9 +52,9 @@
         "@vuecs/core": "^4.1.0",
         "@vuecs/filters": "^0.2.2",
         "@vuecs/icon": "^1.1.4",
-        "jsdom": "^31.0.1",
-        "vue": "^3.5.46",
-        "vue-router": "^5.5.3"
+        "jsdom": "^31.2.0",
+        "vue": "^3.5.47",
+        "vue-router": "^5.7.1"
     },
     "peerDependencies": {
         "@vuecs/core": "^4.1.0",
