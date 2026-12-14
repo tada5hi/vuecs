@@ -21,4 +21,14 @@ export type ButtonSlotProps = {
     disabled: boolean;
 };
 
+export type ButtonLoadingSlotProps = {
+    /** The resolved loading label (`loadingLabel` prop or `button.loadingLabel` default). */
+    label: string;
+};
+
+export type ButtonDefaults = {
+    /** Visually hidden text announced next to the spinner while loading. */
+    loadingLabel: string;
+};
+
 export type ButtonProps = ExtractPublicPropTypes<typeof buttonProps>;

@@ -93,6 +93,7 @@ const submit = useSubmitButton({ isEditing: () => isEditing.value });
 | `iconLeft` | `string` | — | Iconify name for a leading icon (e.g. `'lucide:plus'`), resolved through `<VCIcon>`. Skipped when empty / undefined. |
 | `iconRight` | `string` | — | Iconify name for a trailing icon. Same skip behavior as `iconLeft`. |
 | `loading` | `boolean` | `false` | Disables the button and applies `vc-button--busy` (wait cursor + opacity pulse). Also resolves as the `loading` themeVariant. |
+| `loadingLabel` | `string` | `'Loading'` | Visually hidden text announced next to the spinner while `loading`. Set it app-wide with the `button.loadingLabel` [behavioral default](/guide/behavioral-defaults). |
 | `disabled` | `boolean` | `false` | Disables without the busy state. Enforced on every render target — see [Disabling a button-styled link](#disabling-a-button-styled-link). |
 | `themeClass` | `Partial<ButtonThemeClasses>` | — | Per-instance slot class overrides — see [Theme System](/guide/theme-system). |
 | `themeVariant` | `Record<string, string \| boolean>` | — | Lower-priority variant overrides; merged with the convenience props above. |
@@ -104,6 +105,23 @@ const submit = useSubmitButton({ isEditing: () => isEditing.value });
 | `default` | `{ loading, disabled }` | Button content. Takes precedence over the `label` prop. |
 | `leading` | `{ loading, disabled }` | Custom leading content (replaces the `iconLeft` `<VCIcon>`). |
 | `trailing` | `{ loading, disabled }` | Custom trailing content (replaces the `iconRight` `<VCIcon>`). |
+| `loading` | `{ label }` | Replaces the spinner and its hidden label while `loading`. `label` is the resolved `loadingLabel`. |
+
+## Localizing the loading label
+
+The hidden label screen readers announce while `loading` is `'Loading'` by default. Set it per button, or once for every button:
+
+```vue
+<VCButton :loading="busy" loading-label="Wird gesendet">Bieten</VCButton>
+```
+
+```ts
+app.use(vuecs, {
+    defaults: {
+        button: { loadingLabel: t('button.loading') },
+    },
+});
+```
 
 ## Submit-button helper
 

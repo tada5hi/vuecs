@@ -32,6 +32,11 @@ export const buttonProps = {
     iconLeft: { type: String, default: undefined },
     iconRight: { type: String, default: undefined },
     loading: { type: Boolean, default: false },
+    /**
+     * Visually hidden text announced next to the spinner while `loading`.
+     * Falls back to the `button.loadingLabel` behavioral default (`'Loading'`).
+     */
+    loadingLabel: { type: String, default: undefined },
     disabled: { type: Boolean, default: false },
     themeClass: { type: Object as PropType<ThemeClassesOverride<ButtonThemeClasses>>, default: undefined },
     themeVariant: { type: Object as PropType<VariantValues>, default: undefined },
