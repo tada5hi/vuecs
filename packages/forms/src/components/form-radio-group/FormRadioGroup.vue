@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupLabelledAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -98,6 +98,10 @@ export default defineComponent({
             },
         }), formRadioGroupThemeDefaults);
 
+        // Labelled by the surrounding `<VCFormGroup>`'s label; its items
+        // must not adopt the group's control id (they would share it).
+        const labelledAttrs = useFormGroupLabelledAttrs();
+
         provideFormRadioGroupContext({
             segmented: toRef(props, 'segmented'),
             // Only segmented items inherit the group's size.
@@ -138,7 +142,7 @@ export default defineComponent({
 
         return () => h(
             RadioGroupRoot,
-            mergeProps(attrs, {
+            mergeProps(attrs, labelledAttrs(attrs), {
                 name: props.name,
                 orientation: props.segmented ? 'horizontal' : props.orientation,
                 modelValue: props.modelValue,

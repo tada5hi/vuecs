@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentDefaults, useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentDefaultValues,
     ComponentThemeDefinition,
@@ -153,6 +153,7 @@ export default defineComponent({
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formSelect', useFormInputThemeProps(props), formSelectThemeDefaults);
         const defaults = useComponentDefaults('formSelect', props, behavioralDefaults);
+        const controlAttrs = useFormGroupControlAttrs();
 
         // Build the option VNodes fresh on every invocation. Reka's
         // SelectContent uses `unmountOnHide` — it unmounts on close and
@@ -229,7 +230,7 @@ export default defineComponent({
                 },
             }, {
                 default: () => [
-                    h(SelectTrigger, mergeProps({ class: resolved.trigger || undefined }, attrs), () => [
+                    h(SelectTrigger, mergeProps({ class: resolved.trigger || undefined }, attrs, controlAttrs(attrs)), () => [
                         h(
                             SelectValue,
                             { class: resolved.value || undefined, placeholder },

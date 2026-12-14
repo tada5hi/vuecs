@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupContext, useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -62,7 +62,11 @@ const formPinProps = {
     requireComplete: { type: Boolean, default: false },
     /** Form-field name for HTML form submission. */
     name: { type: String, default: undefined },
-    /** Element id for the root pin input. */
+    /**
+     * Id of the pin input's hidden form input, which forwards focus to the first cell —
+     * so a `<label for>` pointing at it focuses the first cell. Inside a `<VCFormGroup>`
+     * it defaults to the group's control id.
+     */
     id: { type: String, default: undefined },
     /** Theme-class overrides for this component instance. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<FormPinThemeClasses>>, default: undefined },
@@ -79,42 +83,69 @@ export default defineComponent({
     emits: ['update:modelValue', 'complete'],
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formPin', useFormInputThemeProps(props), formPinThemeDefaults);
+        const formGroup = useFormGroupContext();
+        const controlAttrs = useFormGroupControlAttrs();
 
-        return () => h(TranslationsProvider, null, {
-            default: () => h(
-                PinInputRoot,
-                mergeProps(attrs, {
-                    name: props.name,
-                    id: props.id,
-                    modelValue: props.modelValue,
-                    type: props.type,
-                    placeholder: props.placeholder,
-                    mask: props.mask,
-                    otp: props.otp,
-                    disabled: props.disabled,
-                    required: props.required,
-                    requireComplete: props.requireComplete,
-                    'onUpdate:modelValue': (value: FormPinModelValue) => emit('update:modelValue', value),
-                    onComplete: (value: FormPinModelValue) => emit('complete', value),
-                    class: theme.value.root || undefined,
-                }),
-                {
-                    default: () => {
-                        const cells = [];
+        // `<label for>` only reaches the hidden input (which hands focus to the
+        // first cell); each cell carries its own "pin input n of m" name. So
+        // the cells' root becomes a named, described `group` — the accessible
+        // name a screen reader announces when entering the cells.
+        const groupAttrs = () => {
+            const { id, 'aria-describedby': describedBy } = controlAttrs(attrs, props.id);
+            const labelledBy = typeof attrs['aria-labelledby'] === 'string' ?
+                attrs['aria-labelledby'] :
+                formGroup?.labelId?.();
+            const named = !!labelledBy || !!describedBy;
 
-                        for (let i = 0; i < props.length; i += 1) {
-                            cells.push(h(PinInputInput, {
-                                key: i,
-                                index: i,
-                                class: theme.value.input || undefined,
-                            }));
-                        }
-
-                        return cells;
-                    },
+            return {
+                id,
+                root: {
+                    role: attrs.role ?? (named ? 'group' : undefined),
+                    'aria-labelledby': labelledBy,
+                    'aria-describedby': describedBy,
                 },
-            ),
-        });
+            };
+        };
+
+        return () => {
+            const wiring = groupAttrs();
+
+            return h(TranslationsProvider, null, {
+                default: () => h(
+                    PinInputRoot,
+                    mergeProps(attrs, wiring.root, {
+                        name: props.name,
+                        id: wiring.id,
+                        modelValue: props.modelValue,
+                        type: props.type,
+                        placeholder: props.placeholder,
+                        mask: props.mask,
+                        otp: props.otp,
+                        disabled: props.disabled,
+                        required: props.required,
+                        requireComplete: props.requireComplete,
+                        'onUpdate:modelValue': (value: FormPinModelValue) => emit('update:modelValue', value),
+                        onComplete: (value: FormPinModelValue) => emit('complete', value),
+                        class: theme.value.root || undefined,
+                    }),
+                    {
+                        default: () => {
+                            const cells = [];
+
+                            for (let i = 0; i < props.length; i += 1) {
+                                cells.push(h(PinInputInput, {
+                                    key: i,
+                                    index: i,
+                                    class: theme.value.input || undefined,
+                                }));
+                            }
+
+                            return cells;
+                        },
+                    },
+                ),
+            });
+        };
     },
 });
 </script>

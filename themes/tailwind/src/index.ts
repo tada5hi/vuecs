@@ -279,6 +279,7 @@ export default function tailwindTheme(): Theme {
                     root: 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-bg shadow-sm transition-colors hover:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1 data-[state=checked]:border-primary-600 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
                     indicator: 'block h-2 w-2 rounded-full bg-primary-600',
                     label: 'text-sm text-fg cursor-pointer select-none',
+                    description: 'text-xs text-fg-muted',
                     group: 'inline-flex items-center gap-2',
                     // Segmented group: the radio button is the segment face.
                     // Disabled: matches the radio root / button disabled cue; the

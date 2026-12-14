@@ -201,6 +201,7 @@ export default function bulmaTheme(): Theme {
                     root: 'has-background-white',
                     indicator: '',
                     label: '',
+                    description: 'is-size-7 has-text-grey',
                     group: 'is-inline-flex is-align-items-center',
                     segment: 'button',
                     segmentActive: 'is-primary is-selected',

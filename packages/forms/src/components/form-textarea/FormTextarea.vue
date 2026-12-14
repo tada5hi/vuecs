@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -61,6 +61,7 @@ export default defineComponent({
     emits: ['update:modelValue'],
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formTextarea', useFormInputThemeProps(props), formTextareaThemeDefaults);
+        const controlAttrs = useFormGroupControlAttrs();
 
         const localValue = ref<string | null | undefined>(props.modelValue);
 
@@ -97,7 +98,7 @@ export default defineComponent({
             placeholder: '...',
             class: theme.value.root || undefined,
             onInput,
-        }, withoutValue(attrs))), [[vDomValue, resolveDomValue(attrs, localValue.value)]]);
+        }, withoutValue(attrs), controlAttrs(attrs))), [[vDomValue, resolveDomValue(attrs, localValue.value)]]);
     },
 });
 </script>

@@ -60,6 +60,42 @@ For declarative use, pass `:options="FormOption[]"` to the group instead of comp
 />
 ```
 
+## Option cards
+
+Set `group-tag="label"` to make the whole wrapper the radio's `<label>`: its padding and the space between the control and the text become clickable too. The default label text then renders as a `<span>` (a label must not contain another label). Add a `#description` slot for a line below the label — the radio is described by it through `aria-describedby`.
+
+```vue
+<VCFormRadioGroup v-model="language">
+    <VCFormRadio
+        v-for="option in languages"
+        :key="option.value"
+        :value="option.value"
+        :label-content="option.label"
+        group-tag="label"
+        :theme-class="{ group: extend('rounded-md border border-border p-3 has-[[data-state=checked]]:border-primary-600') }"
+    >
+        <template #description>
+            {{ option.description }}
+        </template>
+    </VCFormRadio>
+</VCFormRadioGroup>
+```
+
+- `extend()` (from `@vuecs/core`) adds the card classes to the theme's wrapper classes; a plain string would replace them and drop the gap between the control and the text.
+- The structural CSS puts the description on its own line, aligned with the label text, and gives a `label` wrapper `cursor: pointer`.
+- A `#label` slot is rendered as given — inside a `label` wrapper, render a `<span>` (or other phrasing content), not a `<label>`.
+- `groupTag` and `#description` are ignored inside a segmented group and with `:label="false"`.
+
+| Theme | `formRadio.description` |
+|-------|-------------------------|
+| Tailwind | `text-xs text-fg-muted` |
+| Bootstrap | `small text-body-secondary` |
+| Bulma | `is-size-7 has-text-grey` |
+
+## Inside a FormGroup
+
+A `<VCFormRadioGroup>` inside a [`<VCFormGroup>`](/guide/validation-feedback#label-and-control-association) is labelled by the group's label (`aria-labelledby`) and described by its hint and validation messages (`aria-describedby`). The individual radios never take the group's control id. A caller-given `aria-labelledby` wins.
+
 ## Segmented
 
 Set `segmented` on the group to render the same radio group as a segmented button bar — a view switch, a filter scope, a period picker. It stays one component with one role (`radiogroup` with `radio` items): roving focus, arrow keys, `Home` / `End`, `loop`, `disabled` options and `:options` all work unchanged.
@@ -105,6 +141,7 @@ Set `segmented` on the group to render the same radio group as a segmented butto
 | `id` | `string` | (auto) | Override the auto-generated id |
 | `label` | `boolean` | `true` | Render the label wrapper (ignored inside a segmented group) |
 | `labelContent` | `string` | (defaults system) | Inline label text |
+| `groupTag` | `'div' \| 'label'` | `'div'` | Wrapper tag; `'label'` makes the whole wrapper the radio's label (option cards) |
 | `themeClass` | `Partial<FormRadioThemeClasses>` | `undefined` | Per-instance theme override |
 | `themeVariant` | `Record<string, string \| boolean>` | `undefined` | Per-instance variant values |
 
@@ -127,6 +164,7 @@ Set `segmented` on the group to render the same radio group as a segmented butto
 |------|------------|-------------|
 | `label` | `{ class, id }` | Custom label markup. `class` is the resolved `label` theme class; `id` matches the radio's `for` target. Replaces the default `<label>`; inside a segmented group it is the segment content |
 | `indicator` | `{ class }` | Custom selected-state indicator content. `class` is the resolved `indicator` theme class |
+| `description` | `{ class, id }` | Secondary text rendered after the label, inside an element with `id` (`<radio id>-description`) and the `description` theme class. The radio's `aria-describedby` points at it |
 
 ## Events
 

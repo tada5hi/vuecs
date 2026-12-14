@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentDefaults, useComponentTheme, useId } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentDefaultValues,
     ComponentThemeDefinition,
@@ -70,7 +70,7 @@ const formSwitchProps = {
     name: { type: String, default: undefined },
     /** Form-submission value when the switch is on. */
     value: { type: String, default: 'on' },
-    /** Element id; falls back to an SSR-safe generated id. */
+    /** Element id; falls back to the surrounding `<VCFormGroup>`'s control id, then an SSR-safe generated id. */
     id: { type: String, default: undefined },
     /** Vuecs convention: render the label by default. Internal control flow, not forwarded to Reka. */
     label: { type: Boolean, default: true },
@@ -103,15 +103,17 @@ export default defineComponent({
         // SSR-safe stable id (Vue 3.5's native `useId` under the hood) —
         // see FormCheckbox.vue.
         const fallbackId = useId(undefined, 'vc-form-switch');
+        const controlAttrs = useFormGroupControlAttrs();
 
         return () => {
             const resolved = theme.value;
             const resolvedDefaults = defaults.value;
-            const id = props.id ?? fallbackId;
+            const groupAttrs = controlAttrs(attrs, props.id);
+            const id = groupAttrs.id ?? fallbackId;
 
             const switchEl = h(
                 SwitchRoot,
-                mergeProps(attrs, {
+                mergeProps(attrs, groupAttrs, {
                     id,
                     value: props.value,
                     name: props.name,

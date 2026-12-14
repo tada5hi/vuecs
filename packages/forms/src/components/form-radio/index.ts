@@ -8,4 +8,6 @@ export type {
     FormRadioDefaults,
     FormRadioLabelSlotProps,
     FormRadioIndicatorSlotProps,
+    FormRadioDescriptionSlotProps,
+    FormRadioGroupTag,
 } from './FormRadio.vue';

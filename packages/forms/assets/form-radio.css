@@ -8,7 +8,9 @@
  * Class names:
  *   .vc-form-radio-group   → outer container of multiple radios (column)
  *   .vc-form-radio-wrapper → per-single-radio inline wrapper around
- *                            the radio button + its label
+ *                            the radio button + its label (a `<label>`
+ *                            with `groupTag="label"`)
+ *   .vc-form-radio-description → `#description` slot wrapper
  *
  * Unlayered: see form-checkbox.css for rationale (Bootstrap reboot resets
  * `button { border-radius: 0 }`). Size variants drive `vc-form-radio-{sm,lg}`.
@@ -64,6 +66,38 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+/* `groupTag="label"`: the whole wrapper (an option card) is the label. */
+label.vc-form-radio-wrapper {
+    cursor: pointer;
+}
+
+label.vc-form-radio-wrapper:has(> .vc-form-radio[data-disabled]) {
+    cursor: not-allowed;
+}
+
+/* `#description`: its own line below the label, aligned with the label
+   text. Only wraps when a description is present; the label takes the
+   rest of the first line (flex-basis 0) so a long label still shrinks
+   beside the radio instead of breaking onto its own line. */
+.vc-form-radio-wrapper:has(> .vc-form-radio-description) {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+}
+
+.vc-form-radio-wrapper:has(> .vc-form-radio-description) > .vc-form-radio-label {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.vc-form-radio-description {
+    box-sizing: border-box;
+    flex-basis: 100%;
+    padding-inline-start: 1.5rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--vc-color-fg-muted, #6b7280);
 }
 
 .vc-form-radio-label {

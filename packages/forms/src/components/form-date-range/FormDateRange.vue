@@ -21,6 +21,7 @@ import {
 } from 'vue';
 import { DATE_RANGE_PRESET_LABELS, createDateRangePresets, resolveDateRangePreset } from '../../utils/date-range';
 import type { DateRangePreset, DateRangeValue } from '../../utils/date-range';
+import { useFormGroupControlAttrs } from '../form-group/context';
 import FormInput from '../form-input/FormInput.vue';
 
 export type FormDateRangeThemeClasses = {
@@ -123,8 +124,12 @@ export default defineComponent({
         const defaults = useComponentDefaults('formDateRange', props, behavioralDefaults);
 
         const id = useId(undefined, 'vc-form-date-range');
-        const fromId = `${id}-from`;
         const toId = `${id}-to`;
+        // A surrounding `<VCFormGroup>`'s label points at the start input;
+        // both inputs pick up the group's hint / message ids themselves
+        // (`<VCFormInput>` reads the same context).
+        const controlAttrs = useFormGroupControlAttrs();
+        const fromId = () => controlAttrs().id ?? `${id}-from`;
 
         const presets = computed<DateRangePreset[]>(() => {
             if (props.presets) {
@@ -215,7 +220,7 @@ export default defineComponent({
 
             const children: VNodeChild[] = [
                 h('div', { class: resolved.fields || undefined }, [
-                    renderField('from', fromId, labels.fromLabel, { max: to || undefined }),
+                    renderField('from', fromId(), labels.fromLabel, { max: to || undefined }),
                     renderField('to', toId, labels.toLabel, { min: from || undefined }),
                 ]),
             ];

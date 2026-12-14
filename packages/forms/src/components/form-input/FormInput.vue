@@ -22,7 +22,7 @@ import {
     withDirectives,
 } from 'vue';
 import { resolveDomValue, vDomValue, withoutValue } from '../../utils/dom-value';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 
 export type FormInputThemeClasses = {
     root: string;
@@ -114,6 +114,7 @@ export default defineComponent({
         slots,
     }) {
         const theme = useComponentTheme('formInput', useFormInputThemeProps(props), formInputThemeDefaults);
+        const controlAttrs = useFormGroupControlAttrs();
 
         const localValue = ref<string | null | undefined>(props.modelValue);
 
@@ -171,7 +172,7 @@ export default defineComponent({
                     hasAppend ? resolved.rootGroupEnd : undefined,
                 ],
                 onInput,
-            }, withoutValue(attrs))), [[vDomValue, resolveDomValue(attrs, localValue.value)]]));
+            }, withoutValue(attrs), controlAttrs(attrs))), [[vDomValue, resolveDomValue(attrs, localValue.value)]]));
 
             // Group append
             if (slots.groupAppend) {

@@ -27,4 +27,33 @@ import type { ValidationSeverity } from '../constants';
  */
 export type FormGroupContext = {
     severity: () => `${ValidationSeverity}` | 'success' | undefined;
+    /**
+     * Id the group's label points at (`<label for>`). A single-field
+     * control adopts it when the caller gave the control no id of its own.
+     * `undefined` inside a multi-control group (`<VCFormRadioGroup>`,
+     * `<VCFormCheckboxGroup>`), whose items must not share one id.
+     *
+     * Optional so a third-party provider that only shares `severity`
+     * keeps type-checking.
+     */
+    controlId?: () => string | undefined;
+    /** Id of the rendered group label; `undefined` when no label renders. */
+    labelId?: () => string | undefined;
+    /**
+     * Space-separated ids of the rendered hint and validation messages,
+     * for the control's `aria-describedby`; `undefined` when neither renders.
+     */
+    describedBy?: () => string | undefined;
+};
+
+/** `id` + `aria-describedby` a single-field control takes from its `<VCFormGroup>`. */
+export type FormGroupControlAttrs = {
+    id?: string;
+    'aria-describedby'?: string;
+};
+
+/** `aria-labelledby` + `aria-describedby` a multi-control group's root takes from its `<VCFormGroup>`. */
+export type FormGroupLabelledAttrs = {
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
 };
