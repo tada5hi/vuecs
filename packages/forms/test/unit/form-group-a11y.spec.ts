@@ -6,7 +6,13 @@ import {
     it,
 } from 'vitest';
 import type { Component } from 'vue';
-import { createSSRApp, h } from 'vue';
+import {
+    createSSRApp,
+    defineComponent,
+    h,
+    nextTick,
+    ref,
+} from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { mount } from '@vue/test-utils';
 import { installDefaultsManager, installThemeManager } from '@vuecs/core';
@@ -178,6 +184,37 @@ describe('VCFormGroup aria-describedby', () => {
     });
 });
 
+describe('slot-driven ids stay in sync', () => {
+    it('describes the control by a #hint slot that appears and disappears later', async () => {
+        const show = ref(false);
+        const wrapper = mount(defineComponent({
+            setup() {
+                return () => h(VCFormGroup, { labelContent: 'Name' }, {
+                    default: () => h(VCFormInput),
+                    ...(show.value ? { hint: () => 'Help' } : {}),
+                });
+            },
+        }), { global: { plugins: [themePlugin] }, attachTo: document.body });
+
+        expect(wrapper.get('input').attributes('aria-describedby')).toBeUndefined();
+
+        show.value = true;
+        await nextTick();
+
+        const hintId = wrapper.get('input').attributes('aria-describedby');
+
+        expect(hintId).toMatch(/-hint$/);
+        expect(document.getElementById(hintId!)?.textContent).toBe('Help');
+
+        show.value = false;
+        await nextTick();
+
+        expect(wrapper.get('input').attributes('aria-describedby')).toBeUndefined();
+
+        wrapper.unmount();
+    });
+});
+
 describe('single-field controls adopt the group control id', () => {
     const cases: [string, () => ReturnType<typeof h>, string][] = [
         ['VCFormTextarea', () => h(VCFormTextarea), 'textarea'],
@@ -204,6 +241,19 @@ describe('single-field controls adopt the group control id', () => {
             wrapper.unmount();
         });
     }
+
+    it('VCFormDateRange: a caller id lands on the start input only, so the group label resolves to it', () => {
+        const wrapper = mountInGroup(
+            () => h(VCFormDateRange, { id: 'period', presets: [] }),
+            { labelContent: 'Period', for: 'period' },
+        );
+        const label = wrapper.findAll('label').find((l) => l.text() === 'Period')!;
+
+        expect(document.querySelectorAll('[id="period"]')).toHaveLength(1);
+        expect((label.element as HTMLLabelElement).control).toBe(wrapper.get('input').element);
+
+        wrapper.unmount();
+    });
 
     it('VCFormSwitch: an `id` prop wins', () => {
         const wrapper = mountInGroup(() => h(VCFormSwitch, { id: 'own', label: false }));

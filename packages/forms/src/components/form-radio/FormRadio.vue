@@ -184,6 +184,7 @@ export default defineComponent({
 
             const isCard = props.groupTag === 'label';
             const descriptionId = `${id}-description`;
+            const labelTextId = `${id}-label`;
             const description = props.label && slots.description ?
                 h('div', { id: descriptionId, class: resolved.description || undefined }, slots.description({
                     class: resolved.description,
@@ -195,6 +196,11 @@ export default defineComponent({
                 RadioGroupItem,
                 mergeProps(attrs, {
                     'aria-describedby': mergeIdRefs(attrs['aria-describedby'], description ? descriptionId : undefined),
+                    // A `label` wrapper would name the radio by everything it
+                    // holds, description included; point the name at the label
+                    // text alone. A caller's `aria-label(ledby)` wins.
+                    'aria-labelledby': (attrs['aria-labelledby'] as string | undefined) ??
+                        (isCard && props.label && attrs['aria-label'] === undefined ? labelTextId : undefined),
                     id,
                     value: props.value,
                     disabled: props.disabled,
@@ -216,13 +222,26 @@ export default defineComponent({
 
             // A `label` wrapper already labels the radio, so the default text
             // renders as a `<span>` — no nested `<label>`.
-            const labelNode = slots.label ?
-                slots.label({ class: resolved.label, id }) :
-                h(
+            // In a card the label text carries `labelTextId` (the radio's
+            // `aria-labelledby` target); a `#label` slot is wrapped in a
+            // `<span>` to carry it.
+            let labelNode;
+
+            if (slots.label) {
+                const slotOut = slots.label({ class: resolved.label, id });
+
+                labelNode = isCard ? h('span', { id: labelTextId }, slotOut) : slotOut;
+            } else {
+                labelNode = h(
                     isCard ? 'span' : 'label',
-                    { class: resolved.label || undefined, for: isCard ? undefined : id },
+                    {
+                        id: isCard ? labelTextId : undefined,
+                        class: resolved.label || undefined,
+                        for: isCard ? undefined : id,
+                    },
                     [resolvedDefaults.labelContent],
                 );
+            }
 
             const children = description ? [radio, labelNode, description] : [radio, labelNode];
 

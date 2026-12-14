@@ -38,9 +38,9 @@ describe('VCFormRadio groupTag', () => {
 
     it('with `label`, the whole wrapper is the label and the text a span', () => {
         const wrapper = mountRadios(() => [h(VCFormRadio, {
-            value: 'a', 
-            labelContent: 'A', 
-            groupTag: 'label', 
+            value: 'a',
+            labelContent: 'A',
+            groupTag: 'label',
         })]);
         const wrapperEl = wrapper.get('.vc-form-radio-wrapper');
         const radio = wrapper.get('button[role="radio"]');
@@ -62,14 +62,14 @@ describe('VCFormRadio groupTag', () => {
     it('selects the radio when the card label is clicked', async () => {
         const wrapper = mountRadios(() => [
             h(VCFormRadio, {
-                value: 'a', 
-                labelContent: 'A', 
-                groupTag: 'label', 
+                value: 'a',
+                labelContent: 'A',
+                groupTag: 'label',
             }),
             h(VCFormRadio, {
-                value: 'b', 
-                labelContent: 'B', 
-                groupTag: 'label', 
+                value: 'b',
+                labelContent: 'B',
+                groupTag: 'label',
             }),
         ]);
         const cards = wrapper.findAll('.vc-form-radio-wrapper');
@@ -89,12 +89,72 @@ describe('VCFormRadio groupTag', () => {
     });
 });
 
+describe('VCFormRadio card accessible name', () => {
+    const description = { description: () => 'Items in German' };
+
+    it('names the radio by the default label text, not the description', () => {
+        const wrapper = mountRadios(() => [h(VCFormRadio, {
+            value: 'a',
+            labelContent: 'A',
+            groupTag: 'label',
+        }, description)]);
+        const radio = wrapper.get('[role="radio"]');
+        const labelledBy = radio.attributes('aria-labelledby')!;
+
+        expect(document.getElementById(labelledBy)?.textContent).toBe('A');
+        expect(document.getElementById(radio.attributes('aria-describedby')!)?.textContent).toBe('Items in German');
+
+        wrapper.unmount();
+    });
+
+    it('names the radio by a #label slot, wrapped to carry the id', () => {
+        const wrapper = mountRadios(() => [h(VCFormRadio, { value: 'a', groupTag: 'label' }, {
+            ...description,
+            label: ({ class: cls }: { class: string }) => h('strong', { class: cls }, 'Deutsch'),
+        })]);
+        const labelledBy = wrapper.get('[role="radio"]').attributes('aria-labelledby')!;
+
+        expect(document.getElementById(labelledBy)?.textContent).toBe('Deutsch');
+
+        wrapper.unmount();
+    });
+
+    it('a caller aria-label or aria-labelledby wins', () => {
+        const wrapper = mountRadios(() => [
+            h(VCFormRadio, {
+                value: 'a',
+                groupTag: 'label',
+                'aria-label': 'Own',
+            }, description),
+            h(VCFormRadio, {
+                value: 'b',
+                groupTag: 'label',
+                'aria-labelledby': 'x',
+            }, description),
+        ]);
+        const radios = wrapper.findAll('[role="radio"]');
+
+        expect(radios[0].attributes('aria-labelledby')).toBeUndefined();
+        expect(radios[1].attributes('aria-labelledby')).toBe('x');
+
+        wrapper.unmount();
+    });
+
+    it('sets no aria-labelledby on a div wrapper', () => {
+        const wrapper = mountRadios(() => [h(VCFormRadio, { value: 'a', labelContent: 'A' }, description)]);
+
+        expect(wrapper.get('[role="radio"]').attributes('aria-labelledby')).toBeUndefined();
+
+        wrapper.unmount();
+    });
+});
+
 describe('VCFormRadio description slot', () => {
     it('renders the description after the label and describes the radio by it', () => {
         const wrapper = mountRadios(() => [h(VCFormRadio, {
-            value: 'a', 
-            labelContent: 'A', 
-            groupTag: 'label', 
+            value: 'a',
+            labelContent: 'A',
+            groupTag: 'label',
         }, { description: () => 'Items in German' })]);
         const radio = wrapper.get('button[role="radio"]');
         const description = wrapper.get('.vc-form-radio-description');
@@ -140,9 +200,9 @@ describe('VCFormRadio description slot', () => {
 
     it('segmented mode ignores groupTag and description', () => {
         const wrapper = mountRadios(() => [h(VCFormRadio, {
-            value: 'a', 
-            labelContent: 'A', 
-            groupTag: 'label', 
+            value: 'a',
+            labelContent: 'A',
+            groupTag: 'label',
         }, { description: () => 'Hidden' })], { segmented: true });
 
         expect(wrapper.find('label').exists()).toBe(false);

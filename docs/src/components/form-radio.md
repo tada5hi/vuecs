@@ -62,7 +62,7 @@ For declarative use, pass `:options="FormOption[]"` to the group instead of comp
 
 ## Option cards
 
-Set `group-tag="label"` to make the whole wrapper the radio's `<label>`: its padding and the space between the control and the text become clickable too. The default label text then renders as a `<span>` (a label must not contain another label). Add a `#description` slot for a line below the label — the radio is described by it through `aria-describedby`.
+Set `group-tag="label"` to make the whole wrapper the radio's `<label>`: its padding and the space between the control and the text become clickable too. The default label text then renders as a `<span>` (a label must not contain another label). Add a `#description` slot for a line below the label: the radio is described by it through `aria-describedby`. In a card the radio is named by the label text alone (`aria-labelledby` on the text, a `#label` slot is wrapped in a `<span>` to carry the id), so the description is not read twice. A caller `aria-label` or `aria-labelledby` wins.
 
 ```vue
 <VCFormRadioGroup v-model="language">

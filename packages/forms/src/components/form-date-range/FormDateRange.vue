@@ -105,6 +105,12 @@ const formDateRangeProps = {
     presetsLabel: { type: String, default: undefined },
     /** When `true`, disables both inputs and every preset button. */
     disabled: { type: Boolean, default: false },
+    /**
+     * Id of the start-date input (the control a `<label for>` points at).
+     * Falls back to the surrounding `<VCFormGroup>`'s control id, then to a
+     * generated id. Never set on the wrapper.
+     */
+    id: { type: String, default: undefined },
     /** Theme-class overrides for this component instance. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<FormDateRangeThemeClasses>>, default: undefined },
     /** Theme variant values for this component instance. */
@@ -129,7 +135,7 @@ export default defineComponent({
         // both inputs pick up the group's hint / message ids themselves
         // (`<VCFormInput>` reads the same context).
         const controlAttrs = useFormGroupControlAttrs();
-        const fromId = () => controlAttrs().id ?? `${id}-from`;
+        const fromId = () => controlAttrs(undefined, props.id).id ?? `${id}-from`;
 
         const presets = computed<DateRangePreset[]>(() => {
             if (props.presets) {
