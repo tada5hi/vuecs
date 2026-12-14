@@ -1,5 +1,25 @@
 # Changelog
 
+## [6.12.0](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.11.1...theme-tailwind-v6.12.0) (2026-12-14)
+
+
+### Features
+
+* localizable labels and form label/control association ([#1875](https://github.com/tada5hi/vuecs/issues/1875)) ([ca41e06](https://github.com/tada5hi/vuecs/commit/ca41e06ec2ad8f9e99558f1628203cc991937883))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/assignments bumped from ^0.1.3 to ^0.1.4
+    * @vuecs/button bumped from ^1.5.3 to ^1.6.0
+    * @vuecs/filters bumped from ^0.2.1 to ^0.2.2
+    * @vuecs/forms bumped from ^5.10.0 to ^5.11.0
+    * @vuecs/pagination bumped from ^3.0.1 to ^3.0.2
+    * @vuecs/table bumped from ^2.1.0 to ^2.2.0
+    * @vuecs/table-card bumped from ^0.1.7 to ^0.1.8
+
 ## [6.11.1](https://github.com/tada5hi/vuecs/compare/theme-tailwind-v6.11.0...theme-tailwind-v6.11.1) (2026-12-08)
 
 

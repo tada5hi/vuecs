@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.2](https://github.com/tada5hi/vuecs/compare/filters-v0.2.1...filters-v0.2.2) (2026-12-14)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/button bumped from ^1.5.3 to ^1.6.0
+    * @vuecs/forms bumped from ^5.10.0 to ^5.11.0
+  * peerDependencies
+    * @vuecs/button bumped from ^1.5.3 to ^1.6.0
+    * @vuecs/forms bumped from ^5.10.0 to ^5.11.0
+
 ## [0.2.1](https://github.com/tada5hi/vuecs/compare/filters-v0.2.0...filters-v0.2.1) (2026-12-08)
 
 

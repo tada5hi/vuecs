@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/tada5hi/vuecs/compare/table-v2.1.0...table-v2.2.0) (2026-12-14)
+
+
+### Features
+
+* localizable labels and form label/control association ([#1875](https://github.com/tada5hi/vuecs/issues/1875)) ([ca41e06](https://github.com/tada5hi/vuecs/commit/ca41e06ec2ad8f9e99558f1628203cc991937883))
+
 ## [2.1.0](https://github.com/tada5hi/vuecs/compare/table-v2.0.0...table-v2.1.0) (2026-12-08)
 
 
