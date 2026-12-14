@@ -164,6 +164,7 @@ const query = computed(() => {
 | `toLabel` | `string` | `'To'` | Label of the end field |
 | `presetsLabel` | `string` | `'Presets'` | `aria-label` of the preset group |
 | `disabled` | `boolean` | `false` | Disables both inputs and every preset |
+| `id` | `string` | `undefined` | Id of the start-date input, the control a `<label for>` points at. Falls back to a surrounding `VCFormGroup`'s control id, then a generated id. The wrapper never gets it |
 | `themeClass` | `ThemeClassesOverride` | — | Per-instance class overrides |
 | `themeVariant` | `VariantValues` | — | Per-instance variant values |
 

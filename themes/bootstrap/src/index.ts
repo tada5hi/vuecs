@@ -194,6 +194,7 @@ export default function bootstrapTheme(): Theme {
                     root: 'bg-white shadow-sm',
                     indicator: 'bg-primary',
                     label: 'form-check-label',
+                    description: 'small text-body-secondary',
                     group: '',
                     segment: 'btn btn-outline-primary',
                     segmentActive: 'active',

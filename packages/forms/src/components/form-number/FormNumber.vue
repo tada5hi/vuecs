@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -69,7 +69,7 @@ const formNumberProps = {
     required: { type: Boolean, default: false },
     /** Form-field name for HTML form submission. */
     name: { type: String, default: undefined },
-    /** Element id for the root number field. */
+    /** Id of the number input (Reka forwards the root's id to it). Inside a `<VCFormGroup>` it defaults to the group's control id. */
     id: { type: String, default: undefined },
     /** Vuecs internal: show ± stepper buttons. Drives the in-template render branch; not forwarded to Reka. */
     steppers: { type: Boolean, default: true },
@@ -88,6 +88,7 @@ export default defineComponent({
     emits: ['update:modelValue'],
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formNumber', useFormInputThemeProps(props), formNumberThemeDefaults);
+        const controlAttrs = useFormGroupControlAttrs();
 
         return () => h(TranslationsProvider, null, {
             default: () => h(
@@ -95,7 +96,7 @@ export default defineComponent({
                 mergeProps(attrs, {
                     focusOnChange: props.focusOnChange,
                     name: props.name,
-                    id: props.id,
+                    id: controlAttrs({}, props.id).id,
                     modelValue: props.modelValue,
                     min: props.min,
                     max: props.max,
@@ -117,7 +118,13 @@ export default defineComponent({
                             children.push(h(NumberFieldDecrement, { class: theme.value.decrement || undefined }, { default: () => '−' }));
                         }
 
-                        children.push(h(NumberFieldInput, { class: theme.value.input || undefined }));
+                        // The group's hint / message ids go on the focusable
+                        // input; caller attrs (incl. their own
+                        // `aria-describedby`) stay on the root as before.
+                        children.push(h(NumberFieldInput, {
+                            class: theme.value.input || undefined,
+                            'aria-describedby': controlAttrs({})['aria-describedby'],
+                        }));
 
                         if (props.steppers) {
                             children.push(h(NumberFieldIncrement, { class: theme.value.increment || undefined }, { default: () => '+' }));

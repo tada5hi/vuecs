@@ -5,7 +5,7 @@ import {
     useComponentTheme,
     useId,
 } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import { injectFormCheckboxGroupContext } from '../form-checkbox-group/context';
 import type {
     ComponentDefaultValues,
@@ -151,7 +151,10 @@ const formCheckboxProps = {
     required: { type: Boolean, default: false },
     /** Form-field name for HTML form submission. */
     name: { type: String, default: undefined },
-    /** Element id; falls back to an SSR-safe generated id. */
+    /**
+     * Element id; falls back to the surrounding `<VCFormGroup>`'s control id
+     * (not inside a `<VCFormCheckboxGroup>`), then an SSR-safe generated id.
+     */
     id: { type: String, default: undefined },
     /**
      * Vuecs convention: render the label by default. Internal control flow, not forwarded to Reka.
@@ -204,11 +207,15 @@ export default defineComponent({
         // Replaces a `Math.random()` fallback that caused hydration
         // mismatches and made IDs non-deterministic across renders.
         const fallbackId = useId(undefined, 'vc-form-checkbox');
+        const controlAttrs = useFormGroupControlAttrs();
 
         return () => {
             const resolved = theme.value;
             const resolvedDefaults = defaults.value;
-            const id = props.id ?? fallbackId;
+            // Inside a `<VCFormCheckboxGroup>` the group clears the form-group
+            // control id, so items never share it.
+            const groupAttrs = controlAttrs(attrs, props.id);
+            const id = groupAttrs.id ?? fallbackId;
 
             if (group?.segmented.value) {
                 // Segment face: the Reka checkbox button carries the label
@@ -247,7 +254,7 @@ export default defineComponent({
 
             const checkbox = h(
                 CheckboxRoot,
-                mergeProps(attrs, {
+                mergeProps(attrs, groupAttrs, {
                     id,
                     value: props.value,
                     parent: props.parent,

@@ -361,4 +361,26 @@ describe('<VCTableSortIndicators> (plan 033 v1.x-C)', () => {
         expect(buttons[0].classList.contains('vc-table-sort-indicators-chip-toggle')).toBe(true);
         expect(buttons[1].classList.contains('vc-table-sort-indicators-chip-remove')).toBe(true);
     });
+
+    it('labels the toolbar with the default toolbarAriaLabel', () => {
+        const { wrapper } = mountIndicators([]);
+
+        expect(wrapper.element.getAttribute('role')).toBe('toolbar');
+        expect(wrapper.element.getAttribute('aria-label')).toBe('Active sort columns');
+    });
+
+    it('toolbarAriaLabel prop overrides the toolbar aria-label', () => {
+        const { wrapper } = mountIndicators([], { toolbarAriaLabel: 'Aktive Sortierung' });
+
+        expect(wrapper.element.getAttribute('aria-label')).toBe('Aktive Sortierung');
+    });
+
+    it('toolbarAriaLabel resolves through component defaults', () => {
+        const wrapper = mount(VCTableSortIndicators, {
+            props: { sort: [], columns },
+            global: { plugins: [[vuecsTable, { defaults: { tableSortIndicators: { toolbarAriaLabel: 'Sortierung' } } }]] },
+        });
+
+        expect(wrapper.element.getAttribute('aria-label')).toBe('Sortierung');
+    });
 });

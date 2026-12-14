@@ -664,7 +664,7 @@ slot props carry typed columns.
 
 All text strings are customisable. Per-instance via props
 (`:label`, `:emptyContent`, `:addLabel`, `:clearLabel`,
-`:removeAriaLabel`) or app-wide via `useComponentDefaults`:
+`:removeAriaLabel`, `:toolbarAriaLabel`) or app-wide via `useComponentDefaults`:
 
 ```ts
 app.use(vuecs, {
@@ -675,13 +675,14 @@ app.use(vuecs, {
             addLabel: '+ Spalte hinzufügen',
             clearLabel: 'Alle entfernen',
             removeAriaLabel: 'Sortierschlüssel entfernen',
+            toolbarAriaLabel: 'Aktive Sortierspalten',
         },
     },
 });
 ```
 
 Customisable text keys: `label`, `emptyContent`, `addLabel`,
-`clearLabel`, `removeAriaLabel`, `toggleAscTitle`, `toggleDescTitle`,
+`clearLabel`, `removeAriaLabel`, `toolbarAriaLabel`, `toggleAscTitle`, `toggleDescTitle`,
 `arrowAsc`, `arrowDesc`, `removeGlyph`.
 
 Slot overrides for visual customisation: `#label`, `#empty`,

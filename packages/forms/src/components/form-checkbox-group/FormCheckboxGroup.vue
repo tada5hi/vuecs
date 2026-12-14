@@ -1,6 +1,6 @@
 <script lang="ts">
 import { isObject, useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupLabelledAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -92,6 +92,10 @@ export default defineComponent({
     }) {
         const theme = useComponentTheme('formCheckboxGroup', useFormInputThemeProps(props), formCheckboxGroupThemeDefaults);
 
+        // Labelled by the surrounding `<VCFormGroup>`'s label; its items
+        // must not adopt the group's control id (they would share it).
+        const labelledAttrs = useFormGroupLabelledAttrs();
+
         provideFormCheckboxGroupContext({
             segmented: toRef(props, 'segmented'),
             // Only segmented items inherit the group's size.
@@ -100,7 +104,7 @@ export default defineComponent({
 
         return () => h(
             CheckboxGroupRoot,
-            mergeProps(attrs, {
+            mergeProps(attrs, labelledAttrs(attrs), {
                 name: props.name,
                 orientation: props.segmented ? 'horizontal' : props.orientation,
                 loop: props.loop,

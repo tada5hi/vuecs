@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentDefaults, useComponentTheme, useId } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { mergeIdRefs, useFormInputThemeProps } from '../form-group/context';
 import { injectFormRadioGroupContext } from '../form-radio-group/context';
 import type {
     ComponentDefaultValues,
@@ -22,6 +22,8 @@ export type FormRadioThemeClasses = {
     root: string;
     indicator: string;
     label: string;
+    /** Wrapper around the `description` slot, rendered after the label. */
+    description: string;
     group: string;
     /** Segment face (the radio button) inside a segmented `<VCFormRadioGroup>`. */
     segment: string;
@@ -49,6 +51,7 @@ export const formRadioThemeDefaults: ComponentThemeDefinition<FormRadioThemeClas
         root: 'vc-form-radio',
         indicator: 'vc-form-radio-indicator',
         label: 'vc-form-radio-label',
+        description: 'vc-form-radio-description',
         // `wrapper` (not `group`) — collides with `vc-form-radio-group`
         // used by `<VCFormRadioGroup>` for the multi-radio container,
         // which has `flex-direction: column` and would stack the radio
@@ -70,6 +73,15 @@ export type FormRadioIndicatorSlotProps = {
     class: string;
 };
 
+export type FormRadioDescriptionSlotProps = {
+    /** Theme class of the description wrapper. */
+    class: string;
+    /** Id of the description wrapper — the radio's `aria-describedby` points at it. */
+    id: string;
+};
+
+export type FormRadioGroupTag = 'div' | 'label';
+
 const formRadioProps = {
     /** Form-submission value identifying this radio option. */
     value: {
@@ -89,6 +101,13 @@ const formRadioProps = {
     label: { type: Boolean, default: true },
     /** Default label text (resolved through DefaultsManager). */
     labelContent: { type: String, default: undefined },
+    /**
+     * Tag of the wrapper around the radio and its label. `'label'` makes the
+     * whole wrapper (padding and gaps included) the radio's label, for option
+     * cards; the default label text then renders as a `<span>`.
+     * Ignored inside a segmented group and with `:label="false"`.
+     */
+    groupTag: { type: String as PropType<FormRadioGroupTag>, default: 'div' },
     /** Theme-class overrides for this component instance. */
     themeClass: { type: Object as PropType<ThemeClassesOverride<FormRadioThemeClasses>>, default: undefined },
     /** Theme variant values for this component instance. */
@@ -104,6 +123,7 @@ export default defineComponent({
     slots: Object as SlotsType<{
         label: FormRadioLabelSlotProps;
         indicator: FormRadioIndicatorSlotProps;
+        description: FormRadioDescriptionSlotProps;
     }>,
     setup(props, { attrs, slots }) {
         const group = injectFormRadioGroupContext();
@@ -162,9 +182,25 @@ export default defineComponent({
                 );
             }
 
+            const isCard = props.groupTag === 'label';
+            const descriptionId = `${id}-description`;
+            const labelTextId = `${id}-label`;
+            const description = props.label && slots.description ?
+                h('div', { id: descriptionId, class: resolved.description || undefined }, slots.description({
+                    class: resolved.description,
+                    id: descriptionId,
+                })) :
+                undefined;
+
             const radio = h(
                 RadioGroupItem,
                 mergeProps(attrs, {
+                    'aria-describedby': mergeIdRefs(attrs['aria-describedby'], description ? descriptionId : undefined),
+                    // A `label` wrapper would name the radio by everything it
+                    // holds, description included; point the name at the label
+                    // text alone. A caller's `aria-label(ledby)` wins.
+                    'aria-labelledby': (attrs['aria-labelledby'] as string | undefined) ??
+                        (isCard && props.label && attrs['aria-label'] === undefined ? labelTextId : undefined),
                     id,
                     value: props.value,
                     disabled: props.disabled,
@@ -184,11 +220,36 @@ export default defineComponent({
                 return radio;
             }
 
-            const labelNode = slots.label ?
-                slots.label({ class: resolved.label, id }) :
-                h('label', { class: resolved.label || undefined, for: id }, [resolvedDefaults.labelContent]);
+            // A `label` wrapper already labels the radio, so the default text
+            // renders as a `<span>` — no nested `<label>`.
+            // In a card the label text carries `labelTextId` (the radio's
+            // `aria-labelledby` target); a `#label` slot is wrapped in a
+            // `<span>` to carry it.
+            let labelNode;
 
-            return h('div', { class: resolved.group || undefined }, [radio, labelNode]);
+            if (slots.label) {
+                const slotOut = slots.label({ class: resolved.label, id });
+
+                labelNode = isCard ? h('span', { id: labelTextId }, slotOut) : slotOut;
+            } else {
+                labelNode = h(
+                    isCard ? 'span' : 'label',
+                    {
+                        id: isCard ? labelTextId : undefined,
+                        class: resolved.label || undefined,
+                        for: isCard ? undefined : id,
+                    },
+                    [resolvedDefaults.labelContent],
+                );
+            }
+
+            const children = description ? [radio, labelNode, description] : [radio, labelNode];
+
+            return h(
+                isCard ? 'label' : 'div',
+                { class: resolved.group || undefined, for: isCard ? id : undefined },
+                children,
+            );
         };
     },
 });

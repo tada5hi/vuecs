@@ -1,17 +1,33 @@
 import { buttonProps } from './props';
-import { isMeaningfulSlotContent, useComponentTheme } from '@vuecs/core';
-import type { ComponentThemeDefinition, ThemeElementDefinition, UseComponentThemeProps } from '@vuecs/core';
+import { isMeaningfulSlotContent, useComponentDefaults, useComponentTheme } from '@vuecs/core';
+import type {
+    ComponentDefaultValues,
+    ComponentThemeDefinition,
+    ThemeElementDefinition,
+    UseComponentThemeProps,
+} from '@vuecs/core';
 import { VCIcon } from '@vuecs/icon';
 import type { SlotsType, VNodeArrayChildren } from 'vue';
 import { defineComponent, h, mergeProps } from 'vue';
-import type { ButtonSlotProps, ButtonThemeClasses } from './types';
+import type {
+    ButtonDefaults,
+    ButtonLoadingSlotProps,
+    ButtonSlotProps,
+    ButtonThemeClasses,
+} from './types';
 
 declare module '@vuecs/core' {
     // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public contract.
     interface ThemeElements {
         button?: ThemeElementDefinition<ButtonThemeClasses>;
     }
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- Preserve the public contract.
+    interface ComponentDefaults {
+        button?: ComponentDefaultValues<ButtonDefaults>;
+    }
 }
+
+const behavioralDefaults: ButtonDefaults = { loadingLabel: 'Loading' };
 
 export const buttonThemeDefaults: ComponentThemeDefinition<ButtonThemeClasses> = {
     classes: {
@@ -32,6 +48,7 @@ export const VCButton = defineComponent({
         default: ButtonSlotProps;
         leading: ButtonSlotProps;
         trailing: ButtonSlotProps;
+        loading: ButtonLoadingSlotProps;
     }>,
     setup(props, { attrs, slots }) {
         /*
@@ -83,6 +100,7 @@ export const VCButton = defineComponent({
         };
 
         const theme = useComponentTheme('button', themeProps, buttonThemeDefaults);
+        const defaults = useComponentDefaults('button', props, behavioralDefaults);
 
         return () => {
             const resolved = theme.value;
@@ -112,11 +130,21 @@ export const VCButton = defineComponent({
             // the root (set below), AT users get a clear "in progress"
             // signal instead of the indistinct "disabled" the native
             // `disabled` attribute would otherwise convey on its own.
+            //
+            // The `loading` slot replaces spinner + label; it receives the
+            // resolved label so a custom indicator can still announce it.
             if (props.loading) {
-                children.push(h('span', { class: resolved.leading || undefined }, [
-                    h('span', { class: 'vc-button-spinner', 'aria-hidden': 'true' }),
-                    h('span', { class: 'vc-sr-only' }, 'Loading'),
-                ]));
+                const { loadingLabel } = defaults.value;
+                const loadingOut = slots.loading ? slots.loading({ label: loadingLabel }) : undefined;
+
+                children.push(h(
+                    'span',
+                    { class: resolved.leading || undefined },
+                    isMeaningfulSlotContent(loadingOut) ? loadingOut : [
+                        h('span', { class: 'vc-button-spinner', 'aria-hidden': 'true' }),
+                        h('span', { class: 'vc-sr-only' }, loadingLabel),
+                    ],
+                ));
             } else if (slots.leading) {
                 const leadingOut = slots.leading(slotProps);
 

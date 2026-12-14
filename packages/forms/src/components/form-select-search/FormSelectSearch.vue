@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentDefaults, useComponentTheme, useId } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentDefaultValues,
     ComponentThemeDefinition,
@@ -209,8 +209,14 @@ export default defineComponent({
         const defaults = useComponentDefaults('formSelectSearch', props, behavioralDefaults);
 
         // Read during render, so attribute changes re-render as usual.
-        const inputAttrs = () => Object.fromEntries(Object.entries(attrs)
-            .filter(([key]) => key !== 'class' && key !== 'style'));
+        // A surrounding `<VCFormGroup>` contributes the id its label points
+        // at (unless the caller set one) and its hint / message ids.
+        const controlAttrs = useFormGroupControlAttrs();
+        const inputAttrs = () => ({
+            ...Object.fromEntries(Object.entries(attrs)
+                .filter(([key]) => key !== 'class' && key !== 'style')),
+            ...controlAttrs(attrs),
+        });
 
         const listId = useId(undefined, 'vc-form-select-search');
         const optionId = (index: number) => `${listId}-option-${index}`;

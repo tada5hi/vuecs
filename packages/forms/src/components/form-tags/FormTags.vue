@@ -1,6 +1,6 @@
 <script lang="ts">
 import { useComponentTheme } from '@vuecs/core';
-import { useFormInputThemeProps } from '../form-group/context';
+import { useFormGroupControlAttrs, useFormInputThemeProps } from '../form-group/context';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -91,6 +91,7 @@ export default defineComponent({
     emits: ['update:modelValue', 'invalid'],
     setup(props, { attrs, emit }) {
         const theme = useComponentTheme('formTags', useFormInputThemeProps(props), formTagsThemeDefaults);
+        const controlAttrs = useFormGroupControlAttrs();
 
         return () => h(
             TagsInputRoot,
@@ -98,7 +99,7 @@ export default defineComponent({
                 placeholder: props.placeholder,
                 addOnBlur: props.addOnBlur,
                 name: props.name,
-                id: props.id,
+                id: controlAttrs({}, props.id).id,
                 modelValue: props.modelValue,
                 disabled: props.disabled,
                 required: props.required,
@@ -123,8 +124,11 @@ export default defineComponent({
                             h(TagsInputItemDelete, { class: theme.value.itemDelete || undefined }, { default: () => '×' }),
                         ],
                     })),
+                    // Reka puts the root's id on this input; the group's
+                    // hint / message ids go here too.
                     h(TagsInputInput, {
                         placeholder: props.placeholder,
+                        'aria-describedby': controlAttrs({})['aria-describedby'],
                         class: theme.value.input || undefined,
                     }),
                 ],

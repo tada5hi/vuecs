@@ -1,5 +1,5 @@
 <script lang="ts">
-import { useComponentTheme } from '@vuecs/core';
+import { useComponentTheme, useId } from '@vuecs/core';
 import type {
     ComponentThemeDefinition,
     ThemeClassesOverride,
@@ -12,7 +12,12 @@ import type {
     SlotsType,
     VNodeChild,
 } from 'vue';
-import { defineComponent, h, mergeProps } from 'vue';
+import {
+    defineComponent,
+    h,
+    mergeProps,
+    shallowRef,
+} from 'vue';
 import { ValidationSeverity } from '../constants';
 import type { FieldValidation, ValidationMessages } from '../types';
 import {
@@ -50,8 +55,14 @@ export const formGroupThemeDefaults: ComponentThemeDefinition<FormGroupThemeClas
 const formGroupProps = {
     /** When `true`/`false`, force-render or hide the label. When `undefined`, label visibility follows slot/content presence. */
     label: { type: Boolean, default: undefined },
-    /** HTML tag used for the label element. */
+    /** HTML tag used for the label element. `for` is only rendered on a `label`. */
     labelTag: { type: String, default: 'label' },
+    /**
+     * Id of the control the label belongs to. Set it to match a control that
+     * carries its own `id`; leave it unset and the group generates one,
+     * which a single-field control inside adopts when it has no id of its own.
+     */
+    for: { type: String, default: undefined },
     /** Default text rendered when no `label` slot is provided. */
     labelContent: { type: String, default: undefined },
 
@@ -114,6 +125,86 @@ export default defineComponent({
     setup(props, { attrs, slots }) {
         const theme = useComponentTheme('formGroup', props, formGroupThemeDefaults);
 
+        // One SSR-safe id; the label / hint / validation / control ids derive
+        // from it. Every "is rendered" check below is computed from props and
+        // slot presence — the same checks the render uses — so the context
+        // getters agree with the markup before any child sets up (and on the
+        // server). Children never report ids back up.
+        const id = useId(undefined, 'vc-form-group');
+        const labelId = `${id}-label`;
+        const hintId = `${id}-hint`;
+        const validationId = `${id}-validation`;
+        const controlId = () => props.for ?? `${id}-control`;
+
+        // Slot presence is not reactive: a `v-if` on `<template #hint>`
+        // re-renders the group but not the controls in its default slot, so
+        // the getters below would go stale. The render publishes what it saw
+        // into this ref; the context getters read the ref, which re-renders
+        // the controls when a slot comes or goes. Seeded from setup so the
+        // first render (and SSR) agree before any child sets up.
+        type SlotPresence = {
+            label: boolean;
+            hint: boolean;
+            validation: boolean;
+        };
+        const readSlotPresence = (): SlotPresence => ({
+            label: !!slots.label,
+            hint: !!slots.hint,
+            validation: !!slots.validationGroup || !!slots.validationItem,
+        });
+        const slotPresence = shallowRef<SlotPresence>(readSlotPresence());
+        // Untracked mirror of `slotPresence`, so the render can compare
+        // without subscribing to the ref it writes.
+        let published = slotPresence.value;
+
+        const isLabelRendered = (presence: SlotPresence) => {
+            const show = typeof props.label === 'boolean' ?
+                props.label :
+                (!!props.labelContent || presence.label);
+
+            return show && (presence.label || !!props.labelContent);
+        };
+
+        const isHintRendered = (presence: SlotPresence) => {
+            const show = typeof props.hint === 'boolean' ?
+                props.hint :
+                (!!props.hintContent || presence.hint);
+
+            return show && (presence.hint || !!props.hintContent);
+        };
+
+        const resolveValidation = (presence: SlotPresence) => {
+            // Bundle precedence — `:validation` (the FieldValidation bundle) wins
+            // over the legacy `:validation-severity` + `:validation-messages` props
+            // when set. `null` or `undefined` falls through to the legacy props so
+            // a consumer can clear the bundle programmatically without juggling
+            // both shapes.
+            const usingBundle = props.validation != null;
+            const severity = usingBundle ? props.validation!.severity : props.validationSeverity;
+            const messages: ValidationMessages | undefined = usingBundle ?
+                props.validation!.messages :
+                props.validationMessages;
+
+            const hasMessages = !!messages && (
+                Array.isArray(messages) ?
+                    messages.length > 0 :
+                    Object.keys(messages).length > 0
+            );
+            // Slot-driven rendering — consumers providing `#validationGroup` or
+            // `#validationItem` can render content from sources other than
+            // `messages` (e.g. always-visible status indicators). The slot's
+            // presence is enough signal to render the section.
+            const hasValidationSlot = presence.validation;
+
+            return {
+                usingBundle,
+                severity,
+                messages,
+                hasMessages,
+                rendered: hasMessages || hasValidationSlot,
+            };
+        };
+
         // Expose the effective severity to descendant inputs via context.
         // Mirrors the render-side `validationClass` computation exactly:
         //
@@ -152,23 +243,56 @@ export default defineComponent({
 
                 return hasMessages ? ValidationSeverity.ERROR : undefined;
             },
+            controlId,
+            labelId: () => (isLabelRendered(slotPresence.value) ? labelId : undefined),
+            describedBy: () => {
+                const ids: string[] = [];
+
+                if (resolveValidation(slotPresence.value).rendered) {
+                    ids.push(validationId);
+                }
+
+                if (isHintRendered(slotPresence.value)) {
+                    ids.push(hintId);
+                }
+
+                return ids.length > 0 ? ids.join(' ') : undefined;
+            },
         });
 
         return () => {
             const resolved = theme.value;
             const children: VNodeChild[] = [];
 
-            // Label
-            const showLabel = typeof props.label === 'boolean' ?
-                props.label :
-                (!!props.labelContent || !!slots.label);
+            // Render from the live slots; publish a change for the getters
+            // (never read the ref here, so the write does not re-trigger
+            // this render).
+            const presence = readSlotPresence();
 
-            if (showLabel) {
-                if (slots.label) {
-                    children.push(h(props.labelTag, { class: resolved.label || undefined }, slots.label({})));
-                } else if (props.labelContent) {
-                    children.push(h(props.labelTag, { class: resolved.label || undefined }, [props.labelContent]));
-                }
+            if (
+                presence.label !== published.label ||
+                presence.hint !== published.hint ||
+                presence.validation !== published.validation
+            ) {
+                published = presence;
+                slotPresence.value = presence;
+            }
+
+            // Label — `for` only on a real `<label>`; the id lets a radio /
+            // checkbox group (or a custom control) reference it through
+            // `aria-labelledby`.
+            if (isLabelRendered(presence)) {
+                const labelAttrs = {
+                    id: labelId,
+                    for: props.labelTag === 'label' ? controlId() : undefined,
+                    class: resolved.label || undefined,
+                };
+
+                children.push(h(
+                    props.labelTag,
+                    labelAttrs,
+                    slots.label ? slots.label({}) : [props.labelContent],
+                ));
             }
 
             // Default slot content
@@ -176,32 +300,28 @@ export default defineComponent({
                 children.push(slots.default({}));
             }
 
-            // Bundle precedence — `:validation` (the FieldValidation bundle) wins
-            // over the legacy `:validation-severity` + `:validation-messages` props
-            // when set. `null` or `undefined` falls through to the legacy props so
-            // a consumer can clear the bundle programmatically without juggling
-            // both shapes.
-            const usingBundle = props.validation != null;
-            const bundleSeverity = usingBundle ? props.validation!.severity : undefined;
-            const effectiveSeverity = usingBundle ? bundleSeverity : props.validationSeverity;
-            const effectiveMessages: ValidationMessages | undefined = usingBundle ?
-                props.validation!.messages :
-                props.validationMessages;
-
-            const hasMessages = !!effectiveMessages && (
-                Array.isArray(effectiveMessages) ?
-                    effectiveMessages.length > 0 :
-                    Object.keys(effectiveMessages).length > 0
-            );
-            // Slot-driven rendering — consumers providing `#validationGroup` or
-            // `#validationItem` can render content from sources other than
-            // `messages` (e.g. always-visible status indicators). The slot's
-            // presence is enough signal to render the section.
-            const hasValidationSlot = !!slots.validationGroup || !!slots.validationItem;
-            const shouldRenderValidation = hasMessages || hasValidationSlot;
+            const {
+                usingBundle,
+                severity: effectiveSeverity,
+                messages: effectiveMessages,
+                hasMessages,
+                rendered: shouldRenderValidation,
+            } = resolveValidation(presence);
 
             if (shouldRenderValidation) {
-                children.push(h(VCValidationGroup, {
+                // `<VCValidationGroup>` renders a fragment (no root to carry
+                // an id), so the messages sit in a plain wrapper the
+                // control's `aria-describedby` can name. The wrapper stacks
+                // the messages and inherits the root's `gap`, so a flex-column
+                // theme root (Tailwind's `gap-1`) keeps spacing them apart.
+                children.push(h('div', {
+                    id: validationId,
+                    style: {
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 'inherit',
+                    },
+                }, [h(VCValidationGroup, {
                     // `<VCValidationGroup>`'s `:severity` accepts the same wider
                     // union as the `FieldValidation` bundle (`error` / `warning` /
                     // `success` / `undefined`), so the bundle's pristine / success
@@ -211,20 +331,16 @@ export default defineComponent({
                 }, {
                     ...(slots.validationGroup ? { default: slots.validationGroup } : {}),
                     ...(slots.validationItem ? { item: slots.validationItem } : {}),
-                }));
+                })]));
             }
 
             // Hint
-            const showHint = typeof props.hint === 'boolean' ?
-                props.hint :
-                (!!props.hintContent || !!slots.hint);
-
-            if (showHint) {
-                if (slots.hint) {
-                    children.push(h(props.hintTag, { class: resolved.hint || undefined }, slots.hint({})));
-                } else if (props.hintContent) {
-                    children.push(h(props.hintTag, { class: resolved.hint || undefined }, [props.hintContent]));
-                }
+            if (isHintRendered(presence)) {
+                children.push(h(
+                    props.hintTag,
+                    { id: hintId, class: resolved.hint || undefined },
+                    slots.hint ? slots.hint({}) : [props.hintContent],
+                ));
             }
 
             // Root validation class

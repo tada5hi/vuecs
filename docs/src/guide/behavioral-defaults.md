@@ -79,6 +79,7 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | Component / hook (`ComponentDefaults` key) | Configurable keys |
 |-----------|-------------------|
 | `useSubmitButton()` (`submitButton`) | `createText`, `updateText`, `createIcon`, `updateIcon`, `createColor`, `updateColor` |
+| `VCButton` (`button`) | `loadingLabel` |
 | `VCAlert` (`alert`) | `primaryIcon`, `neutralIcon`, `infoIcon`, `successIcon`, `warningIcon`, `errorIcon` |
 | `VCCollapseTrigger` (`collapseTrigger`) | `chevronIcon` |
 | `VCFormCheckbox` (`formCheckbox`) | `labelContent` |
@@ -93,7 +94,7 @@ There is no in-tree example today — the compound rewrite of `@vuecs/list` elim
 | `VCTableLoading` (`tableLoading`) | `content` |
 | `VCTableHeadCell` (`tableHeadCell`) | `arrowAsc`, `arrowDesc` (app-wide only, no matching props) |
 | `VCTableExpandTrigger` (`tableExpandTrigger`) | `expandLabel`, `collapseLabel`, `chevronIcon` |
-| `VCTableSortIndicators` (`tableSortIndicators`) | `label`, `emptyContent`, `addLabel`, `clearLabel`, `removeAriaLabel`, `toggleAscTitle`, `toggleDescTitle`, `arrowAsc`, `arrowDesc`, `removeGlyph` |
+| `VCTableSortIndicators` (`tableSortIndicators`) | `label`, `emptyContent`, `addLabel`, `clearLabel`, `removeAriaLabel`, `toolbarAriaLabel`, `toggleAscTitle`, `toggleDescTitle`, `arrowAsc`, `arrowDesc`, `removeGlyph` |
 
 Each component's Vue `prop.default` is `undefined`; the effective default lives in the `behavioralDefaults` constant inside the component. The icon-name keys (`alert.*Icon`, `collapseTrigger.chevronIcon`, `pagination.*Icon`, `tableExpandTrigger.chevronIcon`, `submitButton.*Icon`) are also populated by [icon presets](/getting-started/icons) — `icons: [lucide()]` fills them in one go; per-key `defaults` entries win over the preset.
 

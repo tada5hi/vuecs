@@ -73,6 +73,37 @@ Content-driven, no visibility prop. The `<VCValidationGroup>` section renders if
 
 A pristine field (`:validation="{ severity: undefined, messages: [] }"`) renders nothing. The previous `:validation` boolean visibility toggle was removed in 5.0 — visibility now follows what's actually being displayed.
 
+When it renders, the messages sit in a `<div id="…-validation">` wrapper (`<VCValidationGroup>` itself has no root element), so the control's `aria-describedby` can name them — see [Label and control association](#label-and-control-association).
+
+## Label and control association
+
+`<VCFormGroup>` generates one SSR-safe id and derives the ids of its parts from it. The label gets `for` (on a `label` tag only) and an `id`; the hint and the validation messages get ids. The control inside picks them up through the same context that carries the severity:
+
+```vue
+<VCFormGroup label-content="Your bid" hint-content="In EUR">
+    <VCFormInput v-model="amount" type="number" />
+</VCFormGroup>
+<!--
+<label id="vc-form-group-v-0-label" for="vc-form-group-v-0-control">Your bid</label>
+<input id="vc-form-group-v-0-control" aria-describedby="vc-form-group-v-0-hint" type="number">
+<div id="vc-form-group-v-0-hint">In EUR</div>
+-->
+```
+
+- **Single-field controls** — `VCFormInput`, `VCFormTextarea`, `VCFormSelect` (its trigger), `VCFormSelectSearch` (its input), `VCFormNumber` (its input), `VCFormTags` (its input), `VCFormSwitch`, `VCFormCheckbox` and `VCFormDateRange` (its start input) — take the group's control id when you gave them no id of your own, and add `aria-describedby` with the ids of the rendered validation messages and hint. A caller-given `aria-describedby` stays first.
+- **`VCFormPin`** takes the id on its hidden form input, which hands focus to the first cell, so clicking the label focuses the first cell. Because each cell carries its own "pin input *n* of *m*" name, the cells' root becomes a `role="group"` named by the group label (`aria-labelledby`) and described by the hint / messages.
+- **Your own id wins.** Give the control an `id` and set the same value on the group's `for` prop, so the label points at it:
+
+  ```vue
+  <VCFormGroup label-content="Email" for="signup-email">
+      <VCFormInput id="signup-email" v-model="email" type="email" />
+  </VCFormGroup>
+  ```
+
+- **Multi-control groups** — `VCFormRadioGroup` and `VCFormCheckboxGroup` — don't take the id. Their root gets `aria-labelledby` pointing at the group label (unless you pass your own) plus the `aria-describedby`. The radios / checkboxes inside never adopt the group's control id.
+- **One control per group.** The group labels one control; two single-field controls in one group would both take its id. Give the second one its own `id` (or its own group).
+- `label-tag="span"` (or any non-`label` tag) renders no `for`; the `id` stays, so a multi-control group can still reference it.
+
 ## `'success'` severity — current state
 
 `FieldValidation.severity` accepts `'success'` for forward-compat with bridges that surface a "passed" state. There's no `validationSuccess` theme slot yet — the class application is a no-op, but the section still renders if `messages` is non-empty (useful for "this email looks valid; we'll send confirmation" affirmative messages).
@@ -168,11 +199,15 @@ The plumbing is exported for downstream component libraries that want to build t
 import {
     provideFormGroupContext,
     useFormGroupContext,
+    useFormGroupControlAttrs,
+    useFormGroupLabelledAttrs,
     useFormInputThemeProps,
 } from '@vuecs/forms';
 ```
 
 `useFormInputThemeProps(props)` is the helper every shipped input uses — pass it as the second arg to `useComponentTheme()` and your input picks up the inherited severity automatically.
+
+`useFormGroupControlAttrs()` returns a getter for the `{ id, 'aria-describedby' }` a single-field control takes from the group — call it with the control's attrs (and its `id` prop, if it has one) and spread the result after the attrs. `useFormGroupLabelledAttrs()` is the multi-control counterpart (`{ 'aria-labelledby', 'aria-describedby' }`); it also clears the control id for the group's items. The context's `controlId` / `labelId` / `describedBy` getters are optional, so a custom provider that only shares `severity` keeps working.
 
 ## See also
 
