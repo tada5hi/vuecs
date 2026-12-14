@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/button",
-    "version": "1.5.3",
+    "version": "1.6.0",
     "type": "module",
     "description": "A general-purpose button component for Vue 3.",
     "exports": {
