@@ -51,6 +51,7 @@ const behavioralDefaults = {
     addLabel: '+ Add column',
     clearLabel: 'Clear all',
     removeAriaLabel: 'Remove sort key',
+    toolbarAriaLabel: 'Active sort columns',
     toggleAscTitle: 'Click to toggle descending',
     toggleDescTitle: 'Click to toggle ascending',
     arrowAsc: '↑',
@@ -95,6 +96,8 @@ const tableSortIndicatorsProps = {
     clearLabel: { type: String, default: undefined },
     /** Override the aria-label applied to per-chip remove buttons. */
     removeAriaLabel: { type: String, default: undefined },
+    /** Override the aria-label applied to the `role="toolbar"` root. Falls back to global defaults. */
+    toolbarAriaLabel: { type: String, default: undefined },
     /** Hide the add-column dropdown (consumer brings their own affordance). */
     hideAdd: { type: Boolean, default: false },
     /** Hide the clear-all button. */
@@ -504,7 +507,7 @@ const VCTableSortIndicators = defineComponent({
             const rootAttrs = {
                 class: t.root || undefined,
                 role: 'toolbar',
-                'aria-label': 'Active sort columns',
+                'aria-label': d.toolbarAriaLabel,
             };
 
             if (slots.default) {

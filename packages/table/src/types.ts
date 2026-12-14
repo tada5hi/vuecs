@@ -448,6 +448,8 @@ export type TableSortIndicatorsDefaults = {
     clearLabel: string;
     /** `aria-label` for each chip remove button. */
     removeAriaLabel: string;
+    /** `aria-label` for the `role="toolbar"` root. */
+    toolbarAriaLabel: string;
     /** Per-chip `title` hint when direction is currently asc. */
     toggleAscTitle: string;
     /** Per-chip `title` hint when direction is currently desc. */
