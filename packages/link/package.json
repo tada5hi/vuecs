@@ -41,8 +41,8 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "jsdom": "^31.0.1",
-        "vue": "^3.5.46"
+        "jsdom": "^31.3.0",
+        "vue": "^3.5.47"
     },
     "peerDependencies": {
         "vue": "^3.x"
