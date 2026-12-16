@@ -52,8 +52,8 @@
         "@vuecs/pagination": "^3.0.2",
         "@vuecs/table": "^2.2.0",
         "@vuecs/table-card": "^0.1.8",
-        "jsdom": "^31.0.1",
-        "vue": "^3.5.46"
+        "jsdom": "^31.3.0",
+        "vue": "^3.5.47"
     },
     "peerDependencies": {
         "@vuecs/button": "^1.6.0",
