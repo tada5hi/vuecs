@@ -98,7 +98,7 @@ For most apps, install `<VCTooltipProvider>` once at the root and wrap individua
 
 Provided by Reka:
 - Hover + focus-visible open (no open on focus from clicks, per WCAG 2.1)
-- Escape key closes
+- Escape key closes (the key press is `preventDefault()`ed)
 - ARIA `role="tooltip"` linked via `aria-describedby` on the trigger
 
 ## Animations

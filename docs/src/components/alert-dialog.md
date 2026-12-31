@@ -29,7 +29,7 @@ Each part is a thin wrapper over the matching Reka `AlertDialog` primitive, them
 |---|---|---|
 | `VCAlertDialog` | `AlertDialogRoot` | Holds open state. v-models `open`. Always modal. |
 | `VCAlertDialogTrigger` | `AlertDialogTrigger` | Button that opens the dialog. |
-| `VCAlertDialogContent` | `AlertDialogPortal` + `AlertDialogOverlay` + `AlertDialogContent` | Backdrop + focused panel (`role="alertdialog"`). `inline` skips the portal, `hideOverlay` skips the backdrop, `no-escape` makes Escape no longer cancel. |
+| `VCAlertDialogContent` | `AlertDialogPortal` + `AlertDialogOverlay` + `AlertDialogContent` | Backdrop + focused panel (`role="alertdialog"`). `inline` skips the portal, `hideOverlay` skips the backdrop, `no-escape` makes Escape no longer cancel. The Escape press that cancels is `preventDefault()`ed. |
 | `VCAlertDialogTitle` | `AlertDialogTitle` | aria-labelledby target. |
 | `VCAlertDialogDescription` | `AlertDialogDescription` | aria-describedby target. |
 | `VCAlertDialogCancel` | `AlertDialogCancel` | Safe action. Closes; receives initial focus. |

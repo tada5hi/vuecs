@@ -28,7 +28,7 @@ import { VCDrawer } from '@vuecs/overlays';
 
 ## Open state
 
-Without `open` the drawer manages itself: the `#trigger` slot opens it and the close button, Escape and the overlay close it. Bind `v-model:open` to control it from outside; `defaultOpen` sets the initial state of the uncontrolled form.
+Without `open` the drawer manages itself: the `#trigger` slot opens it and the close button, Escape (the key press is `preventDefault()`ed) and the overlay close it. Bind `v-model:open` to control it from outside; `defaultOpen` sets the initial state of the uncontrolled form.
 
 ```vue
 <VCDrawer v-model:open="open" side="left" title="Filters">

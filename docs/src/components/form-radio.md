@@ -171,3 +171,5 @@ Set `segmented` on the group to render the same radio group as a segmented butto
 | Event | Payload | Description |
 |-------|---------|-------------|
 | `update:modelValue` | `AcceptableValue` | Emitted when the selection changes. Clicking the already-checked radio emits nothing (Reka re-reports the current value; the group drops it) |
+
+A click on a radio also bubbles to its parent elements, so a click handler on a surrounding element runs when the user picks an option.

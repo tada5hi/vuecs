@@ -141,7 +141,7 @@ See [Build Your Own Themable Component](/guide/build-themable-component) for the
 
 ## `usePrimitiveElement()`
 
-A small composable that resolves a template ref through the `#text` / `#comment` placeholder $el nodes Vue creates when a component renders via `<template>` (the path `<VCPrimitive :as-child>` takes internally). Use this when you need a reactive handle to the rendered DOM element from a themable wrapper.
+A small composable that resolves a template ref through the `#text` / `#comment` placeholder $el nodes Vue creates when a component renders via `<template>` (the path `<VCPrimitive :as-child>` takes internally). Use this when you need a reactive handle to the rendered DOM element from a themable wrapper. When the wrapper passes a new `as` / `asChild`, `currentElement` follows to the new element; a child that swaps its own root without updating the wrapper goes unnoticed.
 
 ```vue
 <script lang="ts">

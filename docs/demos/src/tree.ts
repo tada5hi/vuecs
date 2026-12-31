@@ -83,6 +83,7 @@ const app = createApp({
         const cascade = computed(() => Boolean(propState.value.cascade));
         const lazy = computed(() => Boolean(propState.value.lazy));
         const disabled = computed(() => Boolean(propState.value.disabled));
+        const loop = computed(() => Boolean(propState.value.loop));
         const showEmpty = computed(() => Boolean(propState.value.empty));
 
         watch(multiple, (value) => {
@@ -137,6 +138,7 @@ const app = createApp({
                     'multiple': multiple.value,
                     'cascade': cascade.value,
                     'disabled': disabled.value,
+                    'loop': loop.value,
                     'hasChildren': lazy.value ?
                         (item: TreeNode) => item.id === LAZY_ROOT.id :
                         undefined,
@@ -184,6 +186,11 @@ announceProps(
             default: false,
             section: 'Behavior',
         },
+        loop: {
+            type: 'boolean',
+            default: false,
+            section: 'Behavior',
+        },
         empty: {
             type: 'boolean',
             default: false,
@@ -196,6 +203,7 @@ announceProps(
         cascade: false,
         lazy: false,
         disabled: false,
+        loop: false,
         empty: false,
     },
 );
