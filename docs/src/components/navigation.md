@@ -78,6 +78,18 @@ Reactive reads inside the resolver (before the first `await`) are tracked automa
 />
 ```
 
+### Server-side rendering
+
+Arrays and sync functions render on the server as is. An **async** resolver needs a way to hand its items to the browser, otherwise the browser would start with an empty list against full server markup:
+
+- **Nuxt**: [`@vuecs/nuxt`](/nuxt/) wires this up. The server awaits the resolver, and the items travel in the Nuxt payload as JSON, so keep functions, class instances and `Date`s out of `meta`.
+- **Any other SSR setup**: provide a [hydration store](/guide/composables#providehydrationstore) on both the server and the browser app.
+- **Without a store** the server renders an empty nav and the items appear once the browser has resolved them. Resolve them beforehand and pass an array instead.
+
+The resolver runs once more in the browser after hydration, because that run is what tracks its reactive reads. If it rejects, the server-rendered items stay.
+
+A nav publishes to the registry when it is mounted, so on the server `registry(id)` is always empty. Derive a dependent nav's first render from another source, such as the resolver context's `path`.
+
 ## Dependent navs (the registry)
 
 A nav opts into **publishing** its resolved output by adding `registry` + a `registry-id`. Another nav **reads** it via the resolver context's `registry(id)` and derives its own list — it never borrows the published nav's `children`.

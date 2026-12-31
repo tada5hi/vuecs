@@ -1,10 +1,12 @@
 import { navItemsProps } from './props';
 import {
     hasNormalizedSlot,
+    injectHydrationStore,
     isPromise,
     normalizeSlot,
     useArrowNavigation,
     useComponentTheme,
+    useId,
 } from '@vuecs/core';
 import type { UseComponentThemeProps } from '@vuecs/core';
 import type { SlotsType, VNodeArrayChildren, VNodeChild } from 'vue';
@@ -15,6 +17,7 @@ import {
     h,
     inject,
     onMounted,
+    onServerPrefetch,
     onUnmounted,
     provide,
     ref,
@@ -135,6 +138,24 @@ export const VCNavItems = defineComponent({
         // order, so only the latest invocation is allowed to write `raw.value`
         // — a slower earlier run must not clobber a fresher result.
         let runToken = 0;
+        // Items the latest async run resolved with; stays unset for sync data
+        // and for a rejected run.
+        let resolvedAsync: NavigationItem[] | undefined;
+
+        // While hydrating handed-over items, a result that is already there
+        // (e.g. a browser cache hit) waits until the first render matched.
+        let hydrating = false;
+        let held: NavigationItem[] | undefined;
+
+        const commit = (items: NavigationItem[]) => {
+            if (hydrating) {
+                held = items;
+
+                return;
+            }
+
+            raw.value = items;
+        };
 
         async function run() {
             const token = ++runToken;
@@ -146,7 +167,7 @@ export const VCNavItems = defineComponent({
                 (props.data ?? []);
 
             if (!isPromise(value)) {
-                raw.value = value ?? [];
+                commit(value ?? []);
 
                 return;
             }
@@ -155,7 +176,8 @@ export const VCNavItems = defineComponent({
                 const awaited = (await value) ?? [];
 
                 if (token === runToken) {
-                    raw.value = awaited;
+                    resolvedAsync = awaited;
+                    commit(awaited);
                 }
             } catch (error) {
                 // Without this, a rejected resolver surfaces as an unhandled
@@ -168,8 +190,65 @@ export const VCNavItems = defineComponent({
         }
 
         if (!isNested.value) {
+            // SSR handoff: the server awaits an async resolver only when a
+            // store can carry its items over — otherwise the browser would
+            // start with an empty list against a full server markup.
+            const store = typeof props.data === 'function' ? injectHydrationStore() : undefined;
+            let pending: Promise<void> | undefined;
+
+            if (store) {
+                const key = useId(undefined, 'vc-nav-items');
+                const handedOver = store.get(key);
+
+                if (Array.isArray(handedOver)) {
+                    raw.value = handedOver;
+                    hydrating = true;
+
+                    onMounted(() => {
+                        hydrating = false;
+
+                        if (!held) {
+                            return;
+                        }
+
+                        raw.value = held;
+                        held = undefined;
+                    });
+                }
+
+                // Registered in the browser too, where it never runs: the hook
+                // makes the component an async boundary for `useId()`, so a
+                // one-sided registration would shift every id below it.
+                onServerPrefetch(async () => {
+                    // The watcher below already reports a failure.
+                    await pending?.catch(() => {});
+
+                    if (!resolvedAsync) {
+                        return;
+                    }
+
+                    try {
+                        store.set(key, resolvedAsync);
+
+                        // Render what the browser will read, not the original.
+                        const stored = store.get(key);
+
+                        raw.value = Array.isArray(stored) ? stored : [];
+                    } catch (error) {
+                        raw.value = [];
+                        // eslint-disable-next-line no-console
+                        console.error('[vuecs] <VCNavItems> items could not be handed over to the browser:', error);
+                    }
+                });
+            }
+
             // Auto-track: reactive reads in `run` BEFORE the first await retrigger it.
-            watchEffect(run);
+            watchEffect(() => {
+                pending = run();
+
+                // Returned so Vue's error handling sees a synchronous throw.
+                return pending;
+            });
 
             // Escape hatch for state read AFTER an await:
             if (props.watch) {

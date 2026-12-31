@@ -116,6 +116,7 @@ packages/core/src/
     composable.ts     # useComponentDefaults() Vue composable
     install.ts        # installDefaultsManager() / injectDefaultsManager()
     index.ts          # Barrel exports
+  hydration/          # HydrationStore contract + provideHydrationStore() / injectHydrationStore() (SSR handoff)
   utils/              # Shared utilities (inject, provide, normalizeSlot, isMeaningfulSlotContent, etc.)
     collection/       # Identity + pure mutation semantics, promoted out of defineList
       identity.ts     # resolveItemIdentity() — the itemId -> itemKey -> .id ladder

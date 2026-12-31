@@ -41,6 +41,17 @@ core inversion is:
   `tryInjectNavigationRegistry()` returns `undefined` when no plugin is
   installed (standalone navs fall back to a local empty registry).
 
+**SSR handoff** (#1887): with a `HydrationStore` provided (`@vuecs/core`,
+wired by `@vuecs/nuxt`), a nav whose `data` is a function awaits the
+resolver in `onServerPrefetch`, stores async items under its `useId()` key
+and starts from them in the browser. The hook and `useId()` must run on
+both sides, or every id below shifts. The server renders what
+`store.get()` returns after `set()`, so both first renders share the same
+data; a result the browser already has (a sync cache hit) is held until
+mount for the same reason. Without a store the hook is not registered at all: an awaited but
+not handed over nav would be a hydration mismatch. The registry stays
+empty on the server, because publishing happens in `onMounted`.
+
 A `NavigationRegistryEntry` exposes three reactive handles: `items`
 (full resolved tree; each item carries `.active` + `.activeWithin`),
 `active` (exact active leaf item(s) — read `active.value[0]` for
