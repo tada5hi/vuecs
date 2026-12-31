@@ -8,7 +8,7 @@ import {
 } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 import type { Component } from 'vue';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import type { PaginationMeta } from '@vuecs/pagination';
 import type { TableSortState } from '@vuecs/table';
 import vuecsTableCard, { VCTableCard } from '../../src';
@@ -372,6 +372,113 @@ describe('<VCTableCard>', () => {
             expect(meta.page).toBe(2);
             expect(meta.offset).toBe(10);
             expect(meta.limit).toBe(10);
+        });
+    });
+
+    describe('clampPage', () => {
+        const offsets = (wrapper: ReturnType<typeof mountCard>) => (wrapper.emitted('page') ?? [])
+            .map(([meta]) => (meta as PaginationMeta).offset);
+
+        it('emits `page` for the last page when rows are deleted with several pages left', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 31,
+                limit: 10,
+                offset: 30,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 30 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([20]);
+        });
+
+        it('emits `page` for the first page when the remaining rows fit on one page', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 11,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 10 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([0]);
+
+            await wrapper.setProps({ data: users, offset: 0 });
+
+            expect(wrapper.find('.vc-table-card-footer').exists()).toBe(false);
+            expect(offsets(wrapper)).toEqual([0]);
+        });
+
+        it.each([
+            ['several pages', 25, 20],
+            ['one page', 5, 0],
+        ])('corrects a first load past the end once `busy` ends (%s)', async (_, total, expected) => {
+            const wrapper = mountCard({
+                data: [],
+                total: 0,
+                limit: 10,
+                offset: 90,
+                busy: true,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ total });
+            await flushPromises();
+            expect(offsets(wrapper)).toEqual([]);
+
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+            expect(offsets(wrapper)).toEqual([expected]);
+        });
+
+        it('keeps the loading state while a correction is pending', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                filtered: true,
+                clampPage: true,
+            });
+
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(false);
+            expect(wrapper.find('table').exists()).toBe(true);
+        });
+
+        it('emits nothing for a `total` of 0', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 11,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 0 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([]);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
+        it('corrects nothing by default', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+            });
+
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([]);
+            expect(wrapper.find('.vc-table-card-footer').exists()).toBe(false);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
         });
     });
 

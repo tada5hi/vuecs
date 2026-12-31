@@ -135,6 +135,22 @@ The search box is opt-in through `searchable` rather than inferred from a bound 
 
 The footer renders `<VCPagination>` when `total > limit` (and `limit > 0`). Page clicks emit `page` with `VCPagination`'s `load` payload (`{ page, offset, limit, total }`) — pass it straight to your loader.
 
+Deleting the last row of the last page, or opening a bookmarked page that no longer exists, leaves `offset` past the end. Set `clamp-page` to have the card emit one `page` event for the last valid page, also when the remaining rows fit on a single page:
+
+```vue
+<VCTableCard
+    :data="data"
+    :total="total"
+    :limit="limit"
+    :offset="offset"
+    :busy="busy"
+    clamp-page
+    @page="onPage"
+/>
+```
+
+The rules are those of [`<VCPagination>`](/components/pagination#keeping-the-page-in-range): a correction is held while `busy`, and a `total` of `0` never triggers one. Until the corrected page arrives, an empty card keeps its skeleton rows instead of flashing the empty state, so handle the `page` event whenever you set `clamp-page`.
+
 ## Table options
 
 Every attribute other than `class` / `style` is forwarded to `<VCTable>`, so table options and listeners need no card prop. `class` and `style` stay on the card root. This includes `id`, `data-*` (e.g. `data-testid`) and `aria-*`: they land on the `<table>`, not the card root — wrap the card in your own element if you need a hook on the frame.
@@ -189,6 +205,7 @@ Every slot that isn't the card's own (`actions`, `aside`, `empty`, `noResults`) 
 | `total` | `number` | `0` | Total number of records. |
 | `limit` | `number` | `0` | Page size. `0` hides the pagination. |
 | `offset` | `number` | `0` | Offset of the current page. |
+| `clampPage` | `boolean` | `false` | Emit one `page` for the last valid page when `offset` points past it. See [Pagination](#pagination). |
 | `themeClass` | `Partial<TableCardThemeClasses>` | — | Per-instance class overrides. |
 | `themeVariant` | `VariantValues` | — | Per-instance variant values. |
 
@@ -200,7 +217,7 @@ Any other attribute or listener is forwarded to `<VCTable>` — see [Table optio
 |---|---|---|
 | `update:search` | `string` | Debounced search text. |
 | `update:sort` | `TableSortState` | A sortable header was clicked. |
-| `page` | `PaginationMeta` | A page was picked — `VCPagination`'s `load` payload. |
+| `page` | `PaginationMeta` | A page was picked, or `clampPage` corrected an out-of-range `offset` — `VCPagination`'s `load` payload. |
 | `reset` | — | The `noResults` action was clicked (or the `#noResults` slot called `reset()`). |
 
 ### Slots

@@ -1,5 +1,10 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps } from 'vue';
+import {
+    computed,
+    defineComponent,
+    h,
+    mergeProps,
+} from 'vue';
 import type {
     Component,
     ExtractPublicPropTypes,
@@ -27,7 +32,7 @@ import {
     VCEmptyState,
 } from '@vuecs/elements';
 import { VCFormInput } from '@vuecs/forms';
-import { VCPagination } from '@vuecs/pagination';
+import { VCPagination, calculatePage, calculatePagesTotal } from '@vuecs/pagination';
 import type { PaginationMeta } from '@vuecs/pagination';
 import { VCTable } from '@vuecs/table';
 import type {
@@ -73,6 +78,12 @@ const tableCardProps = {
     limit: { type: Number, default: 0 },
     /** Offset of the current page. */
     offset: { type: Number, default: 0 },
+    /**
+     * When true, an `offset` past the last page (e.g. after rows were deleted) emits one `page` for
+     * the last valid page, also when the remaining rows fit on one page. Held while `busy`; a `total`
+     * of `0` never emits. Until the corrected page arrives, an empty card shows its loading state.
+     */
+    clampPage: { type: Boolean, default: false },
     ...themableProps<TableCardThemeClasses>(),
 };
 
@@ -163,6 +174,13 @@ const VCTableCard = defineComponent({
 
         const reset = () => emit('reset');
 
+        // `<VCPagination>` corrects the page, so it has to stay mounted for
+        // this case even when the rows fit on one page.
+        const clampPending = computed(() => props.clampPage &&
+            props.limit > 0 &&
+            props.total > 0 &&
+            calculatePage(props) > calculatePagesTotal(props));
+
         const renderHeader = (classes: TableCardThemeClasses): VNodeChild => {
             const heading: VNodeChild[] = [];
 
@@ -208,8 +226,11 @@ const VCTableCard = defineComponent({
 
         const renderMain = (): VNodeChild => {
             // `busy` wins: an empty `data` during the first load (or a
-            // reload) shows skeleton rows, never the empty state.
-            if (!props.busy && props.data.length === 0) {
+            // reload) shows skeleton rows, never the empty state. A pending
+            // page correction counts as busy: there are rows on another page.
+            const busy = props.busy || (clampPending.value && props.data.length === 0);
+
+            if (!busy && props.data.length === 0) {
                 if (props.filtered) {
                     return slots.noResults ?
                         slots.noResults({ reset }) as VNodeChild :
@@ -237,7 +258,7 @@ const VCTableCard = defineComponent({
                 data: props.data,
                 columns: props.columns,
                 sort: props.sort,
-                busy: props.busy,
+                busy,
                 placeholder: true,
                 'onUpdate:sort': (value: TableSortState) => emit('update:sort', value),
             }), tableSlots);
@@ -254,7 +275,7 @@ const VCTableCard = defineComponent({
                 body.push(h('div', { class: classes.aside || undefined }, aside as VNode[]));
             }
 
-            const paginated = props.limit > 0 && props.total > props.limit;
+            const paginated = props.limit > 0 && (props.total > props.limit || clampPending.value);
 
             return h(VCCard, {
                 class: [classes.root || undefined, attrs.class],
@@ -268,6 +289,7 @@ const VCTableCard = defineComponent({
                         limit: props.limit,
                         offset: props.offset,
                         busy: props.busy,
+                        clampPage: props.clampPage,
                         onLoad: (meta: PaginationMeta) => emit('page', meta),
                     })) :
                     null,
