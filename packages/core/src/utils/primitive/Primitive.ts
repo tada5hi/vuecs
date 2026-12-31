@@ -46,37 +46,31 @@ export const VCPrimitive = defineComponent({
         },
     },
     setup(props, { attrs, slots }) {
-        const asTag = props.asChild ? 'template' : props.as;
+        // Resolved on every render, not once in setup, so a later change of
+        // `as` / `asChild` switches the rendering mode too.
+        return () => {
+            const { as } = props;
 
-        if (typeof asTag === 'string' && SELF_CLOSING_TAGS.includes(asTag)) {
-            return () => {
-                const ariaDisabled = ariaDisabledAttr(asTag, attrs);
+            if (props.asChild || as === 'template') {
+                return h(Slot, attrs, { default: slots.default });
+            }
 
-                return h(asTag, ariaDisabled ? { ...attrs, 'aria-disabled': ariaDisabled } : attrs);
-            };
-        }
+            const isSelfClosing = typeof as === 'string' && SELF_CLOSING_TAGS.includes(as);
+            const unsafe = !isSelfClosing && isUnsafeAs(as);
 
-        if (asTag !== 'template') {
-            return () => {
-                const unsafe = isUnsafeAs(props.as);
+            if (unsafe) {
+                warnUnsafeAs(as);
+            }
 
-                if (unsafe) {
-                    warnUnsafeAs(props.as);
-                }
+            const tag = unsafe ? 'div' : as;
+            // Native `disabled` only works on form controls, so expose it
+            // with `aria-disabled` elsewhere.
+            const ariaDisabled = ariaDisabledAttr(tag, attrs);
+            const tagAttrs = ariaDisabled ? { ...attrs, 'aria-disabled': ariaDisabled } : attrs;
 
-                const tag = unsafe ? 'div' : props.as;
-                // Native `disabled` only works on form controls, so expose it
-                // with `aria-disabled` elsewhere.
-                const ariaDisabled = ariaDisabledAttr(tag, attrs);
-
-                return h(
-                    tag,
-                    ariaDisabled ? { ...attrs, 'aria-disabled': ariaDisabled } : attrs,
-                    { default: slots.default },
-                );
-            };
-        }
-
-        return () => h(Slot, attrs, { default: slots.default });
+            return isSelfClosing ?
+                h(tag, tagAttrs) :
+                h(tag, tagAttrs, { default: slots.default });
+        };
     },
 });

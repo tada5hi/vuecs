@@ -230,7 +230,7 @@ For pagination-style "windowed" lists where the visible items shift but the unde
 
 This pairs with the uniform-root-shape rule above — both are needed for clean reconciliation through Slot.
 
-### `Tree` — upstream defects worked around (reka-ui 2.10.1)
+### `Tree` — upstream defects worked around (reka-ui 2.10.1, re-checked on 2.13.2)
 
 Found while building `@vuecs/tree` (plan 042). Sources:
 `node_modules/reka-ui/src/Tree/{TreeRoot,TreeItem}.vue` + `utils.ts`, and
@@ -239,13 +239,13 @@ upstream; **re-verify every row on a reka-ui bump.**
 
 | # | Upstream behaviour | Effect | How `@vuecs/tree` avoids it |
 |---|---|---|---|
-| 1 | `TreeRoot`'s internal `flatten()` recurses on a hard-coded `item.children`, ignoring the `getChildren` prop | `propagateSelect` silently selects nothing for a consumer whose children live under another key | Reka's selection is never fed. vuecs's own `buildTreeIndex` walks the **injected** resolver; the literal `children` appears nowhere in the cascade kernel |
+| 1 | `flatten()` recursed on a hard-coded `item.children`, ignoring the `getChildren` prop | `propagateSelect` silently selected nothing for a consumer whose children live under another key | **Fixed upstream** (`getDescendants(item, getChildren)`). vuecs keeps its own `buildTreeIndex` cascade because of row 2 |
 | 2 | `handleBubbleSelect` resolves parents out of the *visible* flattened list | A **collapsed** parent never updates when its children change | `normalize()` iterates the whole index; `expanded` is not an input to it |
-| 3 | `TreeRoot.handleKeydown` feeds *every* `event.key` into `refAutoReset('', 1000)` with no modifier/arrow filtering | ArrowDown appends the literal string `'ArrowDown'` to the typeahead buffer | **Not fixable from outside** — inherited. Documented as a known limit |
-| 4 | `loop` is never forwarded to `RovingFocusGroup` | Focus can't wrap at the ends of the tree | Inherited; documented |
+| 3 | `TreeRoot.handleKeydown` fed *every* `event.key` into the typeahead buffer | ArrowDown appended the literal string `'ArrowDown'` | **Fixed upstream**: only single characters without Alt / Ctrl / Meta count since 2.13 |
+| 4 | `loop` was never forwarded to `RovingFocusGroup` | Focus couldn't wrap at the ends of the tree | **Fixed upstream**; forwarded as `VCTree` `loop` (`packages/tree/src/components/Tree.vue`) |
 | 5 | `*` (expand all siblings, in the APG TreeView pattern) is unimplemented | Missing keyboard affordance | Inherited; documented |
 | 6 | `firstValue` (the range anchor) is only assigned in `onSelectItem`'s `'replace'` branch, unreachable under the default `selectionBehavior: 'toggle'` | Shift+**Arrow** range-select is dead upstream | vuecs runs its own `useSelectionMachine` range anchor; Shift+**click** works, Shift+Arrow is out of v1 scope |
-| 7 | `selectedKeys` computes `[props.getKey(modelValue ?? {})]` in single mode, and `modelValue` initialises to `undefined` | Reka calls the consumer's key resolver with a **phantom `{}`** on every render — `(i) => i.id.toString()` throws `TypeError` at mount | The Reka-facing `getKey` reads a `WeakMap<object, string>` built by `buildTreeIndex` and never reaches the consumer's resolver |
+| 7 | **Fixed in 2.13** (an unset model yields `[]`). Before: `selectedKeys` computed `[props.getKey(modelValue ?? {})]` in single mode, and `modelValue` initialises to `undefined` | Reka calls the consumer's key resolver with a **phantom `{}`** on every render — `(i) => i.id.toString()` throws `TypeError` at mount | The Reka-facing `getKey` reads a `WeakMap<object, string>` built by `buildTreeIndex` and never reaches the consumer's resolver |
 | 8 | `useVModel(props, 'expanded', emits, { passive: (props.expanded === undefined) })` is evaluated **once at setup** | A render path that omits `:expanded` silently hands expansion back to Reka's internal state — no error, no type failure | `<VCTree>` **always** binds `:expanded`, passing its own ref when the consumer binds nothing. Pinned by a spec |
 
 **`asChild` precedence is the mechanism, and it's undocumented.**
@@ -265,16 +265,16 @@ child's own props; since 2.12 (#3342) it drops `ref` only from the merged copy,
 so the child's template ref stays bound. `@vuecs/tree` still reaches the
 element through the collection.
 
-Upstream issues to file: 1, 2, 3, 4, 5.
+Upstream issues to file: 2, 5.
 
-### In-tree `VCPrimitive` port ↔ upstream `Primitive` (synced to reka-ui 2.12)
+### In-tree `VCPrimitive` port ↔ upstream `Primitive` (synced to reka-ui 2.13.2)
 
 `@vuecs/core` ports `Primitive` instead of depending on `reka-ui`, so upstream
 fixes don't arrive with a bump — re-diff these files on every Reka release.
 
 | Upstream (`node_modules/reka-ui/src/…`) | vuecs (`packages/core/src/utils/primitive/…`) | Difference |
 |---|---|---|
-| `Primitive/Primitive.ts` → `Primitive` | `Primitive.ts` → `VCPrimitive` | `as` also accepts `Function` (functional components, #1644). Reads `props` / `attrs` through the setup context, not `getCurrentInstance()` + `toRaw` (upstream's per-instance perf tweak, not ported). |
+| `Primitive/Primitive.ts` → `Primitive` | `Primitive.ts` → `VCPrimitive` | `as` also accepts `Function` (functional components, #1644). Reads `props` / `attrs` through the setup context, not `getCurrentInstance()` + `toRaw` (upstream's per-instance perf tweak, not ported). Both resolve the rendering mode on every render (2.13, #3580). |
 | `Primitive/Primitive.ts` → `hasTemplate`, `isTemplateObject`, `isSafeTag`, `isUnsafeAs`, `warnUnsafeAs` (2.12, #3271) | `safe-as.ts` (same names) | Object checks go through `isObject()` (excludes arrays; an array is not a template object either way). Dev check reads `globalThis.process?.env?.NODE_ENV`, so the warning isn't stripped at build time; the message is prefixed `[vuecs] VCPrimitive`. A function `as` is never a template object. |
 | `shared/disabledAttr.ts` → `isPlainTag`, `ariaDisabledAttr` (2.12, #3370 / #3327) | `disabled.ts` (same names) | Same rules. `disabledAttr()` (the prop-side helper Reka parts call) is not ported — no vuecs part needs it yet. Divergence: `VCPrimitive` also applies `ariaDisabledAttr` in the self-closing branch (`img`, `area`), which upstream 2.12 skips. |
 | `Primitive/Slot.ts` → `renderSlotChild` + `Slot` | `Slot.ts` → `Slot` (`VCPrimitiveSlot`) | Logic is identical (ref dropped from the merged copy only, #3342; `disabled: false` dropped on a plain child; `aria-disabled` added). vuecs keeps a separate `Slot` component instead of upstream's inlined `renderSlotChild`, so an `asChild` `VCPrimitive` costs two instances. |
@@ -328,7 +328,7 @@ Reka UI is **the natural lower layer** for vuecs's missing overlay/menu/tabs/acc
 
 When Reka UI ships major versions, review for:
 - New primitives that close gaps in our roadmap (Splitter, Editable, Toolbar) — Tree, Stepper and Toast are now wrapped (`@vuecs/tree`, `@vuecs/navigation`, `@vuecs/overlays`)
-- **`Tree` fixes** — the eight divergences in [`Tree` — upstream defects worked around](#tree--upstream-defects-worked-around-reka-ui-2101). A "fix" to `asChild` merge precedence in particular would silently break `@vuecs/tree`'s ARIA
+- **`Tree` fixes** — the eight divergences in [`Tree` — upstream defects worked around](#tree--upstream-defects-worked-around-reka-ui-2101-re-checked-on-2132). A "fix" to `asChild` merge precedence in particular would silently break `@vuecs/tree`'s ARIA
 - API changes to `Primitive` / `asChild` (the slot-as-element pattern is still evolving)
 - `ConfigProvider` changes — new props must be added to the getters in `packages/core/src/config/translations.ts`, and its `setup()` must stay props-only (see 2.12 translations above)
 - Composable additions (especially anything around virtualization, drag, or keyboard interaction)
