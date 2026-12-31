@@ -528,7 +528,8 @@ describe('<VCTableCard>', () => {
             });
 
             expect(wrapper.find('.vc-empty-state').exists()).toBe(false);
-            expect(wrapper.find('table').exists()).toBe(true);
+            expect(wrapper.find('table').attributes('aria-busy')).toBe('true');
+            expect(wrapper.find('tbody.vc-table-placeholder-body').exists()).toBe(true);
         });
 
         it('emits nothing for a `total` of 0', async () => {
