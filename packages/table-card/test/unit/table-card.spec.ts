@@ -517,42 +517,52 @@ describe('<VCTableCard>', () => {
             expect(wrapper.text()).toContain('Alice');
         });
 
-        it('requests a correction once when a failed load rolls back an optimistic offset', async () => {
-            const busy = ref(false);
-            const offset = ref(10);
-            const onPage = vi.fn((meta: PaginationMeta) => {
-                busy.value = true;
-                offset.value = meta.offset;
-
-                // Bounded, so a regression fails the assertion instead of hanging.
-                if (onPage.mock.calls.length < 5) {
-                    setTimeout(() => {
-                        offset.value = 10;
-                        busy.value = false;
-                    });
-                }
+        it.each([
+            ['together with `busy`', false],
+            ['after `busy` ended', true],
+        ])('requests a correction once when a failed load rolls back an optimistic offset %s', async (_, separately) => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
             });
-            const Host = defineComponent({
-                setup: () => () => h(Card, {
-                    columns,
-                    data: [],
-                    total: 5,
-                    limit: 10,
-                    offset: offset.value,
-                    busy: busy.value,
-                    clampPage: true,
-                    onPage,
-                }),
-            });
-            const wrapper = mount(Host, { global: { plugins: [...plugins] } });
 
-            for (let i = 0; i < 6; i++) {
-                await flushPromises();
+            expect(offsets(wrapper)).toEqual([0]);
+
+            // The parent applies the page right away, then its load fails.
+            await wrapper.setProps({ busy: true, offset: 0 });
+
+            if (separately) {
+                await wrapper.setProps({ busy: false });
+                await wrapper.setProps({ offset: 10 });
+            } else {
+                await wrapper.setProps({ busy: false, offset: 10 });
             }
 
-            expect(onPage).toHaveBeenCalledTimes(1);
-            expect(offset.value).toBe(10);
+            expect(offsets(wrapper)).toEqual([0]);
             expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
+        it('requests the same correction again after a successful load', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ busy: true });
+            await wrapper.setProps({
+                busy: false, 
+                offset: 0, 
+                data: users, 
+            });
+            await wrapper.setProps({ offset: 10, data: [] });
+
+            expect(offsets(wrapper)).toEqual([0, 0]);
         });
 
         it('keeps the loading state while a correction is pending', () => {
