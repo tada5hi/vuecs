@@ -1,4 +1,12 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/filters/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/filters
+
+</div>
 
 Filter panel and filter state for [vuecs](https://github.com/tada5hi/vuecs): layout, panel, field, search, select and segmented choice, with state in memory or the route query.
 

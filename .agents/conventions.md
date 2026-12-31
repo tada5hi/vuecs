@@ -409,7 +409,7 @@ related controls into a single labeled row.
 3. Add entry to `release-please-config.json` and `.release-please-manifest.json`
 4. Add `@vuecs/core` as both `devDependencies` and `peerDependencies` if the package uses the theme system
 5. Add a thin `README.md` (one paragraph + install snippet + link to the docs page)
-   and copy `docs/src/public/logo.svg` to `assets/logo.svg`, listed in `files` as `assets/*.svg`
+   and copy `docs/src/public/logo.svg` to `assets/logo.svg`, listed in `files` as `assets/*.svg`; the README shows it above the title through its `raw.githubusercontent.com` URL, since npm needs an absolute one
 6. **Add documentation to the VitePress site:**
    - One page in `docs/src/components/<name>.md` (or `docs/src/themes/<name>.md` for theme packages) with a `<Demo>` block + Vue/CSS code-group tabs
    - A demo SFC in `docs/src/.vitepress/theme/demos/<Name>.vue`

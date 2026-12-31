@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/elements/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/elements
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/elements)](https://www.npmjs.com/package/@vuecs/elements)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **The atomic building blocks of [vuecs](https://github.com/tada5hi/vuecs).** Small, presentation-only elements — each one ≤150 lines, pure CSS or a thin [Reka UI](https://reka-ui.com) wrapper, owning its own theme key.
 

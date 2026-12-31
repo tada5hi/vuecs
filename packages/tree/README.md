@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/tree/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/tree
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/tree)](https://www.npmjs.com/package/@vuecs/tree)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **The tree view of [vuecs](https://github.com/tada5hi/vuecs)** — a nested item list that **selects** rather than navigates (that's `<VCNavItems>` in `@vuecs/navigation`). Built on Reka UI's `TreeRoot` / `TreeItem` for roving focus, typeahead and WAI-ARIA keyboard navigation; vuecs owns selection, expansion and the cascade.
 

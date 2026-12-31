@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/icon/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/icon
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/icon)](https://www.npmjs.com/package/@vuecs/icon)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **`<VCIcon>` — the icon runtime of [vuecs](https://github.com/tada5hi/vuecs).** A thin, vuecs-namespaced wrapper around [`@iconify/vue`](https://iconify.design/docs/icon-components/vue/)'s `<Icon>` that renders any of 200,000+ Iconify icons from a single string prop.
 

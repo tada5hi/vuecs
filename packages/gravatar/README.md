@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/gravatar/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/gravatar
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/gravatar)](https://www.npmjs.com/package/@vuecs/gravatar)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **`<VCGravatar>` — Gravatar avatars for Vue 3**, part of [vuecs](https://github.com/tada5hi/vuecs). Hashes the email client-side, builds the Gravatar URL, and renders through `<VCAvatar>` so you get graceful fallback content for free.
 

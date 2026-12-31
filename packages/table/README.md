@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/table/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/table
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/table)](https://www.npmjs.com/package/@vuecs/table)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **The compound table of [vuecs](https://github.com/tada5hi/vuecs)** — semantic HTML for entity-list pages. Drive it with `:columns` + `:data` for the terse path, or compose the parts by hand for layouts the driver can't express. Both shapes mix freely.
 

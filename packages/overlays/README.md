@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/packages/overlays/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/overlays
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/overlays)](https://www.npmjs.com/package/@vuecs/overlays)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **Eight overlay families for [vuecs](https://github.com/tada5hi/vuecs)** — Modal, AlertDialog, Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Toast — as thin themed wrappers over [Reka UI](https://reka-ui.com) primitives. Reka handles focus traps, dismiss layers, and positioning; vuecs handles the look, through whichever theme you install.
 

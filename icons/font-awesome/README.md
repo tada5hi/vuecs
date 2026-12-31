@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/icons/font-awesome/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/icons-font-awesome
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/icons-font-awesome)](https://www.npmjs.com/package/@vuecs/icons-font-awesome)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **[Font Awesome](https://fontawesome.com) icon preset for [vuecs](https://github.com/tada5hi/vuecs).** One `icons: [fontAwesome()]` entry fills every semantic icon slot in the framework (pagination first/prev/next/last, submit-button create/update, chevrons, close glyphs, …) with Font Awesome 6 Solid names rendered through `<VCIcon>`.
 

@@ -1,8 +1,16 @@
+<div align="center">
+
+<a href="https://github.com/tada5hi/vuecs">
+  <img src="https://raw.githubusercontent.com/tada5hi/vuecs/master/themes/bootstrap/assets/logo.svg" alt="vuecs" width="100" height="100">
+</a>
+
 # @vuecs/theme-bootstrap
 
 [![npm version](https://img.shields.io/npm/v/@vuecs/theme-bootstrap)](https://www.npmjs.com/package/@vuecs/theme-bootstrap)
 [![CI](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml/badge.svg)](https://github.com/Tada5hi/vuecs/actions/workflows/main.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+
+</div>
 
 **The Bootstrap 5 theme for [vuecs](https://github.com/tada5hi/vuecs).** Native Bootstrap classes (`btn btn-primary`, `form-control`, `modal-content`, …) for every vuecs component — drop vuecs into an existing Bootstrap app and it looks like it was always there. No Tailwind anywhere in the stack.
 
