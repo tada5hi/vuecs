@@ -1797,6 +1797,65 @@ describe('VCFormRadioGroup segmented', () => {
     });
 });
 
+describe('VCFormRadioGroup orientation', () => {
+    const options = [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+    ];
+
+    const pressArrow = async (orientation: 'vertical' | 'horizontal' | undefined, key: string) => {
+        const wrapper = mount(VCFormRadioGroup, {
+            props: {
+                modelValue: 'a',
+                options,
+                orientation,
+            },
+            global: { plugins: [themePlugin] },
+            attachTo: document.body,
+        });
+
+        // Reka's RovingFocusItem binds its keydown listener in a post-flush watcher.
+        await nextTick();
+
+        const radio = wrapper.find('button[role="radio"]').element as HTMLElement;
+
+        radio.focus();
+        radio.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+        });
+
+        const emitted = wrapper.emitted('update:modelValue');
+
+        wrapper.unmount();
+        await nextTick();
+
+        return emitted;
+    };
+
+    it('leaves the orientation unset by default', () => {
+        const wrapper = mount(VCFormRadioGroup, {
+            props: { modelValue: 'a', options },
+            global: { plugins: [themePlugin] },
+        });
+
+        expect(wrapper.attributes('data-orientation')).toBeUndefined();
+        expect(wrapper.attributes('aria-orientation')).toBeUndefined();
+    });
+
+    it.each(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])('moves the selection with %s when unset', async (key) => {
+        expect(await pressArrow(undefined, key)).toEqual([['b']]);
+    });
+
+    it.each([
+        ['vertical', 'ArrowDown', 'ArrowRight'],
+        ['horizontal', 'ArrowRight', 'ArrowDown'],
+    ] as const)('moves the selection along one axis when `%s`', async (orientation, along, across) => {
+        expect(await pressArrow(orientation, along)).toEqual([['b']]);
+        expect(await pressArrow(orientation, across)).toBeUndefined();
+    });
+});
+
 describe('VCFormCheckboxGroup options + segmented', () => {
     const segmentedTheme = {
         install: (app: any) => {

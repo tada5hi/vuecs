@@ -221,7 +221,8 @@ export const VCButton = defineComponent({
                     // readers announce "busy" rather than just "disabled".
                     ...(props.loading ? { 'aria-busy': 'true' } : {}),
                 }, attrs),
-                children,
+                // Vue warns about a non-function default slot on a component.
+                typeof renderAs === 'string' ? children : { default: () => children },
             );
         };
     },

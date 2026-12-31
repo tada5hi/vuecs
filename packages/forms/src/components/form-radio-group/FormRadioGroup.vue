@@ -62,10 +62,13 @@ const formRadioGroupProps = {
     required: { type: Boolean, default: false },
     /** Form-field name for HTML form submission. */
     name: { type: String, default: undefined },
-    /** Vuecs convention: vertical-stacked layout (Reka leaves this unset; vuecs styles the column variant in `vc-form-radio-group`). */
+    /**
+     * Restricts arrow-key navigation to one axis; `'horizontal'` also lays the options out in a row.
+     * Unset, the options stack in a column and all four arrow keys move the selection.
+     */
     orientation: {
         type: String as PropType<FormRadioGroupOrientation>,
-        default: 'vertical',
+        default: undefined,
     },
     /** When `true`, arrow-key navigation wraps from last to first item. */
     loop: { type: Boolean, default: true },

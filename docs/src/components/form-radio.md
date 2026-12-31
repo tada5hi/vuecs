@@ -151,7 +151,7 @@ Set `segmented` on the group to render the same radio group as a segmented butto
 |------|------|---------|-------------|
 | `modelValue` | `AcceptableValue` | `undefined` | Currently selected value |
 | `options` | `FormOption[]` | `undefined` | Optional declarative shorthand for compound children |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Layout + arrow-key direction |
+| `orientation` | `'vertical' \| 'horizontal'` | `undefined` | Restricts the arrow keys to one axis; `'horizontal'` also lays the options out in a row. Unset, the options stack and all four arrow keys move the selection, as in the WAI-ARIA radio group pattern — keep it unset when the options wrap |
 | `loop` | `boolean` | `true` | Wrap arrow-key focus from last to first |
 | `segmented` | `boolean` | `false` | Render as a segmented button bar (forces horizontal orientation) |
 | `disabled` | `boolean` | `false` | Disable every item |

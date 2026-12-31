@@ -1,5 +1,13 @@
 <script lang="ts">
-import { defineComponent, h, mergeProps } from 'vue';
+import {
+    computed,
+    defineComponent,
+    h,
+    mergeProps,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import type {
     Component,
     ExtractPublicPropTypes,
@@ -27,7 +35,7 @@ import {
     VCEmptyState,
 } from '@vuecs/elements';
 import { VCFormInput } from '@vuecs/forms';
-import { VCPagination } from '@vuecs/pagination';
+import { VCPagination, calculateOffset, calculatePagesTotal } from '@vuecs/pagination';
 import type { PaginationMeta } from '@vuecs/pagination';
 import { VCTable } from '@vuecs/table';
 import type {
@@ -73,6 +81,13 @@ const tableCardProps = {
     limit: { type: Number, default: 0 },
     /** Offset of the current page. */
     offset: { type: Number, default: 0 },
+    /**
+     * When true, an `offset` past the last row (e.g. after rows were deleted) emits one `page` for
+     * the last valid page. When all rows fit on one page, any `offset` above `0` is corrected. Held while `busy`; a `total`
+     * of `0` never emits. Vuecs convention: the card corrects the page itself instead of forwarding
+     * the prop, because `<VCPagination>` is not rendered for a single page.
+     */
+    clampPage: { type: Boolean, default: false },
     ...themableProps<TableCardThemeClasses>(),
 };
 
@@ -163,6 +178,78 @@ const VCTableCard = defineComponent({
 
         const reset = () => emit('reset');
 
+        /** The page to correct to, or `undefined` while `offset` is in range. */
+        const correction = computed<PaginationMeta | undefined>(() => {
+            const {
+                limit, 
+                offset, 
+                total, 
+            } = props;
+
+            if (!props.clampPage || limit <= 0 || total <= 0) {
+                return undefined;
+            }
+
+            // On a single page only offset 0 is valid: no pagination renders
+            // that would lead back to the rows before it.
+            if (offset < total && (total > limit || offset <= 0)) {
+                return undefined;
+            }
+
+            const page = calculatePagesTotal({ limit, total });
+
+            return {
+                page,
+                offset: calculateOffset({ page, limit }),
+                limit,
+                total: page,
+            };
+        });
+        const correctionKey = computed(() => (correction.value ?
+            `${props.offset}:${correction.value.offset}` :
+            undefined));
+
+        // Each correction is requested once. A failed request leaves `offset`
+        // as it was, and must neither loop nor keep the card loading.
+        const requestedKey = ref<string>();
+        let requestedData: unknown[] | undefined;
+        let requestedLength = 0;
+        const correctionPending = computed(() => correctionKey.value !== undefined &&
+            correctionKey.value !== requestedKey.value);
+
+        const requestCorrection = () => {
+            if (props.busy) {
+                return;
+            }
+
+            if (!correction.value) {
+                // Only new rows prove that the request succeeded: an offset set
+                // optimistically can still be rolled back after a failed load.
+                if (props.data !== requestedData || props.data.length !== requestedLength) {
+                    requestedKey.value = undefined;
+                }
+
+                return;
+            }
+
+            if (!correctionPending.value) {
+                return;
+            }
+
+            requestedKey.value = correctionKey.value;
+            requestedData = props.data;
+            requestedLength = props.data.length;
+            emit('page', correction.value);
+        };
+
+        onMounted(requestCorrection);
+        // `post`: `total`, `offset` and `busy` may change one after another in a flush.
+        watch(
+            [correctionKey, () => props.busy, () => props.data, () => props.data.length],
+            requestCorrection,
+            { flush: 'post' },
+        );
+
         const renderHeader = (classes: TableCardThemeClasses): VNodeChild => {
             const heading: VNodeChild[] = [];
 
@@ -208,8 +295,12 @@ const VCTableCard = defineComponent({
 
         const renderMain = (): VNodeChild => {
             // `busy` wins: an empty `data` during the first load (or a
-            // reload) shows skeleton rows, never the empty state.
-            if (!props.busy && props.data.length === 0) {
+            // reload) shows skeleton rows, never the empty state. A page
+            // correction not requested yet counts as busy, so the empty state
+            // does not flash before the parent starts loading.
+            const busy = props.busy || (correctionPending.value && props.data.length === 0);
+
+            if (!busy && props.data.length === 0) {
                 if (props.filtered) {
                     return slots.noResults ?
                         slots.noResults({ reset }) as VNodeChild :
@@ -237,7 +328,7 @@ const VCTableCard = defineComponent({
                 data: props.data,
                 columns: props.columns,
                 sort: props.sort,
-                busy: props.busy,
+                busy,
                 placeholder: true,
                 'onUpdate:sort': (value: TableSortState) => emit('update:sort', value),
             }), tableSlots);

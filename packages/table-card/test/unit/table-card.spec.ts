@@ -6,9 +6,14 @@ import {
     it,
     vi,
 } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
+import {
+    defineComponent,
+    h,
+    reactive,
+    ref,
+} from 'vue';
 import type { Component } from 'vue';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import type { PaginationMeta } from '@vuecs/pagination';
 import type { TableSortState } from '@vuecs/table';
 import vuecsTableCard, { VCTableCard } from '../../src';
@@ -372,6 +377,262 @@ describe('<VCTableCard>', () => {
             expect(meta.page).toBe(2);
             expect(meta.offset).toBe(10);
             expect(meta.limit).toBe(10);
+        });
+    });
+
+    describe('clampPage', () => {
+        const offsets = (wrapper: ReturnType<typeof mountCard>) => (wrapper.emitted('page') ?? [])
+            .map(([meta]) => (meta as PaginationMeta).offset);
+
+        it('emits `page` for the last page when rows are deleted with several pages left', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 31,
+                limit: 10,
+                offset: 30,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 30 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([20]);
+        });
+
+        it('emits `page` for the first page when the remaining rows fit on one page', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 11,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 10 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([0]);
+
+            await wrapper.setProps({ data: users, offset: 0 });
+
+            expect(wrapper.find('.vc-table-card-footer').exists()).toBe(false);
+            expect(offsets(wrapper)).toEqual([0]);
+        });
+
+        it.each([
+            ['several pages', 25, 20],
+            ['one page', 5, 0],
+        ])('corrects a first load past the end once `busy` ends (%s)', async (_, total, expected) => {
+            const wrapper = mountCard({
+                data: [],
+                total: 0,
+                limit: 10,
+                offset: 90,
+                busy: true,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ total });
+            await flushPromises();
+            expect(offsets(wrapper)).toEqual([]);
+
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+            expect(offsets(wrapper)).toEqual([expected]);
+        });
+
+        it.each([
+            ['one page left, offset past the rows', 5, 5, 0],
+            ['one page left, offset inside the rows', 8, 5, 0],
+            ['several pages left', 24, 25, 20],
+        ])('corrects an offset that is not a multiple of the limit (%s)', async (_, total, offset, expected) => {
+            const wrapper = mountCard({
+                data: [],
+                total,
+                limit: 10,
+                offset,
+                clampPage: true,
+            });
+
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([expected]);
+        });
+
+        it('leaves the loading state when the correction request fails', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 10,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await flushPromises();
+            await wrapper.setProps({ busy: true });
+            expect(wrapper.find('table').attributes('aria-busy')).toBe('true');
+
+            // The load failed: neither `data` nor `offset` changed.
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+            expect(offsets(wrapper)).toEqual([0]);
+        });
+
+        it('shows no empty state between the first load and the correction request', async () => {
+            const states: boolean[] = [];
+            const busy = ref(true);
+            const total = ref(0);
+            const offset = ref(10);
+            const data = ref<User[]>([]);
+            const Host = defineComponent({
+                setup: () => () => h(Card, {
+                    columns,
+                    data: data.value,
+                    total: total.value,
+                    limit: 10,
+                    offset: offset.value,
+                    busy: busy.value,
+                    clampPage: true,
+                    onPage: (meta: PaginationMeta) => {
+                        busy.value = true;
+                        offset.value = meta.offset;
+                    },
+                }, {
+                    empty: () => {
+                        states.push(true);
+
+                        return h('p', 'empty'); 
+                    }, 
+                }),
+            });
+            const wrapper = mount(Host, { global: { plugins: [...plugins] } });
+
+            total.value = 2;
+            busy.value = false;
+            await flushPromises();
+
+            expect(offset.value).toBe(0);
+            data.value = users;
+            busy.value = false;
+            await flushPromises();
+
+            expect(states).toEqual([]);
+            expect(wrapper.text()).toContain('Alice');
+        });
+
+        it.each([
+            ['together with `busy`', false],
+            ['after `busy` ended', true],
+        ])('requests a correction once when a failed load rolls back an optimistic offset %s', async (_, separately) => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            expect(offsets(wrapper)).toEqual([0]);
+
+            // The parent applies the page right away, then its load fails.
+            await wrapper.setProps({ busy: true, offset: 0 });
+
+            if (separately) {
+                await wrapper.setProps({ busy: false });
+                await wrapper.setProps({ offset: 10 });
+            } else {
+                await wrapper.setProps({ busy: false, offset: 10 });
+            }
+
+            expect(offsets(wrapper)).toEqual([0]);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
+        it('requests the same correction again after a load that fills `data` in place', async () => {
+            const data = reactive<User[]>([]);
+            const wrapper = mountCard({
+                data,
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ busy: true });
+            data.push(...users);
+            await wrapper.setProps({ busy: false, offset: 0 });
+            data.length = 0;
+            await wrapper.setProps({ offset: 10 });
+
+            expect(offsets(wrapper)).toEqual([0, 0]);
+        });
+
+        it('requests the same correction again after a successful load', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ busy: true });
+            await wrapper.setProps({
+                busy: false, 
+                offset: 0, 
+                data: users, 
+            });
+            await wrapper.setProps({ offset: 10, data: [] });
+
+            expect(offsets(wrapper)).toEqual([0, 0]);
+        });
+
+        it('keeps the loading state while a correction is pending', () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+                filtered: true,
+                clampPage: true,
+            });
+
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(false);
+            expect(wrapper.find('table').attributes('aria-busy')).toBe('true');
+            expect(wrapper.find('tbody.vc-table-placeholder-body').exists()).toBe(true);
+        });
+
+        it('emits nothing for a `total` of 0', async () => {
+            const wrapper = mountCard({
+                data: users,
+                total: 11,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ data: [], total: 0 });
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([]);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
+        it('corrects nothing by default', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 5,
+                limit: 10,
+                offset: 10,
+            });
+
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([]);
+            expect(wrapper.find('.vc-table-card-footer').exists()).toBe(false);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
         });
     });
 

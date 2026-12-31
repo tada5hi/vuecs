@@ -1541,18 +1541,18 @@ export default function tailwindTheme(): Theme {
                 // Row rhythm is padding + font size on `content`; the toggle
                 // and icon boxes scale with it so the chevron stays optically
                 // centred against the label.
+                // `--vc-tree-trigger-size` belongs on `root`: a leaf's spacer
+                // and the guide rails are siblings of the trigger and read it too.
                 variants: {
                     size: {
                         xs: {
-                            root: '[--vc-tree-row-inset:0.375rem]',
+                            root: '[--vc-tree-row-inset:0.375rem] [--vc-tree-trigger-size:0.75rem]',
                             content: 'px-[var(--vc-tree-row-inset)] py-0.5 text-[0.7rem]',
-                            trigger: '[--vc-tree-trigger-size:0.75rem]',
                             icon: 'h-3 w-3',
                         },
                         sm: {
-                            root: '[--vc-tree-row-inset:0.5rem]',
+                            root: '[--vc-tree-row-inset:0.5rem] [--vc-tree-trigger-size:0.875rem]',
                             content: 'px-[var(--vc-tree-row-inset)] py-0.5 text-xs',
-                            trigger: '[--vc-tree-trigger-size:0.875rem]',
                             icon: 'h-3.5 w-3.5',
                         },
                         md: {
@@ -1560,9 +1560,8 @@ export default function tailwindTheme(): Theme {
                             content: 'px-[var(--vc-tree-row-inset)] py-1 text-sm',
                         },
                         lg: {
-                            root: '[--vc-tree-row-inset:0.75rem]',
+                            root: '[--vc-tree-row-inset:0.75rem] [--vc-tree-trigger-size:1.25rem]',
                             content: 'px-[var(--vc-tree-row-inset)] py-1.5 text-base',
-                            trigger: '[--vc-tree-trigger-size:1.25rem]',
                             icon: 'h-5 w-5',
                         },
                     },
