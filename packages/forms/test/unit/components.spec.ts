@@ -35,10 +35,7 @@ import { default as VCValidationGroup } from '../../src/components/validation-gr
 import type { FieldValidation } from '../../src/components/types';
 
 // Reka's `useSize` (used by Slider) constructs a `ResizeObserver`. jsdom does
-// not implement it. Reka's `SelectTrigger` calls `target.hasPointerCapture`
-// inside its `pointerdown` handler — also missing from jsdom. Both stubs are
-// no-ops; their presence is what matters so the call doesn't throw and abort
-// Reka's open flow.
+// not implement it, so a no-op stub keeps the call from throwing.
 beforeAll(() => {
     if (typeof globalThis.ResizeObserver === 'undefined') {
         globalThis.ResizeObserver = class {
