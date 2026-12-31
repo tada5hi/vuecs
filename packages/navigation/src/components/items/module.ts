@@ -142,6 +142,21 @@ export const VCNavItems = defineComponent({
         // and for a rejected run.
         let resolvedAsync: NavigationItem[] | undefined;
 
+        // While hydrating handed-over items, a result that is already there
+        // (e.g. a browser cache hit) waits until the first render matched.
+        let hydrating = false;
+        let held: NavigationItem[] | undefined;
+
+        const commit = (items: NavigationItem[]) => {
+            if (hydrating) {
+                held = items;
+
+                return;
+            }
+
+            raw.value = items;
+        };
+
         async function run() {
             const token = ++runToken;
             const value = typeof props.data === 'function' ?
@@ -152,7 +167,7 @@ export const VCNavItems = defineComponent({
                 (props.data ?? []);
 
             if (!isPromise(value)) {
-                raw.value = value ?? [];
+                commit(value ?? []);
 
                 return;
             }
@@ -162,7 +177,7 @@ export const VCNavItems = defineComponent({
 
                 if (token === runToken) {
                     resolvedAsync = awaited;
-                    raw.value = awaited;
+                    commit(awaited);
                 }
             } catch (error) {
                 // Without this, a rejected resolver surfaces as an unhandled
@@ -187,6 +202,15 @@ export const VCNavItems = defineComponent({
 
                 if (Array.isArray(handedOver)) {
                     raw.value = handedOver;
+                    hydrating = true;
+
+                    onMounted(() => {
+                        hydrating = false;
+
+                        if (held) {
+                            raw.value = held;
+                        }
+                    });
                 }
 
                 // Registered in the browser too, where it never runs: the hook
@@ -217,6 +241,9 @@ export const VCNavItems = defineComponent({
             // Auto-track: reactive reads in `run` BEFORE the first await retrigger it.
             watchEffect(() => {
                 pending = run();
+
+                // Returned so Vue's error handling sees a synchronous throw.
+                return pending;
             });
 
             // Escape hatch for state read AFTER an await:

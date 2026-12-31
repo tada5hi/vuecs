@@ -131,6 +131,47 @@ describe('VCNavItems server render', () => {
         expect(root.textContent).toBe('Fresh');
     });
 
+    it('hydrates the handed-over items when the browser resolves synchronously', async () => {
+        const server = createStore();
+        const html = await renderToString(buildApp(async () => items, server));
+
+        // e.g. `() => cachedMenu ?? fetchMenu()` with a warm browser cache.
+        const root = hydrate(html, () => [{ name: 'Cached', url: '/cached' }], createStore(server.payload));
+
+        expect(warn).not.toHaveBeenCalled();
+        expect(error).not.toHaveBeenCalled();
+
+        await flushPromises();
+        expect(root.textContent).toBe('Cached');
+    });
+
+    it('reports a resolver that throws synchronously to the app error handler', async () => {
+        const fail = () => {
+            throw new Error('missing menu');
+        };
+        const serverApp = buildApp(fail, createStore());
+        const onServerError = vi.fn();
+
+        serverApp.config.errorHandler = onServerError;
+
+        const html = await renderToString(serverApp);
+
+        expect(html).toContain('vc-nav-items');
+        expect(onServerError).toHaveBeenCalledTimes(1);
+
+        const root = document.createElement('div');
+        const onError = vi.fn();
+
+        root.innerHTML = html;
+        app = buildApp(fail, createStore());
+        app.config.errorHandler = onError;
+        app.mount(root);
+        await flushPromises();
+
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect((onError.mock.calls[0][0] as Error).message).toBe('missing menu');
+    });
+
     it('keeps two navs of one page apart', async () => {
         const store = createStore();
         const build = (target: HydrationStore) => {

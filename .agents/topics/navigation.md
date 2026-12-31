@@ -47,7 +47,8 @@ resolver in `onServerPrefetch`, stores async items under its `useId()` key
 and starts from them in the browser. The hook and `useId()` must run on
 both sides, or every id below shifts. The server renders what
 `store.get()` returns after `set()`, so both first renders share the same
-data. Without a store the hook is not registered at all: an awaited but
+data; a result the browser already has (a sync cache hit) is held until
+mount for the same reason. Without a store the hook is not registered at all: an awaited but
 not handed over nav would be a hydration mismatch. The registry stays
 empty on the server, because publishing happens in `onMounted`.
 

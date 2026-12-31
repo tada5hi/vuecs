@@ -15,6 +15,19 @@ describe('createHydrationStore', () => {
         expect(store.get('other')).toBeUndefined();
     });
 
+    it('treats cleared state as empty', () => {
+        const state = ref<Record<string, unknown> | undefined>({});
+        const store = createHydrationStore(state);
+
+        state.value = undefined;
+
+        expect(store.get('nav')).toBeUndefined();
+
+        store.set('nav', [1]);
+
+        expect(store.get('nav')).toEqual([1]);
+    });
+
     it('throws for a value that cannot be serialized', () => {
         const store = createHydrationStore(ref({}));
         const circular: Record<string, unknown> = {};
