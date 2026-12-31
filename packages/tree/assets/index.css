@@ -61,7 +61,8 @@
  * framework reboot), which also means it outranks Tailwind's `@layer
  * utilities`. A theme writing `h-4 w-4` here would silently lose. Setting
  * `--vc-tree-trigger-size` works from any layer, because nothing else
- * declares it.
+ * declares it. Set it on the row (`treeItem.root`) or above, not on the
+ * trigger: a leaf's spacer and the guide rails read it too.
  */
 .vc-tree-item-trigger {
     display: inline-flex;
@@ -88,11 +89,18 @@
     height: 0.4em;
     border-right: 0.125em solid currentcolor;
     border-bottom: 0.125em solid currentcolor;
+    /*
+     * The arrow is one corner of the centred box, so shift it back by a
+     * quarter of the box's diagonal. `translate` applies before `transform`
+     * and therefore stays in screen axes.
+     */
+    translate: -0.14em 0;
     transform: rotate(-45deg);
-    transition: transform 150ms ease;
+    transition: transform 150ms ease, translate 150ms ease;
 }
 
 .vc-tree-item-trigger[data-state="open"] .vc-tree-item-trigger-icon {
+    translate: 0 -0.14em;
     transform: rotate(45deg);
 }
 
