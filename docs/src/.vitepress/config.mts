@@ -12,7 +12,7 @@ export default defineConfig({
         ['link', {
             rel: 'icon', 
             type: 'image/svg+xml', 
-            href: '/logo.svg', 
+            href: '/favicon.svg', 
         }],
         ['meta', { name: 'theme-color', content: '#3b82f6' }],
         ['meta', { property: 'og:type', content: 'website' }],
