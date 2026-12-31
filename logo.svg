@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="vc-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#06b6d4"/>
-    </linearGradient>
-  </defs>
-  <path d="M8 12h12l12 24 12-24h12L36 56h-8L8 12z" fill="url(#vc-grad)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img"><title>vuecs</title><g transform="translate(10.08 -7.27) scale(0.972) rotate(35 60 60)"><path d="M42 40C22 33 7 46 2 78C15 66 28 65 38 67Z" fill="#0d9488"/><path d="M38 82C27 89 22 100 22 115C34 112 45 105 52 98Z" fill="#0d9488"/><g transform="matrix(-1 0 0 1 120 0)"><path d="M42 40C22 33 7 46 2 78C15 66 28 65 38 67Z" fill="#0f8078"/><path d="M38 82C27 89 22 100 22 115C34 112 45 105 52 98Z" fill="#0f8078"/></g><path d="M60 4C71 4 74 14 72 22L69 34H51L48 22C46 14 49 4 60 4Z" fill="#0d9488"/><circle cx="52.5" cy="15" r="2.8" fill="#fff"/><circle cx="67.5" cy="15" r="2.8" fill="#fff"/><clipPath id="vuecs-logo-shell"><path d="M60 28C80 28 91 44 90 64C88 84 78 97 67 104C62 107 58 107 53 104C42 97 32 84 30 64C29 44 40 28 60 28Z"/></clipPath><g clip-path="url(#vuecs-logo-shell)"><path d="M60 28C80 28 91 44 90 64C88 84 78 97 67 104C62 107 58 107 53 104C42 97 32 84 30 64C29 44 40 28 60 28Z" fill="#dbeafe"/><path d="M49 20H71L74 40L68 48H52L46 40Z" fill="#0891b2"/><path d="M52 52H68L76 65L68 78H52L44 65Z" fill="#3b82f6"/><path d="M52 82H68L73 90L66 112H54L47 90Z" fill="#0d9488"/><path d="M45 20L42 41L49 50L41 63H20V20ZM75 20L78 41L71 50L79 63H100V20Z" fill="#3b82f6"/><path d="M20 67H41L49 80L43 89L50 112H20ZM100 67H79L71 80L77 89L70 112H100Z" fill="#0891b2"/></g></g></svg>
