@@ -38,8 +38,8 @@ produces baselines that won't match the Ubuntu CI runner. The update
 workflow runs in the same Ubuntu environment as the compare workflow,
 so the two stay aligned. Local iteration uses Docker — pin the image
 tag to the exact Playwright version locked in `package-lock.json`
-(e.g. `mcr.microsoft.com/playwright:v1.59.1-jammy` while
-`@playwright/test@1.59.1` is locked). A mismatched image ships a
+(e.g. `mcr.microsoft.com/playwright:v1.66.1-jammy` while
+`@playwright/test@1.66.1` is locked). A mismatched image ships a
 different Chromium build + font stack, defeating the whole point of
 matching CI.
 
