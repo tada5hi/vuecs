@@ -34,6 +34,37 @@ describe('usePrimitiveElement', () => {
         expect(wrapper.element.tagName).toBe('SECTION');
     });
 
+    it('follows the root when the rendering mode changes after mount', async () => {
+        let current: () => Element | null | undefined = () => undefined;
+
+        const Wrapper = defineComponent({
+            props: { asChild: { type: Boolean, default: false } },
+            setup(props) {
+                const { primitiveElement, currentElement } = usePrimitiveElement();
+
+                current = () => currentElement.value;
+
+                return () => h(
+                    VCPrimitive,
+                    { ref: primitiveElement, asChild: props.asChild },
+                    { default: () => h('button') },
+                );
+            },
+        });
+
+        const wrapper = mount(Wrapper);
+
+        expect(current()?.tagName).toBe('DIV');
+
+        await wrapper.setProps({ asChild: true });
+        expect(current()?.tagName).toBe('BUTTON');
+        expect(current()).toBe(wrapper.element);
+
+        await wrapper.setProps({ asChild: false });
+        expect(current()?.tagName).toBe('DIV');
+        expect(current()).toBe(wrapper.element);
+    });
+
     it('returns null when no ref has been assigned', () => {
         const Wrapper = defineComponent({
             setup() {

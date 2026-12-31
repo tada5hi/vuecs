@@ -279,7 +279,7 @@ fixes don't arrive with a bump — re-diff these files on every Reka release.
 | `shared/disabledAttr.ts` → `isPlainTag`, `ariaDisabledAttr` (2.12, #3370 / #3327) | `disabled.ts` (same names) | Same rules. `disabledAttr()` (the prop-side helper Reka parts call) is not ported — no vuecs part needs it yet. Divergence: `VCPrimitive` also applies `ariaDisabledAttr` in the self-closing branch (`img`, `area`), which upstream 2.12 skips. |
 | `Primitive/Slot.ts` → `renderSlotChild` + `Slot` | `Slot.ts` → `Slot` (`VCPrimitiveSlot`) | Logic is identical (ref dropped from the merged copy only, #3342; `disabled: false` dropped on a plain child; `aria-disabled` added). vuecs keeps a separate `Slot` component instead of upstream's inlined `renderSlotChild`, so an `asChild` `VCPrimitive` costs two instances. |
 | `shared/renderSlotFragments.ts` | `render-slot-fragments.ts` | None. |
-| `Primitive/usePrimitiveElement.ts` | `use-primitive-element.ts` | `unrefElement` inlined; `currentElement` typed `Element` (Reka: `HTMLElement`). |
+| `Primitive/usePrimitiveElement.ts` | `use-primitive-element.ts` | `unrefElement` inlined; `currentElement` typed `Element` (Reka: `HTMLElement`) and refreshed in `onUpdated` when `as` / `asChild` swaps the root. |
 
 Forwarded 2.12 props: `PinInputRoot.requireComplete` → `VCFormPin`
 `requireComplete` (`packages/forms/src/components/form-pin/FormPin.vue`);

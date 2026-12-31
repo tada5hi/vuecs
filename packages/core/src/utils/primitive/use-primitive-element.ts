@@ -1,4 +1,10 @@
-import { computed, ref } from 'vue';
+import {
+    computed,
+    getCurrentInstance,
+    onUpdated,
+    ref,
+    triggerRef,
+} from 'vue';
 import type { ComponentPublicInstance, Ref } from 'vue';
 
 type ElementOrComponent = Element | ComponentPublicInstance | null | undefined;
@@ -32,16 +38,17 @@ function unrefElement(elRef: Ref<ElementOrComponent>): Element | null | undefine
  * `<template>` (via `asChild`).
  *
  * Mirrors reka-ui's `usePrimitiveElement` (MIT,
- * https://github.com/unovue/reka-ui) with two intentional vuecs deltas:
+ * https://github.com/unovue/reka-ui) with three intentional vuecs deltas:
  * - `unrefElement` is inlined so `@vuecs/core` stays zero-dep beyond Vue.
  * - `currentElement` is typed as `Element | null | undefined` (Reka uses
  *   `HTMLElement`). `VCPrimitive` accepts `as="svg"` from its `AsTag`
  *   union, which resolves to `SVGElement`/`Element`, not `HTMLElement`.
  *   This also matches `useForwardExpose`'s `currentElement` convention.
+ * - `currentElement` follows a root swapped by a later `as` / `asChild` change.
  */
 export function usePrimitiveElement<T extends ComponentPublicInstance>() {
     const primitiveElement = ref<T | null>(null);
-    const currentElement = computed<Element | null | undefined>(() => {
+    const resolveElement = (): Element | null | undefined => {
         const raw = primitiveElement.value;
         const $el = raw?.$el as Node | null | undefined;
 
@@ -50,7 +57,18 @@ export function usePrimitiveElement<T extends ComponentPublicInstance>() {
         }
 
         return unrefElement(primitiveElement as Ref<ElementOrComponent>);
-    });
+    };
+    const currentElement = computed(() => resolveElement());
+
+    // `$el` isn't reactive: when `as` / `asChild` changes, the primitive swaps
+    // its root while the ref keeps holding the same instance.
+    if (getCurrentInstance()) {
+        onUpdated(() => {
+            if (currentElement.value !== resolveElement()) {
+                triggerRef(primitiveElement);
+            }
+        });
+    }
 
     return {
         primitiveElement,
