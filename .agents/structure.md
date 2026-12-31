@@ -69,7 +69,7 @@ vuecs/
       components/     # One page per component (Vue + CSS code-group tabs)
       themes/
       nuxt/
-      public/         # CNAME, logo.svg, favicon.svg, social-preview.png (og:image + GitHub social preview), logo-{tailwind,bootstrap,bulma}.svg (theme-coloured shells)
+      public/         # CNAME, logo.svg, favicon.svg, social-preview.png (og:image + GitHub social preview)
   .github/
     actions/          # Reusable composite actions (install, build)
     workflows/        # CI (main.yml), release (release.yml), docs deploy (docs.yml)
@@ -86,6 +86,7 @@ packages/<name>/
     components/       # Vue components (.ts render functions or .vue SFCs)
     type.ts / types.ts  # Only type/interface declarations
     constants.ts      # const/enum runtime values (if needed)
+  assets/             # logo.svg (published; copy of docs/src/public/logo.svg, themes carry their own colours) + source CSS
   dist/               # Build output (gitignored)
     index.mjs         # ESM bundle
     index.d.ts        # Type declarations
