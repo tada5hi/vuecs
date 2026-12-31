@@ -83,7 +83,7 @@ const tableCardProps = {
     offset: { type: Number, default: 0 },
     /**
      * When true, an `offset` past the last row (e.g. after rows were deleted) emits one `page` for
-     * the last valid page, also when the remaining rows fit on one page. Held while `busy`; a `total`
+     * the last valid page. When all rows fit on one page, any `offset` above `0` is corrected. Held while `busy`; a `total`
      * of `0` never emits. Vuecs convention: the card corrects the page itself instead of forwarding
      * the prop, because `<VCPagination>` is not rendered for a single page.
      */
@@ -216,13 +216,19 @@ const VCTableCard = defineComponent({
             correctionKey.value !== requestedKey.value);
 
         const requestCorrection = () => {
+            // An offset seen while busy may still be rolled back (optimistic
+            // update, failed load), so it must not reset the requested key.
+            if (props.busy) {
+                return;
+            }
+
             if (!correction.value) {
                 requestedKey.value = undefined;
 
                 return;
             }
 
-            if (props.busy || !correctionPending.value) {
+            if (!correctionPending.value) {
                 return;
             }
 

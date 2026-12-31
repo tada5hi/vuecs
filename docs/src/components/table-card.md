@@ -150,7 +150,9 @@ Deleting the last row of the last page, or opening a bookmarked page that no lon
 />
 ```
 
-The rules are those of [`<VCPagination>`](/components/pagination#keeping-the-page-in-range): a correction is held while `busy`, and a `total` of `0` never triggers one. Each correction is requested once: if the load behind it fails, the card shows its empty state and does not retry. Set `busy` as soon as `page` arrives, and an empty card with `columns` keeps its skeleton rows until the corrected page is there.
+When all rows fit on one page, any `offset` above `0` is corrected, even if it still points at a row: no pagination renders that would lead back to the rows before it.
+
+Otherwise the rules are those of [`<VCPagination>`](/components/pagination#keeping-the-page-in-range): a correction is held while `busy`, and a `total` of `0` never triggers one. Each correction is requested once: if the load behind it fails, the card shows its empty state and does not retry. Set `busy` as soon as `page` arrives, and an empty card with `columns` keeps its skeleton rows until the corrected page is there.
 
 ## Table options
 
@@ -206,7 +208,7 @@ Every slot that isn't the card's own (`actions`, `aside`, `empty`, `noResults`) 
 | `total` | `number` | `0` | Total number of records. |
 | `limit` | `number` | `0` | Page size. `0` hides the pagination. |
 | `offset` | `number` | `0` | Offset of the current page. |
-| `clampPage` | `boolean` | `false` | Emit one `page` for the last valid page when `offset` points past the last row. See [Pagination](#pagination). |
+| `clampPage` | `boolean` | `false` | Emit one `page` for the last valid page when `offset` points past the last row, or is above `0` while all rows fit on one page. See [Pagination](#pagination). |
 | `themeClass` | `Partial<TableCardThemeClasses>` | — | Per-instance class overrides. |
 | `themeVariant` | `VariantValues` | — | Per-instance variant values. |
 

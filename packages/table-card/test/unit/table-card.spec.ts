@@ -517,6 +517,44 @@ describe('<VCTableCard>', () => {
             expect(wrapper.text()).toContain('Alice');
         });
 
+        it('requests a correction once when a failed load rolls back an optimistic offset', async () => {
+            const busy = ref(false);
+            const offset = ref(10);
+            const onPage = vi.fn((meta: PaginationMeta) => {
+                busy.value = true;
+                offset.value = meta.offset;
+
+                // Bounded, so a regression fails the assertion instead of hanging.
+                if (onPage.mock.calls.length < 5) {
+                    setTimeout(() => {
+                        offset.value = 10;
+                        busy.value = false;
+                    });
+                }
+            });
+            const Host = defineComponent({
+                setup: () => () => h(Card, {
+                    columns,
+                    data: [],
+                    total: 5,
+                    limit: 10,
+                    offset: offset.value,
+                    busy: busy.value,
+                    clampPage: true,
+                    onPage,
+                }),
+            });
+            const wrapper = mount(Host, { global: { plugins: [...plugins] } });
+
+            for (let i = 0; i < 6; i++) {
+                await flushPromises();
+            }
+
+            expect(onPage).toHaveBeenCalledTimes(1);
+            expect(offset.value).toBe(10);
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
         it('keeps the loading state while a correction is pending', () => {
             const wrapper = mountCard({
                 data: [],
