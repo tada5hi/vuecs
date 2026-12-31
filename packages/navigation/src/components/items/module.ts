@@ -207,10 +207,12 @@ export const VCNavItems = defineComponent({
                     onMounted(() => {
                         hydrating = false;
 
-                        if (held) {
-                            raw.value = held;
-                            held = undefined;
+                        if (!held) {
+                            return;
                         }
+
+                        raw.value = held;
+                        held = undefined;
                     });
                 }
 
