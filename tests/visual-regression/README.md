@@ -40,8 +40,7 @@ To bootstrap or update baselines without an Ubuntu host:
 
 1. Trigger the `visual-regression-update` workflow via the GitHub Actions UI (`workflow_dispatch`). It runs Playwright with `--update-snapshots` and commits the generated PNGs back via a PR.
 2. Or run locally in Docker — pin the image tag to the **same Playwright
-   version as `@playwright/test` in `package-lock.json`** (currently
-   1.59.1). A mismatched image ships a different Chromium build + font
+   version as `@playwright/test` in `package-lock.json`**. A mismatched image ships a different Chromium build + font
    stack and produces baselines that won't match the CI runner:
    ```bash
    docker run --rm -it -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.66.1-jammy bash
