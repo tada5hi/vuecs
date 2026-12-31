@@ -204,6 +204,39 @@ describe('VCPrimitive', () => {
     });
 });
 
+describe('VCPrimitive — rendering mode changes after mount', () => {
+    it('follows `as` between a regular and a self-closing tag', async () => {
+        const wrapper = mount(VCPrimitive, {
+            props: { as: 'div' },
+            slots: { default: () => 'hello' },
+        });
+
+        await wrapper.setProps({ as: 'input' });
+        expect(wrapper.element.tagName).toBe('INPUT');
+        expect(wrapper.element.childNodes).toHaveLength(0);
+
+        await wrapper.setProps({ as: 'section' });
+        expect(wrapper.element.tagName).toBe('SECTION');
+        expect(wrapper.text()).toBe('hello');
+    });
+
+    it('follows `asChild` being switched on and off', async () => {
+        const wrapper = mount(VCPrimitive, {
+            props: { as: 'div', asChild: false },
+            attrs: { 'data-wrapper': '' },
+            slots: { default: () => h('a', { href: '#' }, 'link') },
+        });
+
+        expect(wrapper.html()).toBe('<div data-wrapper=""><a href="#">link</a></div>');
+
+        await wrapper.setProps({ asChild: true });
+        expect(wrapper.html()).toBe('<a data-wrapper="" href="#">link</a>');
+
+        await wrapper.setProps({ asChild: false });
+        expect(wrapper.html()).toBe('<div data-wrapper=""><a href="#">link</a></div>');
+    });
+});
+
 describe('VCPrimitive — unsafe `as` values', () => {
     let warn: MockInstance<typeof console.warn>;
 
