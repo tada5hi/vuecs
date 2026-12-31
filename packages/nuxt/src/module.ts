@@ -176,6 +176,9 @@ export default defineNuxtPlugin({
             addPlugin({ src: template.dst });
         }
 
+        // Universal: components store on the server and read in the browser.
+        addPlugin({ src: resolver.resolve('./runtime/plugins/hydration') });
+
         if (colorModeEnabled) {
             addPlugin({
                 src: resolver.resolve('./runtime/plugins/colorMode.server'),

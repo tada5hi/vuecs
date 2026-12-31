@@ -35,6 +35,8 @@ A function resolver receives a `NavigationResolverContext` (`{ path, registry }`
 
 An imperative `refresh()` is exposed on the component instance for manual re-runs.
 
+Async resolvers are server-rendered only when a hydration store carries their items to the browser. `@vuecs/nuxt` provides one; see [Server-side rendering](/components/navigation#server-side-rendering).
+
 ## The registry
 
 The registry is a reactive, app-wide map keyed by string id. A nav publishes by adding `registry` + `registry-id`:

@@ -9,6 +9,7 @@ once the runtime dispatch became fully theme-agnostic.
 - Ships SSR-safe color-mode handling (`useColorMode()` auto-import).
 - Ships SSR-safe palette handling (`useColorPalette()` auto-import).
 - Ships SSR-safe locale handling (`useLocale()` / `useLocaleManager()` auto-imports).
+- Hands server-resolved items of an async [`<VCNavItems>`](/components/navigation#server-side-rendering) to the browser through the Nuxt payload.
 - Optional `themes: string[]` config auto-generates a plugin that
   installs listed theme packages — no user-plugin needed for the
   common case.

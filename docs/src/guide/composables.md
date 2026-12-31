@@ -174,6 +174,34 @@ The signature is `useLocale(fallback?: string)`, but core registers `en-US` as a
 
 To *write* the locale globally, set the config key — `app.use(vuecs, { config: { locale } })` or `setConfig({ locale })` at runtime — or use [`@vuecs/locale`](/components/locale) for browser detection + override + reset.
 
+### `provideHydrationStore()`
+
+Not a composable but an app-level setter: it provides the store that carries values a component resolved during the server render to the browser, so the first render there matches the server's markup. `<VCNavItems>` uses it for [async items](/components/navigation#server-side-rendering). `@vuecs/nuxt` provides one backed by the Nuxt payload; other SSR setups do it themselves, on **both** the server and the browser app:
+
+```ts
+import { provideHydrationStore } from '@vuecs/core';
+import type { HydrationStore } from '@vuecs/core';
+
+function createHydrationStore(state: Record<string, unknown>): HydrationStore {
+    return {
+        get: (key) => state[key],
+        // Clone, so the server renders exactly what the browser will read.
+        // Throw for a value that cannot be serialized.
+        set: (key, value) => {
+            state[key] = JSON.parse(JSON.stringify(value));
+        },
+    };
+}
+
+// server: one state per request, serialized (and escaped) into the page
+provideHydrationStore(createHydrationStore(state), app);
+
+// browser: the state read back from the page, provided before `app.mount()`
+provideHydrationStore(createHydrationStore(window.__VUECS_STATE__), app);
+```
+
+A component reads the store with `injectHydrationStore()`, which returns `undefined` when none is provided. Use `useId()` for the key, and call it and `onServerPrefetch()` on both sides: a one-sided registration shifts every id below the component.
+
 ## `@vuecs/locale`
 
 `@vuecs/locale` owns the locale **source**: browser-language detection (via `@vueuse/core`'s `useNavigatorLanguage`), an explicit override, and a reset path. The install plugin bridges the resolved value into `@vuecs/core`'s config, so `useLocale()` (above) picks it up. See the [Locale page](/components/locale) for the full setup.
