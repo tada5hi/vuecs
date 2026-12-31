@@ -62,20 +62,11 @@ don't re-document it here; add a `.test-d.ts` next to any new generic component.
 
 Overlay/select components that wrap Reka's open/close primitives (Select,
 Dialog, Popover, Tooltip, DropdownMenu, ContextMenu) **do not open on
-`wrapper.trigger('click')`** — Reka handles `pointerdown` and calls pointer-
-capture APIs jsdom doesn't implement. Stub them, drive pointer events, and
-tear down carefully:
-
-```ts
-beforeAll(() => {
-    if (typeof Element !== 'undefined' && !Element.prototype.hasPointerCapture) {
-        Element.prototype.hasPointerCapture = () => false;
-        Element.prototype.setPointerCapture = () => {};
-        Element.prototype.releasePointerCapture = () => {};
-        Element.prototype.scrollIntoView = () => {};
-    }
-});
-```
+`wrapper.trigger('click')`** — Reka handles `pointerdown`. Drive pointer
+events and tear down carefully. jsdom provides `matchMedia` and the pointer-
+capture methods since 31.1, so don't stub them; it still lacks
+`ResizeObserver` and `scrollIntoView`, which a spec stubs only when the
+component under test needs them.
 
 - **Open** the primitive by dispatching `pointerdown` + `pointerup` on the
   trigger (NOT `click`). Mount with `attachTo: document.body` so portalled
