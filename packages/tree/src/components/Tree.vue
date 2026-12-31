@@ -49,9 +49,7 @@ import VCTreeItem from './TreeItem.vue';
 import VCTreeItemTrigger from './TreeItemTrigger.vue';
 
 /**
- * Key handed to reka for an object it minted itself. reka computes
- * `selectedKeys` as `[getKey(modelValue ?? {})]` in single-select mode, so it
- * calls the resolver with a phantom `{}` on every render.
+ * Key handed to reka for anything that isn't in the index.
  */
 const EMPTY_KEY = '\0vc-tree-none';
 
@@ -113,9 +111,8 @@ export const treeProps = {
      * branch reports `aria-checked="mixed"`. Requires `multiple`.
      *
      * Vuecs convention: replaces reka's `propagateSelect` / `bubbleSelect`
-     * pair, which is asymmetric as an API and has two upstream defects (its
-     * descendant walk hard-codes `.children`, and its ancestor walk only
-     * reaches currently-visible parents).
+     * pair, which is asymmetric as an API and whose ancestor walk only
+     * reaches currently-visible parents.
      */
     cascade: {
         type: Boolean,
@@ -143,6 +140,11 @@ export const treeProps = {
     },
     /** Disable the whole tree. */
     disabled: {
+        type: Boolean,
+        default: false,
+    },
+    /** When `true`, `↓` on the last visible row moves focus to the first one, and `↑` the other way round. */
+    loop: {
         type: Boolean,
         default: false,
     },
@@ -270,8 +272,8 @@ export type VCTreeComponent = <Item = Record<string, unknown>>(
  * visible-row flatten, roving focus, typeahead and Left/Right navigation.
  * vuecs owns selection, expansion, the cascade and every painted attribute.
  * reka's own selection is never fed (`modelValue` is not passed, `select` and
- * `toggle` are always `preventDefault()`ed), which makes both of its cascade
- * defects unreachable rather than worked around.
+ * `toggle` are always `preventDefault()`ed), which makes the defect in its
+ * cascade unreachable rather than worked around.
  */
 const VCTree = defineComponent({
     name: 'VCTree',
@@ -371,9 +373,8 @@ const VCTree = defineComponent({
 
         /**
          * The resolver reka sees. It reads the index's reference map, so the
-         * consumer's `itemId` / `itemKey` is only ever invoked on a real item
-         * — reka hands this a phantom `{}` on every render in single mode,
-         * and a resolver like `(i) => i.id.toString()` would throw on it.
+         * consumer's `itemId` / `itemKey` runs once per real item, when the
+         * index is built, however often reka asks for a key.
          */
         const rekaGetKey = (item: unknown): string => {
             if (!isObject(item)) {
@@ -770,6 +771,7 @@ const VCTree = defineComponent({
                 'getChildren': getChildrenResolved,
                 'expanded': expandedValue.value,
                 'disabled': props.disabled,
+                'loop': props.loop,
                 'class': theme.value.root,
                 'data-guides': props.guides ? '' : undefined,
                 // The ONE reka selection prop we do pass. It is not used for
@@ -781,10 +783,6 @@ const VCTree = defineComponent({
                 // attribute as a fallthrough attr does NOT work: `TreeRoot`
                 // routes through `RovingFocusGroup`'s `as-child`, and `Slot`
                 // merges child-last, so reka's own `undefined` wins.
-                //
-                // Bonus: with `multiple` truthy reka's `modelValue` defaults to
-                // `[]`, so `selectedKeys` takes its `.map()` branch and never
-                // constructs the phantom `{}` at all.
                 'multiple': props.multiple,
             },
             {
