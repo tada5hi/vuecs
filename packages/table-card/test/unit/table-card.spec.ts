@@ -436,7 +436,88 @@ describe('<VCTableCard>', () => {
             expect(offsets(wrapper)).toEqual([expected]);
         });
 
-        it('keeps the loading state while a correction is pending', async () => {
+        it.each([
+            ['one page left, offset past the rows', 5, 5, 0],
+            ['one page left, offset inside the rows', 8, 5, 0],
+            ['several pages left', 24, 25, 20],
+        ])('corrects an offset that is not a multiple of the limit (%s)', async (_, total, offset, expected) => {
+            const wrapper = mountCard({
+                data: [],
+                total,
+                limit: 10,
+                offset,
+                clampPage: true,
+            });
+
+            await flushPromises();
+
+            expect(offsets(wrapper)).toEqual([expected]);
+        });
+
+        it('leaves the loading state when the correction request fails', async () => {
+            const wrapper = mountCard({
+                data: [],
+                total: 10,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await flushPromises();
+            await wrapper.setProps({ busy: true });
+            expect(wrapper.find('table').attributes('aria-busy')).toBe('true');
+
+            // The load failed: neither `data` nor `offset` changed.
+            await wrapper.setProps({ busy: false });
+            await flushPromises();
+
+            expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+            expect(offsets(wrapper)).toEqual([0]);
+        });
+
+        it('shows no empty state between the first load and the correction request', async () => {
+            const states: boolean[] = [];
+            const busy = ref(true);
+            const total = ref(0);
+            const offset = ref(10);
+            const data = ref<User[]>([]);
+            const Host = defineComponent({
+                setup: () => () => h(Card, {
+                    columns,
+                    data: data.value,
+                    total: total.value,
+                    limit: 10,
+                    offset: offset.value,
+                    busy: busy.value,
+                    clampPage: true,
+                    onPage: (meta: PaginationMeta) => {
+                        busy.value = true;
+                        offset.value = meta.offset;
+                    },
+                }, {
+                    empty: () => {
+                        states.push(true);
+
+                        return h('p', 'empty'); 
+                    }, 
+                }),
+            });
+            const wrapper = mount(Host, { global: { plugins: [...plugins] } });
+
+            total.value = 2;
+            busy.value = false;
+            await flushPromises();
+
+            expect(offset.value).toBe(0);
+            data.value = users;
+            busy.value = false;
+            await flushPromises();
+
+            expect(states).toEqual([]);
+            expect(wrapper.text()).toContain('Alice');
+        });
+
+        it('keeps the loading state while a correction is pending', () => {
             const wrapper = mountCard({
                 data: [],
                 total: 5,
