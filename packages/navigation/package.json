@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/navigation",
-    "version": "4.7.0",
+    "version": "4.8.0",
     "type": "module",
     "description": "A package for multi level navigations.",
     "exports": {
@@ -57,15 +57,15 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^4.1.0",
-        "@vuecs/link": "^2.3.0",
+        "@vuecs/core": "^4.2.0",
+        "@vuecs/link": "^2.3.1",
         "jsdom": "^31.3.0",
         "vue": "^3.5.48",
         "vue-router": "^5.7.7"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.1.0",
-        "@vuecs/link": "^2.3.0",
+        "@vuecs/core": "^4.2.0",
+        "@vuecs/link": "^2.3.1",
         "vue": "^3.x",
         "vue-router": "^4.x || ^5.x"
     },

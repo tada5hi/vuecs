@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/timeago",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "type": "module",
     "description": "A package containing a timeago component.",
     "exports": {
@@ -38,12 +38,12 @@
         "build": "rimraf dist && npm run build:js && npm run build:types"
     },
     "devDependencies": {
-        "@vuecs/core": "^4.1.0",
+        "@vuecs/core": "^4.2.0",
         "date-fns": "^4.4.0",
         "vue": "^3.5.48"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.1.0",
+        "@vuecs/core": "^4.2.0",
         "date-fns": "^3.x || ^4.x",
         "vue": "^3.x"
     },

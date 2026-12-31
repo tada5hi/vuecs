@@ -1,5 +1,28 @@
 # Changelog
 
+## [4.8.0](https://github.com/tada5hi/vuecs/compare/navigation-v4.7.0...navigation-v4.8.0) (2026-12-31)
+
+
+### Features
+
+* **navigation:** server-render items of an async resolver ([#1890](https://github.com/tada5hi/vuecs/issues/1890)) ([529a959](https://github.com/tada5hi/vuecs/commit/529a959ce666fdcbf001d596ae476d86a8a87dcb))
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/link bumped from ^2.3.0 to ^2.3.1
+  * peerDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/link bumped from ^2.3.0 to ^2.3.1
+
 ## [4.7.0](https://github.com/tada5hi/vuecs/compare/navigation-v4.6.3...navigation-v4.7.0) (2026-12-08)
 
 

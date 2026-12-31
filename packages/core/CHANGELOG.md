@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.2.0](https://github.com/tada5hi/vuecs/compare/core-v4.1.0...core-v4.2.0) (2026-12-31)
+
+
+### Features
+
+* **navigation:** server-render items of an async resolver ([#1890](https://github.com/tada5hi/vuecs/issues/1890)) ([529a959](https://github.com/tada5hi/vuecs/commit/529a959ce666fdcbf001d596ae476d86a8a87dcb))
+
+
+### Bug Fixes
+
+* **core:** follow changes of as and asChild on VCPrimitive after mount ([aab8871](https://github.com/tada5hi/vuecs/commit/aab8871e7143b7fb6a163de12bbd86e3e47052b8))
+* **core:** keep usePrimitiveElement on the current root after an as or asChild change ([c15ea43](https://github.com/tada5hi/vuecs/commit/c15ea433d50eecd2147c8223b72d816362321596))
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
 ## [4.1.0](https://github.com/tada5hi/vuecs/compare/core-v4.0.0...core-v4.1.0) (2026-12-08)
 
 

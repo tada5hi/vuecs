@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/pagination",
-    "version": "3.0.2",
+    "version": "3.0.3",
     "type": "module",
     "description": "A package containing a vue pagination component.",
     "exports": {
@@ -50,16 +50,16 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^4.1.0",
-        "@vuecs/filters": "^0.2.2",
-        "@vuecs/icon": "^1.1.4",
+        "@vuecs/core": "^4.2.0",
+        "@vuecs/filters": "^0.2.3",
+        "@vuecs/icon": "^1.1.5",
         "jsdom": "^31.3.0",
         "vue": "^3.5.48",
         "vue-router": "^5.7.7"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.1.0",
-        "@vuecs/icon": "^1.1.4",
+        "@vuecs/core": "^4.2.0",
+        "@vuecs/icon": "^1.1.5",
         "vue": "^3.x"
     },
     "engines": {

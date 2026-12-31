@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/placeholder",
-    "version": "1.1.6",
+    "version": "1.1.7",
     "type": "module",
     "description": "Skeleton / placeholder loading components for vuecs (the Twitter/Facebook shimmer pattern).",
     "exports": {
@@ -50,12 +50,12 @@
     "devDependencies": {
         "@vitejs/plugin-vue": "^6.1.2",
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^4.1.0",
+        "@vuecs/core": "^4.2.0",
         "jsdom": "^31.3.0",
         "vue": "^3.5.48"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.1.0",
+        "@vuecs/core": "^4.2.0",
         "vue": "^3.x"
     },
     "engines": {

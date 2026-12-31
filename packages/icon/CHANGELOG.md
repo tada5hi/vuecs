@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/tada5hi/vuecs/compare/icon-v1.1.4...icon-v1.1.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
 ## [1.1.4](https://github.com/tada5hi/vuecs/compare/icon-v1.1.3...icon-v1.1.4) (2026-12-01)
 
 

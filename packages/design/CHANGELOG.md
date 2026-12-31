@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.1](https://github.com/tada5hi/vuecs/compare/design-v1.4.0...design-v1.4.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+
 ## [1.4.0](https://github.com/tada5hi/vuecs/compare/design-v1.3.1...design-v1.4.0) (2026-12-08)
 
 

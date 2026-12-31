@@ -1,5 +1,39 @@
 # Changelog
 
+## [5.11.1](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.11.0...theme-bulma-v5.11.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/assignments bumped from ^0.1.4 to ^0.1.5
+    * @vuecs/button bumped from ^1.6.0 to ^1.7.0
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/countdown bumped from ^2.1.6 to ^2.1.7
+    * @vuecs/design bumped from ^1.4.0 to ^1.4.1
+    * @vuecs/elements bumped from ^1.9.2 to ^1.9.3
+    * @vuecs/filters bumped from ^0.2.2 to ^0.2.3
+    * @vuecs/forms bumped from ^5.11.0 to ^5.12.0
+    * @vuecs/gravatar bumped from ^2.1.10 to ^2.1.11
+    * @vuecs/list bumped from ^1.5.0 to ^1.5.1
+    * @vuecs/navigation bumped from ^4.7.0 to ^4.8.0
+    * @vuecs/overlays bumped from ^1.6.0 to ^1.6.1
+    * @vuecs/pagination bumped from ^3.0.2 to ^3.0.3
+    * @vuecs/placeholder bumped from ^1.1.6 to ^1.1.7
+    * @vuecs/table bumped from ^2.2.0 to ^2.2.1
+    * @vuecs/table-card bumped from ^0.1.8 to ^0.1.9
+    * @vuecs/timeago bumped from ^2.3.0 to ^2.3.1
+    * @vuecs/tree bumped from ^1.2.0 to ^1.3.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/design bumped from ^1.4.0 to ^1.4.1
+
 ## [5.11.0](https://github.com/tada5hi/vuecs/compare/theme-bulma-v5.10.1...theme-bulma-v5.11.0) (2026-12-14)
 
 

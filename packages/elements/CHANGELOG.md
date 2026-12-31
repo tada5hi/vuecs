@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.9.3](https://github.com/tada5hi/vuecs/compare/elements-v1.9.2...elements-v1.9.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/placeholder bumped from ^1.1.6 to ^1.1.7
+  * peerDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/placeholder bumped from ^1.1.6 to ^1.1.7
+
 ## [1.9.2](https://github.com/tada5hi/vuecs/compare/elements-v1.9.1...elements-v1.9.2) (2026-12-08)
 
 
