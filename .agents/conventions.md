@@ -331,6 +331,7 @@ A theme bridge (`assets/index.css` in a theme package) maps the framework's expo
 - Triggered on push to `master` branch
 - Each package is independently versioned (see `.release-please-manifest.json`)
 - After release PR merge: builds, tests, and publishes all changed packages via `workspaces-publish`
+- npm publishing uses trusted publishing (OIDC, `id-token: write`), not a token. Every package needs `release.yml` of this repository as its trusted publisher on npm; for a new package, run `npx monoship trust` before its first release
 - Tags follow pattern: `<component>-v<version>` (e.g., `core-v2.0.0`)
 
 ## CI/CD
