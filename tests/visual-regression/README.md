@@ -44,7 +44,7 @@ To bootstrap or update baselines without an Ubuntu host:
    1.59.1). A mismatched image ships a different Chromium build + font
    stack and produces baselines that won't match the CI runner:
    ```bash
-   docker run --rm -it -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.59.1-jammy bash
+   docker run --rm -it -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.66.1-jammy bash
    # inside container:
    npm ci && npm run -w @vuecs-tests/visual-regression test:visual:update
    ```
