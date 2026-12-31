@@ -213,6 +213,7 @@ const VCTableCard = defineComponent({
         // as it was, and must neither loop nor keep the card loading.
         const requestedKey = ref<string>();
         let requestedData: unknown[] | undefined;
+        let requestedLength = 0;
         const correctionPending = computed(() => correctionKey.value !== undefined &&
             correctionKey.value !== requestedKey.value);
 
@@ -224,7 +225,7 @@ const VCTableCard = defineComponent({
             if (!correction.value) {
                 // Only new rows prove that the request succeeded: an offset set
                 // optimistically can still be rolled back after a failed load.
-                if (props.data !== requestedData) {
+                if (props.data !== requestedData || props.data.length !== requestedLength) {
                     requestedKey.value = undefined;
                 }
 
@@ -237,12 +238,17 @@ const VCTableCard = defineComponent({
 
             requestedKey.value = correctionKey.value;
             requestedData = props.data;
+            requestedLength = props.data.length;
             emit('page', correction.value);
         };
 
         onMounted(requestCorrection);
         // `post`: `total`, `offset` and `busy` may change one after another in a flush.
-        watch([correctionKey, () => props.busy, () => props.data], requestCorrection, { flush: 'post' });
+        watch(
+            [correctionKey, () => props.busy, () => props.data, () => props.data.length],
+            requestCorrection,
+            { flush: 'post' },
+        );
 
         const renderHeader = (classes: TableCardThemeClasses): VNodeChild => {
             const heading: VNodeChild[] = [];

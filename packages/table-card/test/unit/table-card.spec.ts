@@ -6,7 +6,12 @@ import {
     it,
     vi,
 } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
+import {
+    defineComponent,
+    h,
+    reactive,
+    ref,
+} from 'vue';
 import type { Component } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { PaginationMeta } from '@vuecs/pagination';
@@ -543,6 +548,25 @@ describe('<VCTableCard>', () => {
 
             expect(offsets(wrapper)).toEqual([0]);
             expect(wrapper.find('.vc-empty-state').exists()).toBe(true);
+        });
+
+        it('requests the same correction again after a load that fills `data` in place', async () => {
+            const data = reactive<User[]>([]);
+            const wrapper = mountCard({
+                data,
+                total: 5,
+                limit: 10,
+                offset: 10,
+                clampPage: true,
+            });
+
+            await wrapper.setProps({ busy: true });
+            data.push(...users);
+            await wrapper.setProps({ busy: false, offset: 0 });
+            data.length = 0;
+            await wrapper.setProps({ offset: 10 });
+
+            expect(offsets(wrapper)).toEqual([0, 0]);
         });
 
         it('requests the same correction again after a successful load', async () => {
