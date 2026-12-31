@@ -217,7 +217,8 @@ export const VCNavItems = defineComponent({
                 // makes the component an async boundary for `useId()`, so a
                 // one-sided registration would shift every id below it.
                 onServerPrefetch(async () => {
-                    await pending;
+                    // The watcher below already reports a failure.
+                    await pending?.catch(() => {});
 
                     if (!resolvedAsync) {
                         return;
