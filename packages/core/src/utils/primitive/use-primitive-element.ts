@@ -44,7 +44,9 @@ function unrefElement(elRef: Ref<ElementOrComponent>): Element | null | undefine
  *   `HTMLElement`). `VCPrimitive` accepts `as="svg"` from its `AsTag`
  *   union, which resolves to `SVGElement`/`Element`, not `HTMLElement`.
  *   This also matches `useForwardExpose`'s `currentElement` convention.
- * - `currentElement` follows a root swapped by a later `as` / `asChild` change.
+ * - `currentElement` follows a root swapped by a later `as` / `asChild` change,
+ *   checked whenever the calling component updates. A child that swaps its own
+ *   root without updating the caller goes unnoticed, as in `useForwardExpose`.
  */
 export function usePrimitiveElement<T extends ComponentPublicInstance>() {
     const primitiveElement = ref<T | null>(null);

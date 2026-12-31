@@ -99,7 +99,7 @@ import {
 
 Provided by Reka:
 - Click-outside dismiss
-- Escape key closes
+- Escape key closes (the key press is `preventDefault()`ed)
 - Focus trap when `modal: true`
 - ARIA `role="dialog"` (popover) with `aria-controls` on the trigger
 

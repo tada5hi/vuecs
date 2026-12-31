@@ -126,7 +126,7 @@ const onAction = (key: string) => console.log('action:', key);
 Provided by Reka:
 - Arrow-key navigation between items, with `loop` wrap support
 - Typeahead — letters jump to the next item starting with that character
-- Escape closes; click-outside dismisses
+- Escape closes (the key press is `preventDefault()`ed); click-outside dismisses
 - Focus returns to the trigger on close
 - ARIA `role="menu"` / `role="menuitem"` with `aria-orientation`
 

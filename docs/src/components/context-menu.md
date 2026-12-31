@@ -113,7 +113,7 @@ const onAction = (key: string) => console.log('action:', key);
 
 ## Accessibility
 
-Same as DropdownMenu — keyboard arrow navigation, typeahead, Escape close, focus restoration. The trigger fires on long-press on touch devices, in addition to right-click on desktop.
+Same as DropdownMenu — keyboard arrow navigation, typeahead, Escape close (the key press is `preventDefault()`ed), focus restoration. The trigger fires on long-press on touch devices, in addition to right-click on desktop.
 
 ## Animations
 

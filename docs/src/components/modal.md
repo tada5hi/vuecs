@@ -247,7 +247,7 @@ The Reka Dialog primitives provide:
 
 - **Focus trap** — focus stays inside `<VCModalContent>` while open and restores to the trigger on close.
 - **Scroll lock** — body scroll is disabled while a modal is open (`modal: true` mode).
-- **Escape key** — closes the modal (suppressible via [`closePolicy`](#non-dismissible-modals)). Combine with `useModal()`'s `popView()` for view-stack flows by intercepting `update:open` to call `popView` while `hasHistory` is true.
+- **Escape key** — closes the modal (suppressible via [`closePolicy`](#non-dismissible-modals)). Combine with `useModal()`'s `popView()` for view-stack flows by intercepting `update:open` to call `popView` while `hasHistory` is true. The key press that closes the modal is `preventDefault()`ed, so your own `keydown` listeners can check `event.defaultPrevented` to leave it alone.
 - **ARIA** — `role="dialog"`, `aria-modal`, `aria-labelledby` (linked to `<VCModalTitle>`), `aria-describedby` (linked to `<VCModalDescription>`).
 
 ## Animations
