@@ -209,6 +209,7 @@ export const VCNavItems = defineComponent({
 
                         if (held) {
                             raw.value = held;
+                            held = undefined;
                         }
                     });
                 }
