@@ -19,6 +19,11 @@ export default defineConfig({
         ['meta', { property: 'og:title', content: 'vuecs' }],
         ['meta', { property: 'og:description', content: 'Themeable Vue 3 component library.' }],
         ['meta', { property: 'og:url', content: 'https://vuecs.dev/' }],
+        ['meta', { property: 'og:image', content: 'https://vuecs.dev/social-preview.png' }],
+        ['meta', { property: 'og:image:width', content: '1280' }],
+        ['meta', { property: 'og:image:height', content: '640' }],
+        ['meta', { property: 'og:image:alt', content: 'vuecs, the Vue 3 theming framework, with its sea turtle logo' }],
+        ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ],
 
     vite: { plugins: [tailwindcss()] },

@@ -69,7 +69,7 @@ vuecs/
       components/     # One page per component (Vue + CSS code-group tabs)
       themes/
       nuxt/
-      public/         # CNAME, logo.svg, favicon.svg, logo-{tailwind,bootstrap,bulma}.svg (theme-coloured shells)
+      public/         # CNAME, logo.svg, favicon.svg, social-preview.png (og:image + GitHub social preview), logo-{tailwind,bootstrap,bulma}.svg (theme-coloured shells)
   .github/
     actions/          # Reusable composite actions (install, build)
     workflows/        # CI (main.yml), release (release.yml), docs deploy (docs.yml)
