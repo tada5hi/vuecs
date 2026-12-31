@@ -113,6 +113,7 @@ export type {
     StepperThemeClasses,
     UseBreadcrumbItemsOptions,
 } from './components';
+export type { NavigationThemeClasses } from './helpers';
 export * from './registry';
 export * from './types';
 
