@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0](https://github.com/tada5hi/vuecs/compare/tree-v1.2.0...tree-v1.3.0) (2026-12-31)
+
+
+### Features
+
+* radio group orientation, table card page clamping and tree, button fixes ([#1889](https://github.com/tada5hi/vuecs/issues/1889)) ([60a42c7](https://github.com/tada5hi/vuecs/commit/60a42c70dfac01a0edddd8fb6f795772cf1da2bf))
+* **tree:** add a loop prop to wrap keyboard focus at the ends ([ba6be41](https://github.com/tada5hi/vuecs/commit/ba6be41b2b6fd4fddf43f8fb8b5c5fb05dfe2483))
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+  * peerDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+
 ## [1.2.0](https://github.com/tada5hi/vuecs/compare/tree-v1.1.1...tree-v1.2.0) (2026-12-08)
 
 

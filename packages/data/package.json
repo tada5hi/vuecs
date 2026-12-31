@@ -1,6 +1,6 @@
 {
     "name": "@vuecs/data",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "type": "module",
     "description": "Loader-backed data-source composables for vuecs — collection + record state containers that bind to <VCList> and friends.",
     "exports": {
@@ -48,13 +48,13 @@
     },
     "devDependencies": {
         "@vue/test-utils": "^2.6.0",
-        "@vuecs/core": "^4.1.0",
-        "@vuecs/list": "^1.5.0",
+        "@vuecs/core": "^4.2.0",
+        "@vuecs/list": "^1.5.1",
         "jsdom": "^31.3.0",
         "vue": "^3.5.48"
     },
     "peerDependencies": {
-        "@vuecs/core": "^4.1.0",
+        "@vuecs/core": "^4.2.0",
         "vue": "^3.x"
     },
     "engines": {

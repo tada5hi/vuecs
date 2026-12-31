@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.5.0](https://github.com/tada5hi/vuecs/compare/nuxt-v1.4.0...nuxt-v1.5.0) (2026-12-31)
+
+
+### Features
+
+* **navigation:** server-render items of an async resolver ([#1890](https://github.com/tada5hi/vuecs/issues/1890)) ([529a959](https://github.com/tada5hi/vuecs/commit/529a959ce666fdcbf001d596ae476d86a8a87dcb))
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/design bumped from ^1.4.0 to ^1.4.1
+    * @vuecs/locale bumped from ^1.3.0 to ^1.3.1
+
 ## [1.4.0](https://github.com/tada5hi/vuecs/compare/nuxt-v1.3.4...nuxt-v1.4.0) (2026-12-08)
 
 

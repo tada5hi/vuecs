@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.7.0](https://github.com/tada5hi/vuecs/compare/button-v1.6.0...button-v1.7.0) (2026-12-31)
+
+
+### Features
+
+* radio group orientation, table card page clamping and tree, button fixes ([#1889](https://github.com/tada5hi/vuecs/issues/1889)) ([60a42c7](https://github.com/tada5hi/vuecs/commit/60a42c70dfac01a0edddd8fb6f795772cf1da2bf))
+
+
+### Bug Fixes
+
+* **deps:** bump all dependencies to their latest versions ([3e03322](https://github.com/tada5hi/vuecs/commit/3e03322de1ad2707089367072b2d4bdc42d8b82b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/icon bumped from ^1.1.4 to ^1.1.5
+  * peerDependencies
+    * @vuecs/core bumped from ^4.1.0 to ^4.2.0
+    * @vuecs/icon bumped from ^1.1.4 to ^1.1.5
+
 ## [1.6.0](https://github.com/tada5hi/vuecs/compare/button-v1.5.3...button-v1.6.0) (2026-12-14)
 
 
