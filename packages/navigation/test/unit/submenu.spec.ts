@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import {
     afterEach,
-    beforeAll,
     describe,
     expect,
     it,
@@ -92,13 +91,6 @@ function openFlyoutLinks(root: Element): string[] {
 }
 
 describe('VCNavItems submenu presentation', () => {
-    beforeAll(() => {
-        // Reka primitives probe these in jsdom where they're absent.
-        Element.prototype.hasPointerCapture = Element.prototype.hasPointerCapture || (() => false);
-        Element.prototype.setPointerCapture = Element.prototype.setPointerCapture || (() => undefined);
-        Element.prototype.scrollIntoView = Element.prototype.scrollIntoView || (() => undefined);
-    });
-
     afterEach(() => {
         document.body.innerHTML = '';
     });

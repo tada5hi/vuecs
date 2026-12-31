@@ -47,15 +47,6 @@ beforeAll(() => {
             disconnect() {}
         } as unknown as typeof globalThis.ResizeObserver;
     }
-
-    if (typeof Element === 'undefined' || Element.prototype.hasPointerCapture) {
-        return;
-    }
-
-    Element.prototype.hasPointerCapture = () => false;
-    Element.prototype.setPointerCapture = () => {};
-    Element.prototype.releasePointerCapture = () => {};
-    Element.prototype.scrollIntoView = () => {};
 });
 
 const themePlugin = {

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import {
     afterEach,
-    beforeAll,
     describe,
     expect,
     it,
@@ -56,17 +55,6 @@ const buttonByText = (text: string) => [...document.querySelectorAll('button')]
     .find((button) => button.textContent?.trim() === text);
 
 describe('<VCAssignDialog>', () => {
-    beforeAll(() => {
-        if (typeof Element === 'undefined' || Element.prototype.hasPointerCapture) {
-            return;
-        }
-
-        Element.prototype.hasPointerCapture = () => false;
-        Element.prototype.setPointerCapture = () => {};
-        Element.prototype.releasePointerCapture = () => {};
-        Element.prototype.scrollIntoView = () => {};
-    });
-
     afterEach(async () => {
         wrapper?.unmount();
         wrapper = undefined;
