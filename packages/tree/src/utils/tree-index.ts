@@ -10,8 +10,7 @@ const DEFAULT_MAX_DEPTH = 100;
  *
  * Children come exclusively from the injected `getChildren` — the literal
  * `children` key appears nowhere here. That is what makes the cascade work
- * for a consumer whose children live under a different key (reka's own
- * `flatten()` hard-codes `item.children` and silently breaks on this).
+ * for a consumer whose children live under a different key.
  *
  * `resolveKey` is called exactly once per item, here, so a consumer resolver
  * that dereferences (`(i) => i.id.toString()`) only ever sees a real item.

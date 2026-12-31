@@ -6,8 +6,8 @@ import type { CascadeResult, TreeIndex } from './types';
  * Both of reka-ui's cascade defects are structurally impossible here rather
  * than worked around:
  *
- *  - Its `propagateSelect` descendant walk recurses on a hard-coded
- *    `item.children`, ignoring `getChildren`. Ours walks `childKeys`, which
+ *  - Its `propagateSelect` descendant walk recursed on a hard-coded
+ *    `item.children`, ignoring `getChildren` (fixed upstream since). Ours walks `childKeys`, which
  *    the index built from the injected resolver.
  *  - Its `bubbleSelect` resolves parents out of the *visible* flattened
  *    list, so a collapsed parent never updates. `normalize()` iterates the

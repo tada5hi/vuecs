@@ -80,8 +80,44 @@ describe('VCTree rendering', () => {
     });
 });
 
-// Reka's TreeRoot computes `selectedKeys` as `[getKey(modelValue ?? {})]` in
-// single-select mode, so it calls our key resolver with a literal `{}` on
+describe('VCTree keyboard focus', () => {
+    const pressOnEdge = async (props: Record<string, unknown>, from: number, key: string) => {
+        const wrapper = mount(VCTree as never, {
+            props: { items: TREE, ...props },
+            global: { plugins: plugins as never },
+            attachTo: document.body,
+        });
+
+        // Reka registers the rows' container one tick after mount.
+        await nextTick();
+
+        const rows = wrapper.findAll('[role="treeitem"]');
+
+        (rows[from].element as HTMLElement).focus();
+        await rows[from].trigger('keydown', { key });
+        await nextTick();
+
+        const focused = document.activeElement?.getAttribute('data-key');
+
+        wrapper.unmount();
+
+        return focused;
+    };
+
+    it('stops at the ends by default', async () => {
+        expect(await pressOnEdge({}, 1, 'ArrowDown')).toBe('sources');
+        expect(await pressOnEdge({}, 0, 'ArrowUp')).toBe('users');
+        expect(await pressOnEdge({}, 0, 'ArrowDown')).toBe('sources');
+    });
+
+    it('wraps at the ends with `loop`', async () => {
+        expect(await pressOnEdge({ loop: true }, 1, 'ArrowDown')).toBe('users');
+        expect(await pressOnEdge({ loop: true }, 0, 'ArrowUp')).toBe('sources');
+    });
+});
+
+// Before 2.13, Reka's TreeRoot computed `selectedKeys` as `[getKey(modelValue ?? {})]` in
+// single-select mode, so it called our key resolver with a literal `{}` on
 // every render. A consumer resolver that dereferences would throw at mount.
 describe('VCTree key resolution', () => {
     it('never routes a phantom object through the consumer key resolver', () => {

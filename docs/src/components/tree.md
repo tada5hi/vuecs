@@ -194,6 +194,7 @@ While a branch is fetching, its row carries `aria-busy="true"` and the trigger `
 | `load` | `(item: Item) => Promise<Item[]>` | `undefined` | Fetch a branch's children on first expand. |
 | `hasChildren` | `(item: Item) => boolean` | `undefined` | Report that a branch has children before they load. |
 | `disabled` | `boolean` | `false` | Disable the whole tree. |
+| `loop` | `boolean` | `false` | `↓` on the last visible row moves focus to the first one, and `↑` the other way round. |
 | `maxDepth` | `number` | `100` | Guard against a cyclic `getChildren`; deeper items are dropped with a dev warning. |
 | `as` | `string \| Component` | `'ul'` | Render target for the tree container. |
 | `guides` | `boolean` | `false` | Draw `\|` / `└─` connector rails in the indent gutters, the way a file explorer does. |
@@ -275,9 +276,8 @@ The trigger carries `data-state="open\|closed"` and `data-loading`.
 Known and deliberate — documented rather than papered over:
 
 - **`Shift` + arrow range-select is not supported.** `Shift` + **click** is. The arrow variant is inert upstream in Reka (its range anchor is only assigned on a code path the default selection behaviour never reaches), so wiring it would mean reimplementing the keyboard handler.
-- **Typeahead includes non-character keys.** Reka's `TreeRoot` feeds every `event.key` into its typeahead buffer without filtering modifiers or arrows, so `ArrowDown` appends the literal `'ArrowDown'`. Inherited; not fixable from outside the primitive.
 - **No virtualization.** Large trees render every visible row. Reka's `TreeVirtualizer` reroutes keydown handling and breaks the visible-order assumptions selection relies on, so it is out of scope.
 - **`:items` must be the FULL tree when `:cascade` is on.** Passing a filtered subset gives wrong parent state: a branch whose non-matching children were filtered out looks fully selected and gets promoted, emitting a key the user never clicked. Filter for display with `#item`, not by shrinking `:items`.
 - **A disabled child does not block its parent from reporting fully selected.** Disabled rows are skipped when a branch's state is derived. The alternative — an unreachable child holding its parent permanently indeterminate, with no way for the user to resolve it — is worse.
 - **Stale keys are never evicted.** Keys absent from the index are preserved (that is what makes deep links and lazy branches work), so a key whose item was genuinely deleted stays in the model until you remove it.
-- **No `*` expand-all shortcut and no focus wrap** (`loop`) — neither is implemented in the underlying primitive.
+- **No `*` expand-all shortcut.** It isn't implemented in the underlying primitive.

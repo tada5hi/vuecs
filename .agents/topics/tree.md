@@ -87,9 +87,10 @@ hasn't loaded) are **preserved at the tail** of the emitted array by
 
 ### `refKeys` — the `getKey({})` mount-time hazard
 
-`TreeRoot` computes `selectedKeys` as `[props.getKey(modelValue ?? {})]`
-in single-select mode, and `modelValue` initialises to `undefined`. So
-**Reka calls the key resolver with a phantom `{}` on every render**.
+Before reka-ui 2.13, `TreeRoot` computed `selectedKeys` as
+`[props.getKey(modelValue ?? {})]` in single-select mode, and `modelValue` initialises to `undefined`. So
+**Reka called the key resolver with a phantom `{}` on every render** (fixed
+in 2.13, which skips an unset model).
 `resolveItemIdentity`'s first statement is `if (itemId) return
 itemId(item)` — unguarded — so a perfectly ordinary
 `:item-id="(i) => i.id.toString()"` throws `TypeError` at mount. A
@@ -108,7 +109,7 @@ const rekaGetKey = (item: unknown): string => {
 };
 ```
 
-Net effect: the consumer's `itemId` / `itemKey` runs **exactly once per
+The map stays for its second guarantee: the consumer's `itemId` / `itemKey` runs **exactly once per
 real item**, at index-build time, including when no selection is bound.
 
 ### `:expanded` is always bound (the `passive` trap)
@@ -136,7 +137,7 @@ code paths:
 
 | Reka defect | Why it's unreachable |
 |---|---|
-| `propagateSelect`'s descendant walk recurses on a hard-coded `item.children`, ignoring `getChildren` | The kernel walks `childKeys`, built by `buildTreeIndex` from the injected resolver. The literal `children` appears nowhere in it. |
+| `propagateSelect`'s descendant walk recursed on a hard-coded `item.children`, ignoring `getChildren` (fixed upstream since) | The kernel walks `childKeys`, built by `buildTreeIndex` from the injected resolver. The literal `children` appears nowhere in it. |
 | `handleBubbleSelect` resolves parents out of the *visible* flattened list, so a collapsed parent never updates | `normalize` iterates the **whole** index; `expanded` is not an input to it at all. |
 
 **Idempotence** (`normalize(normalize(x)) === normalize(x)`) is what
@@ -227,8 +228,7 @@ trigger: `data-state="open|closed"`, `data-loading`.
 | Limit | Why |
 |---|---|
 | Shift+**Arrow** range-select absent | Already dead upstream — Reka's `firstValue` is only assigned in `onSelectItem`'s `'replace'` branch, unreachable under the default `selectionBehavior: 'toggle'`. Shift+**click** works. |
-| Typeahead buffer pollution | Inherited and unfixable from outside: `TreeRoot.handleKeydown` feeds *every* `event.key` into `refAutoReset('', 1000)` with no modifier/arrow filtering, so ArrowDown appends the literal `'ArrowDown'`. |
-| `loop: false`, no `*` expand-all | Inherited. Reka never forwards `loop` to `RovingFocusGroup` and doesn't implement `*`. |
+| No `*` expand-all | Inherited. Reka doesn't implement `*`. Focus wrap is opt-in through the `loop` prop, forwarded to `TreeRoot`. |
 | No virtualization | `TreeVirtualizer` flips `isVirtual` and reroutes keydown; the `visibleKeys` / range assumptions don't survive it. |
 | Filtered `:items` + cascade is wrong | A parent whose non-matching children were filtered out has all *remaining* children selected → gets promoted, emitting a key the user never clicked. `:items` must be the **full** tree. |
 | Disabled children excluded from the parent gate | A branch whose only unselected child is disabled reports fully selected. The alternative — an unreachable child holding its parent permanently indeterminate — is worse; the user can't resolve it. |

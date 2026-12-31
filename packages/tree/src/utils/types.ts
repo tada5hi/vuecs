@@ -42,9 +42,7 @@ export type TreeIndex<Item> = {
     rootKeys: string[],
     /**
      * Item reference -> key. Lets the Reka-facing `getKey` resolve without
-     * ever calling the consumer's `itemId` / `itemKey` resolver — Reka
-     * invokes `getKey({})` on a phantom object in single-select mode, and a
-     * consumer resolver like `(i) => i.id.toString()` would throw on it.
+     * calling the consumer's `itemId` / `itemKey` resolver again.
      */
     refKeys: WeakMap<object, string>
 };
